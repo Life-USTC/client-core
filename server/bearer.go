@@ -83,8 +83,10 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 		return nil, ErrRefreshFailed
 	}
 	getBody := request.GetBody
-	if factory, ok := request.Context().Value(bearerReplayKey{}).(requestBodyFactory); ok {
-		getBody = factory
+	if request.Method == http.MethodPut && request.Body != nil && request.Body != http.NoBody {
+		if factory, ok := request.Context().Value(bearerReplayKey{}).(requestBodyFactory); ok {
+			getBody = factory
+		}
 	}
 	if request.Body != nil && request.Body != http.NoBody && getBody == nil {
 		return nil, ErrBodyNotReplayable

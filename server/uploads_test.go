@@ -125,3 +125,43 @@ func TestUploadFileDoesNotSendBytesAfterRedirect(t *testing.T) {
 		})
 	}
 }
+
+func TestUploadRetryDoesNotAttachBytesToRedirectedGet(t *testing.T) {
+	var redirectGets atomic.Int32
+	host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodPut:
+			http.Redirect(w, r, "/redirected", http.StatusFound)
+		case r.URL.Path == "/redirected":
+			redirectGets.Add(1)
+			body, err := io.ReadAll(r.Body)
+			if r.Method != http.MethodGet || err != nil || len(body) != 0 {
+				t.Errorf("redirected GET received a body of %d bytes, err = %v", len(body), err)
+			}
+			if r.Header.Get("Authorization") == "Bearer old" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			_, _ = io.WriteString(w, `{"success":true}`)
+		case strings.HasSuffix(r.URL.Path, "/complete"):
+			t.Error("upload completed after redirect")
+			_, _ = io.WriteString(w, `{"upload":{"id":"demo"}}`)
+		default:
+			_, _ = io.WriteString(w, `{"key":"attachment"}`)
+		}
+	}))
+	defer host.Close()
+	transport, err := NewBearerTransport(host.URL, host.Client().Transport, &BearerToken{Value: "old"}, func(context.Context) (*BearerToken, error) {
+		return &BearerToken{Value: "new"}, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = UploadFile(t.Context(), NewRESTClient(host.URL, &http.Client{Transport: transport}), UploadInput{
+		Filename: "fixture.txt", ContentType: "text/plain", Size: 3, Body: strings.NewReader("abc"),
+	})
+	if err == nil || redirectGets.Load() != 2 {
+		t.Fatalf("redirected upload result = %v, GET count = %d", err, redirectGets.Load())
+	}
+}

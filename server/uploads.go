@@ -74,7 +74,8 @@ func UploadFile(ctx context.Context, client UploadClient, input UploadInput) (Up
 			return nil
 		},
 	)
-	if err == nil && putResponse != nil && putResponse.StatusCode >= 300 && putResponse.StatusCode < 400 {
+	if err == nil && putResponse != nil && (putResponse.StatusCode >= 300 && putResponse.StatusCode < 400 ||
+		putResponse.Request != nil && putResponse.Request.Method != http.MethodPut) {
 		if putResponse.Body != nil {
 			_ = putResponse.Body.Close()
 		}
