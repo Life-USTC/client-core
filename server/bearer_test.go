@@ -90,3 +90,27 @@ func TestBearerTransportKeepsAuthorizationOnItsOrigin(t *testing.T) {
 		t.Errorf("redirected request returned %s", resp.Status)
 	}
 }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (roundTrip roundTripFunc) RoundTrip(request *http.Request) (*http.Response, error) {
+	return roundTrip(request)
+}
+
+func TestBearerTransportNormalizesItsOriginPort(t *testing.T) {
+	base := roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		if request.Header.Get("Authorization") != "Bearer fixture" {
+			t.Error("server did not receive client authorization")
+		}
+		return &http.Response{StatusCode: http.StatusNoContent, Body: http.NoBody}, nil
+	})
+	transport, err := NewBearerTransport("https://example.test:443", base, &BearerToken{Value: "fixture"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := Do(t.Context(), &http.Client{Transport: transport}, http.MethodGet, "https://example.test", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = response.Body.Close()
+}

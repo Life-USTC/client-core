@@ -29,6 +29,28 @@ func testExecutable(t *testing.T) string {
 	return ""
 }
 
+func TestServiceLoginPathsDoNotCompleteSignIn(t *testing.T) {
+	for _, test := range []struct {
+		host, path string
+		login      bool
+	}{
+		{"jw.ustc.edu.cn", "/login", true},
+		{"jw.ustc.edu.cn", "/login/start", true},
+		{"jw.ustc.edu.cn", "/ucas-sso/login", true},
+		{"jw.ustc.edu.cn", "/ucas-sso/login/callback", true},
+		{"jw.ustc.edu.cn", "/home", false},
+		{"jw.ustc.edu.cn", "/login-history", false},
+		{"catalog.ustc.edu.cn", "/ustc_cas_login", true},
+		{"catalog.ustc.edu.cn", "/ustc_cas_login/continue", true},
+		{"catalog.ustc.edu.cn", "/", false},
+		{"www.bb.ustc.edu.cn", "/webapps/portal/frameset.jsp", false},
+	} {
+		if login := serviceLoginPath(test.host, test.path); login != test.login {
+			t.Errorf("%s%s: login path = %t, want %t", test.host, test.path, login, test.login)
+		}
+	}
+}
+
 func TestAuthenticatorCompletesPasswordAndOTPAndTransfersSession(t *testing.T) {
 	chrome := testExecutable(t)
 	var passwordRequests, otpRequests atomic.Int32

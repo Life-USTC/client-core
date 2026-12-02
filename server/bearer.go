@@ -48,7 +48,9 @@ func NewBearerTransport(baseURL string, base http.RoundTripper, token *BearerTok
 }
 
 func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, error) {
-	if request.URL.Scheme != t.origin.Scheme || !strings.EqualFold(request.URL.Host, t.origin.Host) {
+	if request.URL.Scheme != t.origin.Scheme ||
+		!strings.EqualFold(request.URL.Hostname(), t.origin.Hostname()) ||
+		httpPort(request.URL) != httpPort(t.origin) {
 		return t.base.RoundTrip(request)
 	}
 
@@ -94,6 +96,16 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 		return nil, ErrSessionExpired
 	}
 	return response, err
+}
+
+func httpPort(target *url.URL) string {
+	if port := target.Port(); port != "" {
+		return port
+	}
+	if target.Scheme == "https" {
+		return "443"
+	}
+	return "80"
 }
 
 func authorizedRequest(request *http.Request, token *BearerToken) *http.Request {

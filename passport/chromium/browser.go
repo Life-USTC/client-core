@@ -57,7 +57,9 @@ func (b *browser) Wait(ctx context.Context, wanted ...passport.Step) (passport.S
 					}
 				}
 			} else if b.settings.isService(u, b.target.ExpectedHost) {
-				return passport.Complete, nil
+				if !serviceLoginPath(b.target.ExpectedHost, u.Path) {
+					return passport.Complete, nil
+				}
 			} else if state.URL != "about:blank" {
 				return "", errors.New("school sign-in left the trusted CAS and service origins")
 			}

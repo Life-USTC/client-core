@@ -192,6 +192,19 @@ func (s settings) isService(u *url.URL, expectedHost string) bool {
 		(host == "www.bb.ustc.edu.cn" && callback == "http://www.bb.ustc.edu.cn")
 }
 
+// JW and Catalog may still be handing the browser back to CAS after reaching
+// the service origin. Use the login paths observed by the static collector.
+func serviceLoginPath(host, path string) bool {
+	switch strings.ToLower(host) {
+	case "jw.ustc.edu.cn":
+		return path == "/login" || strings.HasPrefix(path, "/login/") || strings.HasPrefix(path, "/ucas-sso/login")
+	case "catalog.ustc.edu.cn":
+		return strings.HasPrefix(path, "/ustc_cas_login")
+	default:
+		return false
+	}
+}
+
 func (s settings) cookieJar(targets []school.LoginTarget, cookies []*network.Cookie) (http.CookieJar, error) {
 	jar, err := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
 	if err != nil {
