@@ -68,6 +68,15 @@ func youngRequest(operation string, args json.RawMessage) (Request, error) {
 		return request, nil
 	case "young.tree":
 		return get(YoungAPIBase + YoungTreePath), nil
+	case "young.tree_request":
+		var input struct {
+			Token     string `json:"token"`
+			Timestamp int64  `json:"timestamp_ms"`
+		}
+		if err := decodeArgs(args, &input); err != nil {
+			return Request{}, err
+		}
+		return YoungTreeRequest(input.Token, input.Timestamp)
 	case "young.events":
 		var input struct {
 			List string `json:"list"`

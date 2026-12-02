@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Life-USTC/client-core/passport"
+	"github.com/Life-USTC/client-core/passport/portal"
 	"github.com/Life-USTC/client-core/ustc"
 	"github.com/PuerkitoBio/goquery"
 	"golang.org/x/net/publicsuffix"
@@ -53,8 +54,12 @@ func (c *Client) newBlackboardClient(ctx context.Context) (*http.Client, error) 
 }
 
 func (c *Client) newCatalogClient(ctx context.Context) (*http.Client, error) {
+	loginURL := ustc.CASCatalogLoginURL
+	if c.creds.PortalToken != "" || c.creds.Identity != "" {
+		loginURL = ustc.CASServiceLoginURL("https://catalog.ustc.edu.cn/ustc_cas_login?next=https://catalog.ustc.edu.cn/")
+	}
 	return c.newAuthenticatedClient(ctx, LoginTarget{
-		LoginURL:      ustc.CASCatalogLoginURL,
+		LoginURL:      loginURL,
 		ExpectedHost:  "catalog.ustc.edu.cn",
 		PostLoginURLs: []string{"https://catalog.ustc.edu.cn/", "https://catalog.ustc.edu.cn/api/restricted"},
 	})
@@ -67,6 +72,21 @@ func (c *Client) newAuthenticatedClient(ctx context.Context, target LoginTarget)
 func (c *Client) newAuthenticatedClientForTargets(ctx context.Context, targets []LoginTarget) (*http.Client, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
+	}
+	if c.creds.PortalToken != "" || c.creds.Identity != "" {
+		client, err := c.newSchoolHTTPClient()
+		if err != nil {
+			return nil, err
+		}
+		if err = portal.Authenticate(ctx, client, c.creds.PortalToken, c.creds.Identity); err != nil {
+			return nil, err
+		}
+		for _, target := range targets {
+			if err = authenticateTokenTarget(ctx, client, target); err != nil {
+				return nil, err
+			}
+		}
+		return client, nil
 	}
 	if c.options.Authenticator != nil {
 		return c.runAuthenticator(ctx, c.options.Authenticator, targets)
@@ -318,6 +338,79 @@ func primeAuthenticatedSession(ctx context.Context, client *http.Client, urls []
 			return fmt.Errorf("read %s: %w", rawURL, readErr)
 		}
 		_ = res.Body.Close()
+	}
+	return nil
+}
+
+func authenticateTokenTarget(ctx context.Context, client *http.Client, target LoginTarget) error {
+	entry, err := url.Parse(target.LoginURL)
+	if err != nil {
+		return portal.ErrTransport
+	}
+	if (entry.Host == "passport.ustc.edu.cn" || entry.Host == "id.ustc.edu.cn") && entry.Query().Get("service") != "" {
+		entry, _ = url.Parse(ustc.CASServiceLoginURL(entry.Query().Get("service")))
+	}
+	allowed := func(u *url.URL) bool {
+		return portal.AllowedNavigation(u.String()) || (u.User == nil && u.Port() == "" && u.Host == target.ExpectedHost && strings.HasSuffix(u.Host, ".ustc.edu.cn") && (u.Scheme == "https" || (u.Scheme == "http" && u.Host == "www.bb.ustc.edu.cn")))
+	}
+	if !allowed(entry) {
+		return portal.ErrTransport
+	}
+	c := *client
+	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if req.URL.Host == "passport.ustc.edu.cn" && req.URL.Path == "/login" {
+			req.URL.Host = "id.ustc.edu.cn"
+			req.URL.Path = "/cas/login"
+			req.Host = ""
+			req.Header.Del("Cookie")
+			req.Header.Del("Referer")
+		}
+		if len(via) >= 20 || (!allowed(req.URL)) {
+			return portal.ErrTransport
+		}
+		return nil
+	}
+	endpoints := append([]string{entry.String()}, target.PostLoginURLs...)
+	for _, endpoint := range endpoints {
+		parsed, err := url.Parse(endpoint)
+		if err != nil || !allowed(parsed) {
+			return portal.ErrTransport
+		}
+		req, err := http.NewRequestWithContext(ctx, "GET", endpoint, nil)
+		if err != nil {
+			return portal.ErrTransport
+		}
+		req.Header.Set("User-Agent", portal.UserAgent)
+		response, err := c.Do(req)
+		if err != nil {
+			return portal.ErrTransport
+		}
+		_ = response.Body.Close()
+		final := response.Request.URL
+		if response.StatusCode != 200 || final.Host != target.ExpectedHost {
+			return errors.New("school service rejected the portal identity")
+		}
+		for _, path := range []string{"/login", "/ucas-sso/login", "/ustc_cas_login", "/nginx_auth"} {
+			if final.Path == path || strings.HasPrefix(final.Path, path+"/") {
+				return errors.New("school service returned a login page")
+			}
+		}
+		if target.ExpectedHost == "jw.ustc.edu.cn" && strings.Contains(parsed.Path, "/course-table") {
+			if _, err := ustc.StudentIDFromCourseTableURL(final.String()); err != nil {
+				return errors.New("JW did not establish a student session")
+			}
+		}
+		if target.ExpectedHost == "catalog.ustc.edu.cn" {
+			found := false
+			for _, cookie := range c.Jar.Cookies(final) {
+				if cookie.Name == "ustc_cas_auth" && cookie.Value != "" {
+					found = true
+				}
+			}
+			if !found {
+				return errors.New("Catalog did not issue a session")
+			}
+		}
 	}
 	return nil
 }
