@@ -6,6 +6,15 @@ and inside the iOS app through a compiled XCFramework. Swift owns SwiftUI and
 Apple integration. The server remains authoritative for permissions, canonical
 records and mutation semantics.
 
+The Core Go packages own shared Server and USTC protocol logic. Consumer
+repositories supply credentials and their persistence, browser interactions,
+platform lifecycle, and presentation. The iOS repository owns the Go shim,
+Swift binding, XCFramework build and native wrapper tests. The migration is
+tracked in [Core #32](https://github.com/Life-USTC/client-core/issues/32).
+
+The remainder of this document records the original domain-rule delivery and
+its first acceptance. It describes the ownership boundary before Core #32.
+
 Tracked by Life-USTC/Life-USTC#109. Existing feature parity delivery #101 and
 production OAuth acceptance #100 retain their separate acceptance criteria.
 

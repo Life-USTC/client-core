@@ -1,73 +1,40 @@
-# Life@USTC client core
+# Life@USTC Client Core
 
-Shared Go domain logic for the iOS app, Bot and CLI. The server remains the
-source of business permissions and persisted state; clients share calculations
-and use cases through this module.
+Client Core is the Go library for integration with the Life@USTC Server and the
+USTC academic systems. Applications acquire and persist their own credentials and
+present the results. The Server remains authoritative for permissions and
+persisted records.
 
-The first slice provides inclusive calendar bounds, explicit week conventions,
-Shanghai civil dates and bounded request windows. Bot/CLI import `calendar`;
-iOS consumes `mobile` through a generated XCFramework.
+| Package | Responsibility |
+| --- | --- |
+| `server` | REST and OAuth request transport, bearer authentication and refresh |
+| `server/openapi` | Canonical Server contract and generated Go client |
+| `server/mcp` | MCP session and tool requests to the Server |
+| `school` | Authenticated undergraduate and graduate queries, including JW, YJS1, Blackboard and static course imports |
+| `ustc` | USTC request construction, decoding and TOTP primitives |
+| `passport` | Shared USTC browser sign-in flow and form controls |
+| `passport/chromium` | Optional browser adapter for Go clients when CAS issues an OTP challenge |
+| `calendar`, `young`, `pagination` | Shared date windows, activity filters and pagination progress |
 
-Teaching-week bounds and week numbers use the caller's explicit first weekday.
-Week one contains the semester's first day; week bounds remain complete even
-when part of the week falls outside the semester. Adapters retain explicit
-meeting-date priority and semester inclusion rules.
+The CLI and Bot import the module at an explicit release. The iOS repository owns
+its Go mobile shim, Swift wrappers and XCFramework build. Static uses the
+`cmd/ustc-passport` helper to drive its existing browser session through local
+pipes. Credentials belong to the application or its caller-provided
+authenticator.
 
-The `young` package projects public event filters into request parameters and
-switches a query to unknown dates while retaining its filter context. Optional
-booleans preserve false versus absence. Callers choose pagination, validate user
-input and aggregate responses.
-
-The `pagination` package records accepted row counts and the next request page.
-`Progress` advances using the caller's has-more decision; validation, fetching
-and collection completeness remain in each client. Its existing consumers
-include the CLI's shared reader across catalog, workspace and school endpoints
-and the Bot's Young activity reader.
-
-The `ustc` package shares undergraduate course-table, catalog, score, exam,
-Blackboard, graduate YJS1, static/app curriculum and CAS/service protocol rules. Explicit parser profiles preserve each client’s
-existing formats. Clients retain authentication, transport, persistence, native
-date conversion and empty-table policy. See the
-[USTC extraction PRD and roadmap](docs/ustc.md) for its two-client acceptance
-and the remaining university capabilities.
-
-See [the PRD and roadmap](docs/architecture.md). Initial shared-core delivery is tracked
-in [Task #109](https://github.com/Life-USTC/Life-USTC/issues/109).
-
-Go clients import the `calendar`, `young`, `pagination` and `ustc` packages from
-`github.com/Life-USTC/client-core` at `v0.8.0`.
-Apple clients add this repository as a Swift package and use the `LifeClientCore`
-product. Pin the full distribution commit revision containing the updated root
-`Package.swift`; release tags identify the Go and framework source, while the
-following distribution commit selects that archive and checksum. Swift
-applications do not run the Go build tools.
-
-The release includes `source-commit.txt` and `LifeCore.xcframework.sha256` with
-the verified build archive. The distribution commit pairs the Swift adapters with that archive and checksum.
+Run the Go suite and verify the OpenAPI snapshot against the pinned Server
+commit:
 
 ```sh
 go test -race -count=1 ./...
 go vet ./...
-(cd mobile && go test -race -count=1 ./... && go vet ./...)
+bash server/openapi/sync.sh verify /path/to/server
+go generate ./server/openapi
 ```
 
-Apple framework generation and bridge verification require macOS and Xcode.
-Generated binaries remain build artifacts and are not committed to this repo.
+The school tests exercise controlled HTTP responses and browser authentication
+states. A Core CI consumer job builds and tests the iOS-owned bridge against the
+Core revision under review. Core also owns the scheduled OpenAPI sync.
 
-```sh
-scripts/build-apple.sh
-cd apple
-swift test
-xcodebuild test -scheme LifeClientCore \
-  -destination 'platform=iOS Simulator,name=iPhone 17'
-```
-
-The build uses the gomobile tools pinned by `mobile/go.mod`. The framework contains
-iOS device, iOS simulator and macOS slices; macOS tests exercise the same Swift
-adapter and shared fixtures without booting a simulator. CI publishes the
-framework archive, its checksum and the exact source commit as one artifact.
-
-`calendar` has no third-party module dependencies. The `mobile` build module
-isolates gomobile and its tools so they cannot upgrade Bot/CLI dependencies.
-Its local core replacement binds the checked-out source; applications consume
-the released Go module or framework, not this build module.
+See the [architecture](docs/architecture.md) and the [USTC integration
+notes](docs/ustc.md) for client behavior and verification boundaries.

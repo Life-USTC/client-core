@@ -1,0 +1,120 @@
+name: Sync OpenAPI contract
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      server_sha:
+        description: Exact Life-USTC/server commit on main (defaults to current main)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openapi-contract-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout Client Core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout Server main history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Life-USTC/server
+          ref: main
+          fetch-depth: 0
+          path: .server
+          persist-credentials: false
+
+      - name: Resolve immutable Server commit and compare the contract
+        id: source
+        env:
+          INPUT_SHA: ${{ inputs.server_sha }}
+        run: |
+          server_sha="${INPUT_SHA:-$(git -C .server rev-parse HEAD)}"
+          if [[ ! "$server_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Use an exact 40-character lowercase Server commit SHA." >&2
+            exit 1
+          fi
+          if ! git -C .server merge-base --is-ancestor "$server_sha" refs/remotes/origin/main; then
+            echo "Server commit $server_sha is not on main." >&2
+            exit 1
+          fi
+
+          server_file="$server_sha:public/openapi.generated.json"
+          git -C .server cat-file -e "$server_file"
+          echo "sha=$server_sha" >> "$GITHUB_OUTPUT"
+
+          local_hash="$(sha256sum server/openapi/openapi.json)"
+          if jq -e --arg sha256 "${local_hash%% *}" '.repository == "Life-USTC/server" and .sha256 == $sha256' server/openapi/provenance.json >/dev/null &&
+            bash server/openapi/sync.sh verify .server &&
+            cmp -s server/openapi/openapi.json <(git -C .server show "$server_file"); then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Server contract is unchanged. Keeping the existing provenance pin." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Go
+        if: steps.source.outputs.changed == 'true'
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: server/openapi/tools/go.mod
+          cache-dependency-path: |
+            go.sum
+            server/openapi/tools/go.sum
+
+      - name: Regenerate and verify the shared client
+        if: steps.source.outputs.changed == 'true'
+        env:
+          SERVER_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          bash server/openapi/sync.sh sync .server "$SERVER_SHA"
+          bash server/openapi/sync.sh verify .server
+          go build ./...
+          go test -race -count=1 ./...
+          go vet ./...
+          git diff --check
+          contract_paths=(
+            ':(exclude)server/openapi/client.gen.go'
+            ':(exclude)server/openapi/openapi.json'
+            ':(exclude)server/openapi/provenance.json'
+          )
+          git diff --exit-code -- . "${contract_paths[@]}"
+
+      - name: Open or update the contract pull request
+        if: steps.source.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.OPENAPI_SYNC_TOKEN || github.token }}
+          base: main
+          branch: automation/openapi-contract
+          delete-branch: true
+          add-paths: |
+            server/openapi/client.gen.go
+            server/openapi/openapi.json
+            server/openapi/provenance.json
+          commit-message: "chore: sync OpenAPI contract"
+          title: "chore: sync OpenAPI contract"
+          body: |
+            Updates the shared OpenAPI contract and generated Go client from
+            `Life-USTC/server@${{ steps.source.outputs.sha }}`.
+
+            The sync job verified provenance and passed the Go build, race tests,
+            and vet. The default workflow token does not start a separate pull
+            request CI run. Configure `OPENAPI_SYNC_TOKEN` to trigger standard
+            pull request CI automatically.

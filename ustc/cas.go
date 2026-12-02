@@ -24,6 +24,9 @@ const (
 // the target session when its login-page request has reached a non-login host.
 var ErrCASAlreadyAuthenticated = errors.New("already authenticated")
 
+// ErrCASOTPRequired indicates that an interactive authentication step is needed.
+var ErrCASOTPRequired = errors.New("school login requires an OTP challenge that the HTTP client could not complete")
+
 type CASLoginPage struct {
 	URL       string
 	CryptoKey string
@@ -89,7 +92,7 @@ func CheckCASLoginResult(finalURL *url.URL, body []byte, expectedHost string) er
 	}
 	html := string(body)
 	if strings.Contains(strings.ToLower(html), "dynamic password") || strings.Contains(strings.ToLower(html), ">otp<") {
-		return fmt.Errorf("school login requires an OTP challenge that the HTTP client could not complete")
+		return ErrCASOTPRequired
 	}
 	if msg := extractCASLoginError(html); msg != "" {
 		return fmt.Errorf("school login failed: %s", msg)
