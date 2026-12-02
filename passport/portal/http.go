@@ -52,34 +52,43 @@ func Authenticate(ctx context.Context, client *http.Client, token, identity stri
 	}
 	s := session{&c}
 	if _, _, err = s.request(ctx, "GET", entry, nil, nil); err != nil {
-		return ErrToken
+		return at("bootstrap", err)
 	}
 	user, err := s.user(ctx)
-	if err != nil || !s.hasTGC() {
-		return ErrToken
+	if err != nil {
+		return at("bootstrap user", err)
+	}
+	if !s.hasTGC() {
+		return at("bootstrap cookie", ErrSession)
 	}
 	body, _, err := s.request(ctx, "GET", Origin+"/cas/api/user/identity/find/"+url.PathEscape(user.ID), nil, nil)
 	if err != nil {
-		return err
+		return at("identity list", err)
 	}
 	selected, err := Select(body, category)
 	if err != nil {
-		return err
+		return at("identity selection", err)
 	}
 	if !Matches(user, selected) {
 		if err = s.switchIdentity(ctx, selected); err != nil {
-			return ErrSwitch
+			return at("identity switch", err)
 		}
 	}
 	user, err = s.user(ctx)
-	if err != nil || !s.hasTGC() || !Matches(user, selected) {
-		return ErrSwitch
+	if err != nil {
+		return at("verify user", err)
+	}
+	if !s.hasTGC() || !Matches(user, selected) {
+		return at("verify identity", ErrSwitch)
 	}
 	return nil
 }
 
 func (s session) request(ctx context.Context, method, target string, body []byte, headers http.Header) ([]byte, *url.URL, error) {
-	if ctx.Err() != nil || !AllowedNavigation(target) {
+	if err := ctx.Err(); err != nil {
+		return nil, nil, err
+	}
+	if !AllowedNavigation(target) {
 		return nil, nil, ErrTransport
 	}
 	req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(body))
@@ -99,20 +108,36 @@ func (s session) request(ctx context.Context, method, target string, body []byte
 	}
 	resp, err := s.client.Do(req)
 	if err != nil {
-		return nil, nil, ErrTransport
+		return nil, nil, transportFailure(ctx, err)
 	}
 	defer resp.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxResponse+1))
-	if err != nil || len(data) > maxResponse || resp.StatusCode != http.StatusOK {
-		return nil, nil, ErrTransport
+	if err != nil {
+		return nil, nil, transportFailure(ctx, err)
+	}
+	if len(data) > maxResponse {
+		return nil, nil, ErrResponse
+	}
+	if resp.StatusCode != http.StatusOK {
+		kind := ErrUpstream
+		if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
+			kind = ErrSession
+		}
+		return nil, nil, &Failure{Kind: kind, StatusCode: resp.StatusCode}
 	}
 	return data, resp.Request.URL, nil
 }
 func (s session) user(ctx context.Context) (User, error) {
 	body, final, err := s.request(ctx, "GET", UserURL, nil, nil)
 	var user User
-	if err != nil || final.String() != UserURL || json.Unmarshal(body, &user) != nil || user.ID == "" || user.Account == "" {
-		return user, ErrToken
+	if err != nil {
+		return user, err
+	}
+	if final == nil || final.String() != UserURL {
+		return user, ErrSession
+	}
+	if json.Unmarshal(body, &user) != nil || user.ID == "" || user.Account == "" {
+		return user, ErrResponse
 	}
 	return user, nil
 }
@@ -135,7 +160,7 @@ func (s session) switchIdentity(ctx context.Context, id Identity) error {
 	// identity/change/save only when the returned URL policy includes it.
 	config, err := s.protected(ctx, Origin+"/gate/linkid/protected/api/dictconfig/get", []string{"URL_CRYPTO_DATA"}, true)
 	if err != nil {
-		return err
+		return at("encryption policy", err)
 	}
 	var policy map[string]json.RawMessage
 	if json.Unmarshal(unwrap(config), &policy) != nil {
@@ -155,7 +180,7 @@ func (s session) switchIdentity(ctx context.Context, id Identity) error {
 	}
 	result, err := s.protected(ctx, Origin+"/cas/api/protected/identity/change/save", map[string]string{"callbackUrl": Origin, "identityId": id.ID}, encrypted)
 	if err != nil {
-		return err
+		return at("identity grant", err)
 	}
 	var grant struct {
 		CT     string `json:"ct"`
@@ -166,7 +191,7 @@ func (s session) switchIdentity(ctx context.Context, id Identity) error {
 	}
 	service := Origin + "/gate/"
 	if _, _, err = s.request(ctx, "GET", Origin+"/cas/logout?"+url.Values{"service": {service}}.Encode(), nil, nil); err != nil {
-		return err
+		return at("switch logout", err)
 	}
 	// Gate keeps its own OAuth session, independent of the CAS TGC. Reusing
 	// it after the switch would still report the previous identity.
@@ -174,7 +199,7 @@ func (s session) switchIdentity(ctx context.Context, id Identity) error {
 	s.client.Jar.SetCookies(gate, []*http.Cookie{{Name: "SESSION", Path: "/gate/", MaxAge: -1}})
 	body, final, err := s.request(ctx, "GET", Origin+"/cas/login?"+url.Values{"service": {service}, "autoLogin": {"true"}}.Encode(), nil, nil)
 	if err != nil {
-		return err
+		return at("switch login page", err)
 	}
 	page, err := ustc.ParseCASLoginPage(body, final)
 	if err != nil {
@@ -198,7 +223,7 @@ func (s session) switchIdentity(ctx context.Context, id Identity) error {
 	_, _, err = s.request(ctx, "POST", Origin+"/cas/login?autoLogin=true", []byte(form.Encode()), http.Header{
 		"Content-Type": {"application/x-www-form-urlencoded"}, "Origin": {Origin}, "Referer": {final.String()},
 	})
-	return err
+	return at("switch submit", err)
 }
 func unwrap(data []byte) []byte {
 	var wrapped struct {

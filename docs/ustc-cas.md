@@ -137,6 +137,13 @@ including its absence, without adding cookies from its own jar. A final `done`
 message has an `error` only on failure. The host must enforce the timeout and
 terminate the helper on cancellation. Never log either pipe or auth URLs.
 
+Host request deadlines must respect that configured protocol budget, rather
+than a shorter HTTP library default. A failed HTTP reply can include
+`error_kind: "timeout"` with `error: true`. Core preserves the deadline error
+and reports fixed protocol stages and HTTP status codes without copying
+upstream URLs or response bodies. Transport errors, unexpected responses and
+rejected sessions do not imply that the portal token has expired.
+
 The identity endpoint and encrypted envelope are based on the official frontend
 code; offline fixtures exercise success and rejection, including full helper
 integration. Live HTTP acceptance from an empty cookie jar verified graduate
