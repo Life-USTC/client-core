@@ -100,3 +100,44 @@ subsequent distribution change. Both clients must adopt the released dependency
 in their actual login paths and pass their regression suites before this slice
 and the parent Task can be complete. Production server OAuth and TestFlight
 agreement acceptance remain separate.
+
+## Portal-token HTTP authentication
+
+`passport/portal.Authenticate` drives an existing `d.token` through the app's
+double-encoded `i.ustc.edu.cn/common/direct-third-url` entry and `ssoOauth` CAS
+redirect, using a caller-owned HTTP client and an initially empty cookie jar.
+It does not launch a browser, obtain passwords, or issue/renew portal tokens.
+
+The school client selects this path when `Credentials.PortalToken` or
+`Credentials.Identity` is present. Set `Identity` explicitly to `graduate` or
+`undergraduate`; an empty/expired token or missing identity fails without
+invoking a password/OTP/browser authenticator. Existing password-only callers
+remain compatible. `Program` still selects data endpoints independently.
+
+The flow requires exactly one linked identity in category `03` or `02`. If the
+initial principal differs, it reads the frontend encryption policy, wraps the
+protected identity-change request using the public frontend RSA key and a
+fresh AES key, and supplies the frontend's CSRF headers. The resulting `ct` is
+submitted as a one-time credential through `cas/login?autoLogin=true` after
+logout. It then independently checks both `objectId` and `username`, and the
+resulting CAS cookie, before obtaining service sessions. An HTML success page
+alone never establishes the identity.
+
+`ustc-passport portal` uses newline-delimited JSON over private local pipes.
+Input starts with `token`, `identity`, and `timeout_ms`. Each `request` action
+contains `method`, `url`, multi-value `headers`, and a base64 `body`; its reply
+contains `status`, multi-value `headers`, and a base64 `body`, or `error: true`.
+The host executes one HTTP hop at a time and keeps the cookies in its HTTP
+client. Core owns redirect checks and protocol transitions. A final `done`
+message has an `error` only on failure. The host must enforce the timeout and
+terminate the helper on cancellation. Never log either pipe or auth URLs.
+
+The identity endpoint and encrypted envelope are based on the official frontend
+code; offline fixtures exercise success and rejection, including full helper
+integration. Live identity switching and authenticated JW/Catalog reads have
+not been rerun for this implementation and remain release acceptance checks.
+
+Young directory requests also use the public frontend's token-derived
+AES-CBC/zero-padding query envelope, through `young.tree_request`. Only the
+referenced name projection and a hash of the original response are retained by
+Static; no browser-local token storage is needed.

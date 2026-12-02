@@ -95,6 +95,8 @@ func main() {
 	command := run
 	if len(os.Args) == 2 && os.Args[1] == "collector" {
 		command = runCollector
+	} else if len(os.Args) == 2 && os.Args[1] == "portal" {
+		command = runPortal
 	} else if len(os.Args) != 1 {
 		os.Exit(1)
 	}
