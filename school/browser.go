@@ -354,6 +354,13 @@ func authenticateTokenTarget(ctx context.Context, client *http.Client, target Lo
 	}
 	c := *client
 	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if req.URL.Host == "passport.ustc.edu.cn" && req.URL.Path == "/login" {
+			req.URL.Host = "id.ustc.edu.cn"
+			req.URL.Path = "/cas/login"
+			req.Host = ""
+			req.Header.Del("Cookie")
+			req.Header.Del("Referer")
+		}
 		if len(via) >= 20 || (!allowed(req.URL)) {
 			return portal.ErrTransport
 		}
