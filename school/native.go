@@ -15,7 +15,6 @@ import (
 const (
 	defaultStaticURL  = "https://static.life-ustc.tiankaima.dev"
 	defaultCatalogURL = "https://catalog.ustc.edu.cn"
-	scheduleTableURL  = "https://jw.ustc.edu.cn/ws/schedule-table/datum"
 )
 
 // NativeClient reads school data through an app-owned session, such as one
@@ -64,7 +63,7 @@ func (c *NativeClient) FetchScoreList(ctx context.Context, trainTypeID int) ([]b
 
 func (c *NativeClient) FetchScheduleTable(ctx context.Context, semesterID, studentID string) ([]byte, error) {
 	form := url.Values{"bizTypeId": {"2"}, "semesterId": {semesterID}, "dataId": {studentID}}
-	_, data, err := c.request(ctx, http.MethodPost, scheduleTableURL, form)
+	_, data, err := c.request(ctx, http.MethodPost, ustc.ScheduleTableURL, form)
 	return data, err
 }
 
