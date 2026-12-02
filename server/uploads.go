@@ -60,16 +60,32 @@ func UploadFile(ctx context.Context, client UploadClient, input UploadInput) (Up
 	newBody := func() *io.SectionReader {
 		return io.NewSectionReader(input.Body, 0, input.Size)
 	}
-	_, err = ReadJSONResponse[openapi.SuccessResponseSchema](client.PutApiUploadsObjectWithBody(
+	putResponse, err := client.PutApiUploadsObjectWithBody(
 		ctx, &openapi.PutApiUploadsObjectParams{Key: reservation.Key}, input.ContentType, newBody(),
 		func(_ context.Context, request *http.Request) error {
 			request.ContentLength = input.Size
-			request.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(newBody()), nil }
+			request.GetBody = nil
+			// Keep this factory private to the authenticated replay. net/http
+			// uses GetBody to send a request body again after a redirect.
+			factory := requestBodyFactory(func() (io.ReadCloser, error) {
+				return io.NopCloser(newBody()), nil
+			})
+			*request = *request.WithContext(context.WithValue(request.Context(), bearerReplayKey{}, factory))
 			return nil
 		},
-	))
+	)
+	if err == nil && putResponse != nil && putResponse.StatusCode >= 300 && putResponse.StatusCode < 400 {
+		if putResponse.Body != nil {
+			_ = putResponse.Body.Close()
+		}
+		return UploadResult{}, errors.New("upload was redirected")
+	}
+	accepted, err := ReadJSONResponse[openapi.SuccessResponseSchema](putResponse, err)
 	if err != nil {
 		return UploadResult{}, err
+	}
+	if !accepted.Success {
+		return UploadResult{}, errors.New("upload did not complete")
 	}
 	completed, err := ReadJSONResponse[openapi.UploadCompleteResponseSchema](client.CompleteUpload(ctx, openapi.CompleteUploadJSONRequestBody{
 		Key: reservation.Key, Filename: input.Filename, ContentType: contentType,

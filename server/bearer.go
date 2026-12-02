@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -32,6 +33,10 @@ type BearerTransport struct {
 	token    *BearerToken
 	revision uint64
 }
+
+type bearerReplayKey struct{}
+
+type requestBodyFactory func() (io.ReadCloser, error)
 
 // NewBearerTransport adds authorization only to requests for baseURL's origin.
 // Refresh is serialized per transport. Callers may persist new credentials in
@@ -77,13 +82,17 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 	if !available {
 		return nil, ErrRefreshFailed
 	}
-	if request.Body != nil && request.Body != http.NoBody && request.GetBody == nil {
+	getBody := request.GetBody
+	if factory, ok := request.Context().Value(bearerReplayKey{}).(requestBodyFactory); ok {
+		getBody = factory
+	}
+	if request.Body != nil && request.Body != http.NoBody && getBody == nil {
 		return nil, ErrBodyNotReplayable
 	}
 
 	replay := authorizedRequest(request, token)
-	if request.GetBody != nil {
-		replay.Body, err = request.GetBody()
+	if getBody != nil {
+		replay.Body, err = getBody()
 		if err != nil {
 			return nil, err
 		}

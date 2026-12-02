@@ -8,7 +8,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -88,5 +90,38 @@ func TestUploadReservationUsesServerOriginAndExactKey(t *testing.T) {
 		!AttachmentRequestAllowed(base, "https://example.invalid:443"+path, http.MethodPut) ||
 		AttachmentRequestAllowed(base, base+path, http.MethodPost) {
 		t.Fatal("attachment request origin and method rules changed")
+	}
+}
+
+func TestUploadFileDoesNotSendBytesAfterRedirect(t *testing.T) {
+	for _, status := range []int{http.StatusTemporaryRedirect, http.StatusPermanentRedirect} {
+		t.Run(strconv.Itoa(status), func(t *testing.T) {
+			var redirected, completed atomic.Int32
+			other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				redirected.Add(1)
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = io.WriteString(w, `{"success":true}`)
+			}))
+			defer other.Close()
+			origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch {
+				case r.Method == http.MethodPut:
+					http.Redirect(w, r, other.URL, status)
+				case strings.HasSuffix(r.URL.Path, "/complete"):
+					completed.Add(1)
+					_, _ = io.WriteString(w, `{"upload":{"id":"demo"}}`)
+				default:
+					_, _ = io.WriteString(w, `{"key":"attachment"}`)
+				}
+			}))
+			defer origin.Close()
+			_, err := UploadFile(t.Context(), NewRESTClient(origin.URL, origin.Client()), UploadInput{
+				Filename: "fixture.txt", ContentType: "text/plain", Size: 3, Body: strings.NewReader("abc"),
+			})
+			if err == nil || redirected.Load() != 0 || completed.Load() != 0 {
+				t.Fatalf("redirect gave %v with %d foreign requests and %d completed uploads", err, redirected.Load(), completed.Load())
+			}
+		})
 	}
 }
