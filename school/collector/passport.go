@@ -18,7 +18,7 @@ var jwUserPage = regexp.MustCompile(jwUserURL)
 // ServiceRedirectAllowed keeps an authenticated callback on its school service
 // and the two authorized Passport origins.
 func ServiceRedirectAllowed(service, target string) bool {
-	if service != catalogHost && service != jwHost {
+	if service != catalogHost && service != jwHost && service != youngHost {
 		return false
 	}
 	parsed, err := url.Parse(target)
