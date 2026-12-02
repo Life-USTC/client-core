@@ -54,8 +54,12 @@ func (c *Client) newBlackboardClient(ctx context.Context) (*http.Client, error) 
 }
 
 func (c *Client) newCatalogClient(ctx context.Context) (*http.Client, error) {
+	loginURL := ustc.CASCatalogLoginURL
+	if c.creds.PortalToken != "" || c.creds.Identity != "" {
+		loginURL = ustc.CASServiceLoginURL("https://catalog.ustc.edu.cn/ustc_cas_login?next=https://catalog.ustc.edu.cn/")
+	}
 	return c.newAuthenticatedClient(ctx, LoginTarget{
-		LoginURL:      ustc.CASCatalogLoginURL,
+		LoginURL:      loginURL,
 		ExpectedHost:  "catalog.ustc.edu.cn",
 		PostLoginURLs: []string{"https://catalog.ustc.edu.cn/", "https://catalog.ustc.edu.cn/api/restricted"},
 	})

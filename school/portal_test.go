@@ -35,6 +35,49 @@ func TestPortalServiceRequiresActualSession(t *testing.T) {
 	}
 }
 
+func TestPortalCatalogUsesSessionCallback(t *testing.T) {
+	for _, issueCookie := range []bool{true, false} {
+		c := NewClientWithOptions(Credentials{PortalToken: "synthetic", Identity: "graduate"}, ProgramUndergraduate, Options{
+			Transport: courseTableTransport(func(r *http.Request) (*http.Response, error) {
+				status, body := 200, ""
+				headers := make(http.Header)
+				switch r.URL.Host + r.URL.Path {
+				case "i.ustc.edu.cn/common/direct-third-url":
+					status = 302
+					headers.Set("Location", "https://id.ustc.edu.cn/cas/bootstrap")
+				case "id.ustc.edu.cn/cas/bootstrap":
+					headers.Add("Set-Cookie", "SOURCEID_TGC=fixture; Path=/cas/; Secure")
+				case "id.ustc.edu.cn/gate/getUser":
+					body = `{"objectId":"graduate","username":"SA123"}`
+				case "id.ustc.edu.cn/cas/api/user/identity/find/graduate":
+					body = `{"code":200,"data":{"identities":[{"identityId":"graduate","identityCategoryCode":"03","value":"SA123"}]}}`
+				case "id.ustc.edu.cn/cas/login":
+					service := r.URL.Query().Get("service")
+					if service != "https://catalog.ustc.edu.cn/ustc_cas_login?next=https://catalog.ustc.edu.cn/" {
+						t.Fatal("Catalog login did not target the ticket callback")
+					}
+					status = 302
+					headers.Set("Location", service+"&ticket=fixture")
+				case "catalog.ustc.edu.cn/ustc_cas_login":
+					status = 302
+					headers.Set("Location", "https://catalog.ustc.edu.cn/")
+					if issueCookie {
+						headers.Add("Set-Cookie", "ustc_cas_auth=fixture; Path=/; Secure")
+					}
+				case "catalog.ustc.edu.cn/", "catalog.ustc.edu.cn/api/restricted":
+				default:
+					t.Fatal("unexpected Catalog authentication request")
+				}
+				return &http.Response{StatusCode: status, Header: headers, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+			}),
+		})
+		_, err := c.newCatalogClient(t.Context())
+		if (err == nil) != issueCookie {
+			t.Fatalf("issued session=%t: %v", issueCookie, err)
+		}
+	}
+}
+
 type portalServiceTransport struct{ path string }
 
 func (p portalServiceTransport) RoundTrip(r *http.Request) (*http.Response, error) {
