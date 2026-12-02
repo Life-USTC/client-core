@@ -21,60 +21,75 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout Server contract source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Life-USTC/server
+          ref: main
+          fetch-depth: 0
+          path: .server
+          persist-credentials: false
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
           cache: true
-          cache-dependency-path: mobile/go.sum
+          cache-dependency-path: |
+            go.sum
+            server/openapi/tools/go.sum
+      - name: Verify generated Server contract
+        run: |
+          bash server/openapi/sync.sh verify .server
+          go generate ./server/openapi
+          git diff --exit-code -- server/openapi
       - name: Test root module with race detector
         run: go test -race -count=1 ./...
       - name: Vet root module
         run: go vet ./...
-      - name: Test mobile module with race detector
-        run: go test -race -count=1 ./...
-        working-directory: mobile
-      - name: Vet mobile module
-        run: go vet ./...
-        working-directory: mobile
       - name: Check Go formatting
-        run: test -z "$(gofmt -l calendar mobile pagination ustc young)"
+        run: test -z "$(git ls-files -z '*.go' | xargs -0 gofmt -l)"
 
   apple:
     name: Apple
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      GOCACHE: ${{ github.workspace }}/ios-binding/Packages/LifeClientCore/.build/go-cache
+      GOMODCACHE: ${{ github.workspace }}/ios-binding/Packages/LifeClientCore/.build/go-mod-cache
     steps:
-      - name: Checkout
+      - name: Checkout Core
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Checkout iOS consumer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Life-USTC/Life-USTC
+          ref: 73583e2f14be4cc0bd7db1ae09e86b0ae74bd289
+          path: ios-binding
+          persist-credentials: false
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod
-          cache: true
-          cache-dependency-path: mobile/go.sum
-      - name: Build device, simulator and host framework
-        run: time scripts/build-apple.sh
-      - name: Verify Swift binding against shared fixtures
-        working-directory: apple
+          cache-dependency-path: |
+            go.sum
+            ios-binding/Packages/LifeClientCore/Mobile/go.sum
+      - name: Build iOS bindings against this Core revision
+        working-directory: ios-binding
+        run: |
+          binding_module=Packages/LifeClientCore/Mobile
+          go -C "$binding_module" mod edit -replace "github.com/Life-USTC/client-core=$GITHUB_WORKSPACE"
+          go -C "$binding_module" mod tidy
+          scripts/prepare-client-core.sh
+          go -C "$binding_module" test -race -count=1 ./...
+          go -C "$binding_module" vet ./...
+      - name: Test iOS consumer binding on macOS
+        working-directory: ios-binding/Packages/LifeClientCore
         run: swift test
-      - name: Verify iOS binding on the simulator
-        working-directory: apple
+      - name: Test iOS consumer binding on the simulator
+        working-directory: ios-binding/Packages/LifeClientCore
         run: |
           xcodebuild test -scheme LifeClientCore \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
-            -resultBundlePath ../.build/apple-tests.xcresult -quiet
-      - name: Verify released Swift package
-        run: swift build
-      - name: Package framework
-        run: |
-          mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent apple/Frameworks/LifeCore.xcframework dist/LifeCore.xcframework.zip
-          swift package compute-checksum dist/LifeCore.xcframework.zip > dist/LifeCore.xcframework.sha256
-          git rev-parse HEAD > dist/source-commit.txt
-          du -sh apple/Frameworks/LifeCore.xcframework dist/LifeCore.xcframework.zip
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: LifeCore-xcframework
-          path: dist/
-          if-no-files-found: error
+            -destination 'platform=iOS Simulator,name=iPhone 17,arch=arm64' \
+            -resultBundlePath "$RUNNER_TEMP/apple-tests.xcresult" -quiet
