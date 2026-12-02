@@ -24,7 +24,18 @@ var ErrOAuthMetadataUnavailable = errors.New("OAuth metadata unavailable")
 // DiscoverOAuthMetadata reads the OAuth authorization server metadata using
 // the server's supported well-known routes, in order.
 func DiscoverOAuthMetadata[T any](ctx context.Context, client *http.Client, baseURL string) (T, error) {
-	var result T
+	return discoverOAuthMetadata[T](ctx, client, baseURL, false)
+}
+
+// DiscoverOAuthMetadataWithFallback also tries the next route when a server
+// returns an invalid successful payload. Clients without a stale metadata
+// cache can use this to preserve compatibility with older deployments.
+func DiscoverOAuthMetadataWithFallback[T any](ctx context.Context, client *http.Client, baseURL string) (T, error) {
+	return discoverOAuthMetadata[T](ctx, client, baseURL, true)
+}
+
+func discoverOAuthMetadata[T any](ctx context.Context, client *http.Client, baseURL string, skipInvalid bool) (T, error) {
+	var empty T
 	var lastErr error
 	for _, path := range []string{
 		"/.well-known/oauth-authorization-server/api/auth",
@@ -38,14 +49,19 @@ func DiscoverOAuthMetadata[T any](ctx context.Context, client *http.Client, base
 			continue
 		}
 		if resp.StatusCode == http.StatusOK {
+			var result T
 			err := json.NewDecoder(resp.Body).Decode(&result)
 			_ = resp.Body.Close()
-			return result, err
+			if err == nil || !skipInvalid {
+				return result, err
+			}
+			lastErr = fmt.Errorf("%s: decode metadata: %w", path, err)
+			continue
 		}
 		lastErr = fmt.Errorf("%s returned %d: %s", path, resp.StatusCode, ReadResponseExcerpt(resp))
 		_ = resp.Body.Close()
 	}
-	return result, fmt.Errorf("could not discover OAuth metadata from %s: %v: %w", baseURL, lastErr, ErrOAuthMetadataUnavailable)
+	return empty, fmt.Errorf("could not discover OAuth metadata from %s: %v: %w", baseURL, lastErr, ErrOAuthMetadataUnavailable)
 }
 
 // OAuthClientRegistration describes a public dynamic client registration.

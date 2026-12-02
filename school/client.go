@@ -42,9 +42,10 @@ type Authenticator func(context.Context, Credentials, []LoginTarget) (*http.Clie
 // Options configures school transport and application integration. The default
 // authenticator uses the existing CAS password form.
 type Options struct {
-	Authenticator Authenticator
-	Transport     http.RoundTripper
-	DebugLog      func(format string, args ...any)
+	Authenticator    Authenticator
+	OTPAuthenticator Authenticator
+	Transport        http.RoundTripper
+	DebugLog         func(format string, args ...any)
 }
 
 // NewClient uses the default authenticator for the selected academic program.

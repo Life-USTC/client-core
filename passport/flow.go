@@ -107,20 +107,20 @@ func freshCode(ctx context.Context, otp string, now func() time.Time, wait func(
 	if otp == "" {
 		return "", errors.New("school login requires a TOTP source")
 	}
-	code, remaining, err := ustc.NextOTP(otp, now())
+	code, err := ustc.OTPAt(otp, now())
 	if err != nil {
 		return "", errors.New("invalid school TOTP source")
 	}
-	if remaining > 0 && remaining < 2*time.Second {
-		if err := wait(ctx, remaining); err != nil {
+	if code.Remaining > 0 && code.Remaining < min(2*time.Second, code.Period/2) {
+		if err := wait(ctx, code.Remaining); err != nil {
 			return "", err
 		}
-		code, err = ustc.CurrentOTP(otp, now())
+		code, err = ustc.OTPAt(otp, now())
 		if err != nil {
 			return "", errors.New("invalid school TOTP source")
 		}
 	}
-	return code, nil
+	return code.Value, nil
 }
 
 func sleep(ctx context.Context, delay time.Duration) error {

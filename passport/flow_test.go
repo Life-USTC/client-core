@@ -79,3 +79,15 @@ func TestLoginReportsRejectedOTP(t *testing.T) {
 		t.Errorf("callback duration = %v, want 20s", got)
 	}
 }
+
+func TestFreshCodeRetainsShortPeriodValidityMargin(t *testing.T) {
+	now := func() time.Time { return time.Unix(59, 100_000_000) }
+	const enrollment = "otpauth://totp/fixture?secret=JBSWY3DPEHPK3PXP&period=1"
+	_, err := freshCode(t.Context(), enrollment, now, func(context.Context, time.Duration) error {
+		t.Fatal("the code still has more than half of its period remaining")
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}

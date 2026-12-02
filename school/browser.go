@@ -1,6 +1,7 @@
 package school
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -11,7 +12,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Life-USTC/client-core/passport"
 	"github.com/Life-USTC/client-core/ustc"
+	"github.com/PuerkitoBio/goquery"
 	"golang.org/x/net/publicsuffix"
 )
 
@@ -66,21 +69,29 @@ func (c *Client) newAuthenticatedClientForTargets(ctx context.Context, targets [
 		return nil, err
 	}
 	if c.options.Authenticator != nil {
-		client, err := c.options.Authenticator(ctx, c.creds, targets)
-		if err != nil {
-			return nil, err
-		}
-		if client == nil {
-			return nil, fmt.Errorf("school authenticator returned no HTTP client")
-		}
-		return client, nil
+		return c.runAuthenticator(ctx, c.options.Authenticator, targets)
 	}
 	for attempt := 1; attempt <= authAttempts; attempt++ {
 		client, err := c.openAuthenticatedClientForTargets(ctx, targets)
 		if err == nil {
 			return client, nil
 		}
-		if attempt == authAttempts || errors.Is(err, ustc.ErrCASOTPRequired) {
+		if errors.Is(err, ustc.ErrCASOTPRequired) {
+			if c.options.OTPAuthenticator != nil && strings.TrimSpace(c.creds.TOTP) != "" {
+				client, err := c.runAuthenticator(ctx, c.options.OTPAuthenticator, targets)
+				if err != nil {
+					return nil, err
+				}
+				for _, target := range targets {
+					if err := primeAuthenticatedSession(ctx, client, target.PostLoginURLs); err != nil {
+						return nil, err
+					}
+				}
+				return client, nil
+			}
+			return nil, err
+		}
+		if attempt == authAttempts {
 			return nil, err
 		}
 		timer := time.NewTimer(time.Duration(attempt) * time.Second)
@@ -92,6 +103,17 @@ func (c *Client) newAuthenticatedClientForTargets(ctx context.Context, targets [
 		}
 	}
 	return nil, fmt.Errorf("failed to authenticate")
+}
+
+func (c *Client) runAuthenticator(ctx context.Context, authenticate Authenticator, targets []LoginTarget) (*http.Client, error) {
+	client, err := authenticate(ctx, c.creds, targets)
+	if err != nil {
+		return nil, err
+	}
+	if client == nil {
+		return nil, fmt.Errorf("school authenticator returned no HTTP client")
+	}
+	return client, nil
 }
 
 func (c *Client) openAuthenticatedClientForTargets(ctx context.Context, targets []LoginTarget) (*http.Client, error) {
@@ -121,8 +143,7 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 	}
 
 	formURL, err := url.Parse(loginPage.URL)
-	if err != nil || formURL.Scheme != "https" || formURL.User != nil ||
-		(!strings.EqualFold(formURL.Host, "id.ustc.edu.cn") && !strings.EqualFold(formURL.Host, "passport.ustc.edu.cn")) {
+	if err != nil || !trustedCASURL(formURL) {
 		return fmt.Errorf("school login returned a form outside USTC CAS")
 	}
 	form, err := ustc.CASLoginForm(loginPage, creds.Username, creds.Password)
@@ -135,6 +156,12 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 		return err
 	}
 	if err := ustc.CheckCASLoginResult(finalURL, body, target.ExpectedHost); err != nil {
+		if challenge := classifyOTPChallenge(finalURL, body, errors.Is(err, ustc.ErrCASOTPRequired)); challenge != nil {
+			return challenge
+		}
+		if errors.Is(err, ustc.ErrCASOTPRequired) {
+			return fmt.Errorf("school login challenge was outside USTC CAS")
+		}
 		return err
 	}
 	if err := primeAuthenticatedSession(ctx, client, target.PostLoginURLs); err != nil {
@@ -176,7 +203,50 @@ func fetchCASLoginPage(ctx context.Context, client *http.Client, loginURL string
 		return ustc.CASLoginPage{}, fmt.Errorf("read login page: %w", err)
 	}
 
-	return ustc.ParseCASLoginPage(body, res.Request.URL)
+	page, err := ustc.ParseCASLoginPage(body, res.Request.URL)
+	if err != nil {
+		if challenge := classifyOTPChallenge(res.Request.URL, body, false); challenge != nil {
+			return ustc.CASLoginPage{}, challenge
+		}
+	}
+	return page, err
+}
+
+func trustedCASURL(u *url.URL) bool {
+	return u != nil && u.Scheme == "https" && u.User == nil && (u.Port() == "" || u.Port() == "443") &&
+		(strings.EqualFold(u.Hostname(), "id.ustc.edu.cn") || strings.EqualFold(u.Hostname(), "passport.ustc.edu.cn"))
+}
+
+func classifyOTPChallenge(u *url.URL, body []byte, legacyMarker bool) error {
+	if !trustedCASURL(u) {
+		return nil
+	}
+	document, err := goquery.NewDocumentFromReader(bytes.NewReader(body))
+	if err != nil {
+		return nil
+	}
+	marker := document.Find(passport.BrowserControls().OTPInput).FilterFunction(func(_ int, input *goquery.Selection) bool {
+		return input.Closest(`[hidden], [aria-hidden="true"], input[type=hidden]`).Length() == 0
+	})
+	if !legacyMarker && marker.Length() == 0 {
+		return nil
+	}
+	var rejection string
+	document.Find(`.ant-form-item-explain-error, .alert-error, .alert-danger, .login-error, .error, [role=alert]`).EachWithBreak(func(_ int, node *goquery.Selection) bool {
+		message := strings.Join(strings.Fields(node.Text()), " ")
+		lower := strings.ToLower(message)
+		for _, rejected := range []string{"wrong password", "invalid password", "incorrect password", "invalid credentials", "密码错误", "密码不正确", "用户名或密码"} {
+			if strings.Contains(lower, rejected) {
+				rejection = message
+				return false
+			}
+		}
+		return true
+	})
+	if rejection != "" {
+		return fmt.Errorf("school login failed: %s", rejection)
+	}
+	return ustc.ErrCASOTPRequired
 }
 
 func submitCASLogin(ctx context.Context, client *http.Client, page ustc.CASLoginPage, form url.Values) (*url.URL, []byte, error) {

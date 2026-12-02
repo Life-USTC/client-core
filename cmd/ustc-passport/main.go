@@ -67,14 +67,20 @@ func (b browser) Act(_ context.Context, action passport.Action) error {
 func run(input io.Reader, output io.Writer) error {
 	b := browser{json.NewDecoder(input), json.NewEncoder(output)}
 	var config struct {
-		TOTP      string `json:"totp"`
-		TimeoutMS int64  `json:"timeout_ms"`
+		TOTP            string `json:"totp"`
+		TimeoutMS       int64  `json:"timeout_ms"`
+		IncludeControls bool   `json:"include_controls"`
 	}
 	if err := b.decoder.Decode(&config); err != nil {
 		return errors.New("invalid school browser configuration")
 	}
 	if config.TimeoutMS <= 0 || config.TimeoutMS > int64((24*time.Hour).Milliseconds()) {
 		return errors.New("invalid school browser timeout")
+	}
+	if config.IncludeControls {
+		if err := b.encoder.Encode(passport.BrowserControls()); err != nil {
+			return err
+		}
 	}
 	result := message{Operation: "done"}
 	if err := passport.Login(context.Background(), b, config.TOTP, time.Duration(config.TimeoutMS)*time.Millisecond); err != nil {

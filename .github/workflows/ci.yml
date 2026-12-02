@@ -65,7 +65,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Life-USTC/Life-USTC
-          ref: 73583e2f14be4cc0bd7db1ae09e86b0ae74bd289
+          ref: fbd6f295599defdb09600cfe00ecf6da8e4d5fc2
           path: ios-binding
           persist-credentials: false
       - name: Set up Go

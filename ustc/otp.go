@@ -17,34 +17,41 @@ import (
 
 // CurrentOTP resolves a six-digit code, a base32 secret or a TOTP enrollment URI.
 func CurrentOTP(raw string, now time.Time) (string, error) {
-	code, _, err := NextOTP(raw, now)
-	return code, err
+	code, err := OTPAt(raw, now)
+	return code.Value, err
 }
 
-// NextOTP returns the code valid at now and the remaining time in its period.
-// A caller-supplied six-digit code has no known validity period.
-func NextOTP(raw string, now time.Time) (string, time.Duration, error) {
+// OTPCode carries the code and its validity window. The durations are zero
+// when the caller provides a literal six-digit code.
+type OTPCode struct {
+	Value     string
+	Period    time.Duration
+	Remaining time.Duration
+}
+
+// OTPAt resolves the code valid at now.
+func OTPAt(raw string, now time.Time) (OTPCode, error) {
 	value := strings.TrimSpace(raw)
 	if value == "" {
-		return "", 0, fmt.Errorf("empty totp value")
+		return OTPCode{}, fmt.Errorf("empty totp value")
 	}
 	if len(value) == 6 && isDigits(value) {
-		return value, 0, nil
+		return OTPCode{Value: value}, nil
 	}
 
 	secret, algorithm, digits, period, err := parseOTPValue(value)
 	if err != nil {
-		return "", 0, err
+		return OTPCode{}, err
 	}
 
 	key, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(secret)
 	if err != nil {
-		return "", 0, fmt.Errorf("decode totp secret: %w", err)
+		return OTPCode{}, fmt.Errorf("decode totp secret: %w", err)
 	}
 
 	seconds := now.Unix()
 	if seconds < 0 {
-		return "", 0, fmt.Errorf("totp clock is before the Unix epoch")
+		return OTPCode{}, fmt.Errorf("totp clock is before the Unix epoch")
 	}
 	counter, elapsed := seconds/int64(period), seconds%int64(period)
 	var buf [8]byte
@@ -60,7 +67,11 @@ func NextOTP(raw string, now time.Time) (string, time.Duration, error) {
 		modulus *= 10
 	}
 	remaining := time.Duration(int64(period)-elapsed)*time.Second - time.Duration(now.Nanosecond())
-	return fmt.Sprintf("%0*d", digits, code%modulus), remaining, nil
+	return OTPCode{
+		Value:     fmt.Sprintf("%0*d", digits, code%modulus),
+		Period:    time.Duration(period) * time.Second,
+		Remaining: remaining,
+	}, nil
 }
 
 func parseOTPValue(raw string) (secret, algorithm string, digits, period int, err error) {

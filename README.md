@@ -12,7 +12,8 @@ persisted records.
 | `server/mcp` | MCP session and tool requests to the Server |
 | `school` | Authenticated undergraduate and graduate queries, including JW, YJS1, Blackboard and static course imports |
 | `ustc` | USTC request construction, decoding and TOTP primitives |
-| `passport` | USTC browser sign-in flow, with browser operations supplied by the caller |
+| `passport` | Shared USTC browser sign-in flow and form controls |
+| `passport/chromium` | Optional browser adapter for Go clients when CAS issues an OTP challenge |
 | `calendar`, `young`, `pagination` | Shared date windows, activity filters and pagination progress |
 
 The CLI and Bot import the module at an explicit release. The iOS repository owns
@@ -33,7 +34,7 @@ go generate ./server/openapi
 
 The school tests exercise controlled HTTP responses and browser authentication
 states. A Core CI consumer job builds and tests the iOS-owned bridge against the
-Core revision under review.
+Core revision under review. Core also owns the scheduled OpenAPI sync.
 
 See the [architecture](docs/architecture.md) and the [USTC integration
 notes](docs/ustc.md) for client behavior and verification boundaries.
