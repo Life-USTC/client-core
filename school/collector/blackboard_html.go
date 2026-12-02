@@ -47,6 +47,10 @@ func blackboardDecision(operation string, data json.RawMessage) (any, error) {
 		return nil, err
 	}
 	switch operation {
+	case "blackboard.gateway_login":
+		return blackboardGatewayLogin(args.URL, args.HTML)
+	case "blackboard.gateway_complete":
+		return blackboardGatewayComplete(args.URL, args.Status), nil
 	case "blackboard.content_id":
 		return blackboardOptionalText(blackboardQueryValue(args.URL, "content_id")), nil
 	case "blackboard.course_id":
