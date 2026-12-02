@@ -2,8 +2,10 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"strings"
 )
@@ -77,6 +79,79 @@ func DecodeModel[T any](data []byte) (*T, error) {
 	}
 	if model == nil {
 		return nil, fmt.Errorf("expected a JSON value")
+	}
+	return model, nil
+}
+
+// ReadAPIResponse reads and closes a REST response, preserving the media type
+// and the API's message or error field for callers that display a failure.
+func ReadAPIResponse(resp *http.Response, err error) ([]byte, string, error) {
+	if err != nil {
+		return nil, "", err
+	}
+	if resp == nil || resp.Body == nil {
+		return nil, "", errors.New("Server returned no response body")
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, "", err
+	}
+	if resp.StatusCode < http.StatusBadRequest {
+		return body, resp.Header.Get("Content-Type"), nil
+	}
+	method, path := "", ""
+	if req := resp.Request; req != nil {
+		method = req.Method
+		if req.URL != nil {
+			path = req.URL.Path
+		}
+	}
+	var fields map[string]any
+	var message string
+	if json.Unmarshal(body, &fields) == nil {
+		var ok bool
+		if message, ok = fields["message"].(string); !ok {
+			message, _ = fields["error"].(string)
+		}
+	}
+	if message == "" && len(body) > 0 {
+		message = string(body[:min(200, len(body))])
+	}
+	op := strings.TrimSpace(method + " " + path)
+	if message == "" {
+		return nil, "", fmt.Errorf("%s → %d", op, resp.StatusCode)
+	}
+	return nil, "", fmt.Errorf("%s → %d: %s", op, resp.StatusCode, message)
+}
+
+// IsJSONContentType also accepts structured JSON media types such as
+// application/problem+json.
+func IsJSONContentType(contentType string) bool {
+	mediaType, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		mediaType, _, _ = strings.Cut(contentType, ";")
+		mediaType = strings.TrimSpace(mediaType)
+	}
+	mediaType = strings.ToLower(mediaType)
+	return mediaType == "application/json" || strings.HasSuffix(mediaType, "+json")
+}
+
+// ReadJSONResponse decodes a non-null REST response with a JSON media type.
+func ReadJSONResponse[T any](resp *http.Response, err error) (*T, error) {
+	body, contentType, err := ReadAPIResponse(resp, err)
+	if err != nil {
+		return nil, err
+	}
+	if !IsJSONContentType(contentType) {
+		return nil, fmt.Errorf("expected a JSON API response, got %q", contentType)
+	}
+	var model *T
+	if err := json.Unmarshal(body, &model); err != nil {
+		return nil, err
+	}
+	if model == nil {
+		return nil, fmt.Errorf("expected a JSON API value")
 	}
 	return model, nil
 }

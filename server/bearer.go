@@ -48,9 +48,7 @@ func NewBearerTransport(baseURL string, base http.RoundTripper, token *BearerTok
 }
 
 func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, error) {
-	if request.URL.Scheme != t.origin.Scheme ||
-		!strings.EqualFold(request.URL.Hostname(), t.origin.Hostname()) ||
-		httpPort(request.URL) != httpPort(t.origin) {
+	if !sameHTTPOrigin(t.origin, request.URL) {
 		return t.base.RoundTrip(request)
 	}
 
@@ -98,6 +96,21 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 	return response, err
 }
 
+func sameHTTPOrigin(base, target *url.URL) bool {
+	return base != nil && target != nil && (base.Scheme == "http" || base.Scheme == "https") &&
+		base.Scheme == target.Scheme && base.User == nil && target.User == nil &&
+		base.Hostname() != "" && strings.EqualFold(base.Hostname(), target.Hostname()) &&
+		httpPort(base) == httpPort(target)
+}
+
+// BearerAuthorization formats a secure Server request's authorization value.
+func BearerAuthorization(accessToken string) string {
+	if accessToken == "" {
+		return ""
+	}
+	return "Bearer " + accessToken
+}
+
 func httpPort(target *url.URL) string {
 	if port := target.Port(); port != "" {
 		return port
@@ -113,7 +126,7 @@ func authorizedRequest(request *http.Request, token *BearerToken) *http.Request 
 	if authorized.Header == nil {
 		authorized.Header = make(http.Header)
 	}
-	authorized.Header.Set("Authorization", "Bearer "+token.Value)
+	authorized.Header.Set("Authorization", BearerAuthorization(token.Value))
 	return authorized
 }
 
