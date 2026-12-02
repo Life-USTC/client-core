@@ -41,12 +41,19 @@ func (d portalTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, portal.ErrTransport
 	}
 	var result struct {
-		Status  int         `json:"status"`
-		Headers http.Header `json:"headers"`
-		Body    []byte      `json:"body"`
-		Error   bool        `json:"error"`
+		Status    int         `json:"status"`
+		Headers   http.Header `json:"headers"`
+		Body      []byte      `json:"body"`
+		Error     bool        `json:"error"`
+		ErrorKind string      `json:"error_kind"`
 	}
-	if d.decoder.Decode(&result) != nil || result.Error || result.Status < 100 || result.Status > 599 {
+	if d.decoder.Decode(&result) != nil {
+		return nil, portal.ErrTransport
+	}
+	if result.Error && result.ErrorKind == "timeout" {
+		return nil, context.DeadlineExceeded
+	}
+	if result.Error || result.Status < 100 || result.Status > 599 {
 		return nil, portal.ErrTransport
 	}
 	headers := make(http.Header)

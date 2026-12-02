@@ -137,6 +137,20 @@ including its absence, without adding cookies from its own jar. A final `done`
 message has an `error` only on failure. The host must enforce the timeout and
 terminate the helper on cancellation. Never log either pipe or auth URLs.
 
+Host request deadlines must respect that configured protocol budget, rather
+than a shorter HTTP library default. A failed HTTP reply can include
+`error_kind: "timeout"` with `error: true`. Core preserves the deadline error
+and reports fixed protocol stages and HTTP status codes without copying
+upstream URLs or response bodies. Transport errors, unexpected responses and
+rejected sessions do not imply that the portal token has expired.
+
+Identity switching submits the selected identity's account as the CAS username
+and encrypts the one-time `ct` grant as the password. The grant must not be used
+as the username: Gate can still return the correct identity in that case, while
+downstream CAS services receive the grant instead of the account as principal.
+Live acceptance must therefore include an authenticated service read, not just
+Gate's `getUser` response.
+
 The identity endpoint and encrypted envelope are based on the official frontend
 code; offline fixtures exercise success and rejection, including full helper
 integration. Live HTTP acceptance from an empty cookie jar verified graduate
