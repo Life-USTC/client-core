@@ -96,7 +96,7 @@ func OperationTarget(baseURL, operationID string, pathParameters map[string]stri
 		return "", "", fmt.Errorf("decode Server operation path: %w", err)
 	}
 	target.RawPath = path
-	target.RawQuery = query.Encode()
+	target.RawQuery = strings.ReplaceAll(query.Encode(), "+", "%20")
 	target.ForceQuery = false
 	target.Fragment, target.RawFragment = "", ""
 	return entry.method, target.String(), nil

@@ -16,7 +16,7 @@ func TestOperationTargetEscapesParameters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const expected = "https://example.com/base%20path/api/community/users/name%2F%E5%90%AB+%25%3F?name=C%2B%2B&name=two+words"
+	const expected = "https://example.com/base%20path/api/community/users/name%2F%E5%90%AB+%25%3F?name=C%2B%2B&name=two%20words"
 	if method != http.MethodGet || target != expected {
 		t.Fatalf("got %s %s, want GET %s", method, target, expected)
 	}

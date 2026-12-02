@@ -113,6 +113,10 @@ func (c *NativeClient) FetchStaticSemesters(ctx context.Context, baseURL string)
 	return c.getPath(ctx, baseURL, defaultStaticURL, ustc.StaticSemestersPath)
 }
 
+func (c *NativeClient) FetchStaticBus(ctx context.Context, baseURL string) ([]byte, error) {
+	return c.getPath(ctx, baseURL, defaultStaticURL, "bus_data_v3.json")
+}
+
 func (c *NativeClient) FetchStaticCourseList(ctx context.Context, baseURL, semesterID string) ([]byte, error) {
 	return c.getPath(ctx, baseURL, defaultStaticURL, ustc.StaticCourseListPath(semesterID))
 }

@@ -61,8 +61,7 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 		return t.base.RoundTrip(request)
 	}
 
-	authorized := request.Clone(request.Context())
-	authorized.Header.Set("Authorization", "Bearer "+token.Value)
+	authorized := authorizedRequest(request, token)
 	response, err := t.base.RoundTrip(authorized)
 	if err != nil || response.StatusCode != http.StatusUnauthorized {
 		return response, err
@@ -71,10 +70,6 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 	if refreshed {
 		return nil, ErrSessionExpired
 	}
-	if request.Body != nil && request.Body != http.NoBody && request.GetBody == nil {
-		return nil, ErrBodyNotReplayable
-	}
-
 	t.mu.Lock()
 	available := t.revision != revision || t.refreshToken(request.Context())
 	token = t.token
@@ -82,21 +77,32 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 	if !available {
 		return nil, ErrRefreshFailed
 	}
+	if request.Body != nil && request.Body != http.NoBody && request.GetBody == nil {
+		return nil, ErrBodyNotReplayable
+	}
 
-	replay := request.Clone(request.Context())
+	replay := authorizedRequest(request, token)
 	if request.GetBody != nil {
 		replay.Body, err = request.GetBody()
 		if err != nil {
 			return nil, err
 		}
 	}
-	replay.Header.Set("Authorization", "Bearer "+token.Value)
 	response, err = t.base.RoundTrip(replay)
 	if err == nil && response.StatusCode == http.StatusUnauthorized {
 		_ = response.Body.Close()
 		return nil, ErrSessionExpired
 	}
 	return response, err
+}
+
+func authorizedRequest(request *http.Request, token *BearerToken) *http.Request {
+	authorized := request.Clone(request.Context())
+	if authorized.Header == nil {
+		authorized.Header = make(http.Header)
+	}
+	authorized.Header.Set("Authorization", "Bearer "+token.Value)
+	return authorized
 }
 
 // refreshToken is called with the transport mutex held.
