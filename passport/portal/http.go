@@ -92,6 +92,11 @@ func (s session) request(ctx context.Context, method, target string, body []byte
 	}
 	req.Header.Set("User-Agent", UserAgent)
 	req.Header.Set("Accept-Language", "zh-CN,zh;q=0.9")
+	// Gate starts its OAuth session only for HTML navigation; a generic
+	// Accept header receives a bare Bearer 401 even when CAS has issued a TGC.
+	if req.Header.Get("Accept") == "" {
+		req.Header.Set("Accept", "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8")
+	}
 	resp, err := s.client.Do(req)
 	if err != nil {
 		return nil, nil, ErrTransport
@@ -163,6 +168,10 @@ func (s session) switchIdentity(ctx context.Context, id Identity) error {
 	if _, _, err = s.request(ctx, "GET", Origin+"/cas/logout?"+url.Values{"service": {service}}.Encode(), nil, nil); err != nil {
 		return err
 	}
+	// Gate keeps its own OAuth session, independent of the CAS TGC. Reusing
+	// it after the switch would still report the previous identity.
+	gate, _ := url.Parse(service)
+	s.client.Jar.SetCookies(gate, []*http.Cookie{{Name: "SESSION", Path: "/gate/", MaxAge: -1}})
 	body, final, err := s.request(ctx, "GET", Origin+"/cas/login?"+url.Values{"service": {service}, "autoLogin": {"true"}}.Encode(), nil, nil)
 	if err != nil {
 		return err

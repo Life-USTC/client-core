@@ -37,10 +37,22 @@ func TestHTTPIdentityFlow(t *testing.T) {
 						headers.Set("Location", "https://outside.invalid/")
 					}
 				case "/gate/cas-success":
+					if !strings.Contains(r.Header.Get("Accept"), "text/html") {
+						status = http.StatusUnauthorized
+						break
+					}
 					headers.Add("Set-Cookie", "SOURCEID_TGC=fixture; Path=/cas/; Secure; HttpOnly")
+					if _, err := r.Cookie("SESSION"); err != nil {
+						identity := "gid"
+						if selected {
+							identity = "graduate"
+						}
+						headers.Add("Set-Cookie", "SESSION="+identity+"; Path=/gate/; Secure; HttpOnly")
+					}
 				case "/gate/getUser":
 					body = `{"objectId":"person","username":"gid"}`
-					if selected {
+					cookie, err := r.Cookie("SESSION")
+					if err == nil && cookie.Value == "graduate" {
 						body = `{"objectId":"graduate","username":"SA123"}`
 					}
 					if mode == "expired" {
