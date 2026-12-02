@@ -264,7 +264,23 @@ func submitCASLogin(ctx context.Context, client *http.Client, page ustc.CASLogin
 	req.Header.Set("Referer", page.URL)
 	req.Header.Set("User-Agent", schoolUserAgent)
 
-	res, err := client.Do(req)
+	loginClient := *client
+	loginClient.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		if client.CheckRedirect != nil {
+			if err := client.CheckRedirect(next, via); err != nil {
+				return err
+			}
+		} else if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		// A service callback may change origin after dropping the form body.
+		if next.Body != nil && (!trustedCASURL(next.URL) ||
+			!strings.EqualFold(next.URL.Hostname(), loginURL.Hostname())) {
+			return http.ErrUseLastResponse
+		}
+		return nil
+	}
+	res, err := loginClient.Do(req)
 	if err != nil {
 		return nil, nil, fmt.Errorf("submit login form: %w", err)
 	}

@@ -151,6 +151,81 @@ func TestCASAuthenticationPreservesFormRedirectCookiesAndPriming(t *testing.T) {
 	}
 }
 
+func TestCASAuthenticationKeepsCredentialRedirectsOnFormOrigin(t *testing.T) {
+	const continuation = "https://id.ustc.edu.cn:443/cas/continue"
+	const service = "https://jw.ustc.edu.cn/home"
+	for _, tc := range []struct {
+		name, location string
+		status         int
+	}{
+		{"same origin", continuation, http.StatusTemporaryRedirect},
+		{"different host", "https://fixture.invalid/continue", http.StatusTemporaryRedirect},
+		{"different CAS host", "https://passport.ustc.edu.cn/continue", http.StatusPermanentRedirect},
+		{"different port", "https://id.ustc.edu.cn:444/cas/continue", http.StatusTemporaryRedirect},
+		{"HTTPS downgrade", "http://id.ustc.edu.cn/cas/continue", http.StatusPermanentRedirect},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fixtures := []casRequestFixture{
+				{url: casTestPageURL, body: casTestLoginHTML},
+				{method: http.MethodPost, url: casTestPageURL, wantBody: casTestASCIIForm, status: tc.status, location: tc.location},
+			}
+			if tc.location == continuation {
+				fixtures = append(fixtures,
+					casRequestFixture{method: http.MethodPost, url: continuation, wantBody: casTestASCIIForm, status: http.StatusSeeOther, location: service},
+					casRequestFixture{url: service},
+				)
+			}
+			client := &http.Client{Transport: casFixtureTransport(t, fixtures)}
+			err := authenticateClient(context.Background(), client, Credentials{Username: "test-user", Password: "test-password"}, LoginTarget{
+				LoginURL: casTestPageURL, ExpectedHost: "jw.ustc.edu.cn",
+			})
+			if tc.location == continuation {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			want := fmt.Sprintf("submit login form returned %d %s", tc.status, http.StatusText(tc.status))
+			if err == nil || err.Error() != want {
+				t.Fatalf("login error = %v, want %q", err, want)
+			}
+		})
+	}
+}
+
+func TestCASAuthenticationRetainsHTTPRedirectPolicy(t *testing.T) {
+	post := casRequestFixture{
+		method: http.MethodPost, url: casTestPageURL, wantBody: casTestASCIIForm,
+		status: http.StatusTemporaryRedirect, location: casTestPageURL,
+	}
+	credentials := Credentials{Username: "test-user", Password: "test-password"}
+	target := LoginTarget{LoginURL: casTestPageURL, ExpectedHost: "jw.ustc.edu.cn"}
+	t.Run("default redirect limit", func(t *testing.T) {
+		fixtures := []casRequestFixture{{url: casTestPageURL, body: casTestLoginHTML}}
+		for range 10 {
+			fixtures = append(fixtures, post)
+		}
+		client := &http.Client{Transport: casFixtureTransport(t, fixtures)}
+		err := authenticateClient(context.Background(), client, credentials, target)
+		if err == nil || !strings.HasSuffix(err.Error(), ": stopped after 10 redirects") {
+			t.Fatalf("login error = %v, want default redirect limit", err)
+		}
+	})
+	t.Run("caller redirect policy", func(t *testing.T) {
+		denied := errors.New("caller blocked redirect")
+		client := &http.Client{
+			Transport: casFixtureTransport(t, []casRequestFixture{{url: casTestPageURL, body: casTestLoginHTML}, post}),
+			CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
+				return denied
+			},
+		}
+		err := authenticateClient(context.Background(), client, credentials, target)
+		if !errors.Is(err, denied) {
+			t.Fatalf("login error = %v, want caller redirect rejection", err)
+		}
+	})
+}
+
 func TestCASDoesNotSubmitFormsOutsideSchoolLogin(t *testing.T) {
 	t.Parallel()
 	const unknownPage = "https://fixture.invalid/login"
