@@ -4,11 +4,19 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
+	"strings"
+	"unicode"
 )
 
 const (
-	YoungAPIBase         = "https://young.ustc.edu.cn/login/wisdom-group-learning-bg"
-	YoungSignUpURL       = "https://young.ustc.edu.cn/login/sc-wisdom-group-learning/myproject/SignUp"
+	youngHost            = "young.ustc.edu.cn"
+	youngOrigin          = "https://" + youngHost
+	youngCASCallbackPath = "/login/sc-wisdom-group-learning/"
+	youngCASService      = youngOrigin + youngCASCallbackPath
+	youngSessionURL      = YoungAPIBase + "/cas/client/checkSsoLogin"
+	YoungAPIBase         = youngOrigin + "/login/wisdom-group-learning-bg"
+	YoungSignUpURL       = youngCASService + "myproject/SignUp"
 	YoungTokenStorageKey = "pro__Access-Token-zsxc-base"
 	YoungTreePath        = "/sysdepart/sysDepart/queryTreeList"
 	YoungActivePath      = "/mobile/item/enrolmentList"
@@ -35,6 +43,29 @@ func youngRequest(operation string, args json.RawMessage) (Request, error) {
 	switch operation {
 	case "young.signup":
 		return get(YoungSignUpURL), nil
+	case "young.sso":
+		return get("https://passport.ustc.edu.cn/login?service=" + url.QueryEscape(youngCASService)), nil
+	case "young.session_exchange":
+		var input struct {
+			CallbackURL string `json:"callback_url"`
+		}
+		if err := decodeArgs(args, &input); err != nil {
+			return Request{}, err
+		}
+		callback, err := url.Parse(input.CallbackURL)
+		if err != nil || callback.Scheme != "https" || !strings.EqualFold(callback.Host, youngHost) ||
+			callback.User != nil || callback.EscapedPath() != youngCASCallbackPath || callback.Fragment != "" {
+			return Request{}, errors.New("unexpected Young CAS callback")
+		}
+		query, err := url.ParseQuery(callback.RawQuery)
+		tickets := query["ticket"]
+		if err != nil || len(tickets) != 1 || strings.TrimSpace(tickets[0]) == "" {
+			return Request{}, errors.New("Young CAS callback requires one ticket")
+		}
+		params := url.Values{"service": {youngCASService}, "ticket": tickets}
+		request := get(youngSessionURL + "?" + params.Encode())
+		request.Headers = map[string]string{"Accept": "application/json", "Referer": youngCASService}
+		return request, nil
 	case "young.tree":
 		return get(YoungAPIBase + YoungTreePath), nil
 	case "young.events":
@@ -58,6 +89,29 @@ func youngRequest(operation string, args json.RawMessage) (Request, error) {
 
 func youngDecision(operation string, args json.RawMessage) (any, error) {
 	switch operation {
+	case "young.session_token":
+		var input struct {
+			Payload json.RawMessage `json:"payload"`
+		}
+		if err := decodeArgs(args, &input); err != nil {
+			return nil, err
+		}
+		var response struct {
+			Success bool `json:"success"`
+			Result  struct {
+				Token string `json:"token"`
+			} `json:"result"`
+		}
+		if err := json.Unmarshal(input.Payload, &response); err != nil {
+			return nil, errors.New("invalid Young session response")
+		}
+		token := response.Result.Token
+		if !response.Success || token == "" || strings.ContainsFunc(token, func(r rune) bool {
+			return unicode.IsSpace(r) || unicode.IsControl(r)
+		}) {
+			return nil, errors.New("Young session response has no valid token")
+		}
+		return token, nil
 	case "young.browser":
 		return map[string]any{
 			"api_url":           YoungAPIBase + "/",
