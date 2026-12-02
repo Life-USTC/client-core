@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -33,6 +34,10 @@ type BearerTransport struct {
 	revision uint64
 }
 
+type bearerReplayKey struct{}
+
+type requestBodyFactory func() (io.ReadCloser, error)
+
 // NewBearerTransport adds authorization only to requests for baseURL's origin.
 // Refresh is serialized per transport. Callers may persist new credentials in
 // that callback and can inject their own underlying transport.
@@ -48,9 +53,7 @@ func NewBearerTransport(baseURL string, base http.RoundTripper, token *BearerTok
 }
 
 func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, error) {
-	if request.URL.Scheme != t.origin.Scheme ||
-		!strings.EqualFold(request.URL.Hostname(), t.origin.Hostname()) ||
-		httpPort(request.URL) != httpPort(t.origin) {
+	if !sameHTTPOrigin(t.origin, request.URL) {
 		return t.base.RoundTrip(request)
 	}
 
@@ -79,13 +82,19 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 	if !available {
 		return nil, ErrRefreshFailed
 	}
-	if request.Body != nil && request.Body != http.NoBody && request.GetBody == nil {
+	getBody := request.GetBody
+	if request.Method == http.MethodPut && request.Body != nil && request.Body != http.NoBody {
+		if factory, ok := request.Context().Value(bearerReplayKey{}).(requestBodyFactory); ok {
+			getBody = factory
+		}
+	}
+	if request.Body != nil && request.Body != http.NoBody && getBody == nil {
 		return nil, ErrBodyNotReplayable
 	}
 
 	replay := authorizedRequest(request, token)
-	if request.GetBody != nil {
-		replay.Body, err = request.GetBody()
+	if getBody != nil {
+		replay.Body, err = getBody()
 		if err != nil {
 			return nil, err
 		}
@@ -96,6 +105,21 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 		return nil, ErrSessionExpired
 	}
 	return response, err
+}
+
+func sameHTTPOrigin(base, target *url.URL) bool {
+	return base != nil && target != nil && (base.Scheme == "http" || base.Scheme == "https") &&
+		base.Scheme == target.Scheme && base.User == nil && target.User == nil &&
+		base.Hostname() != "" && strings.EqualFold(base.Hostname(), target.Hostname()) &&
+		httpPort(base) == httpPort(target)
+}
+
+// BearerAuthorization formats a secure Server request's authorization value.
+func BearerAuthorization(accessToken string) string {
+	if accessToken == "" {
+		return ""
+	}
+	return "Bearer " + accessToken
 }
 
 func httpPort(target *url.URL) string {
@@ -113,7 +137,7 @@ func authorizedRequest(request *http.Request, token *BearerToken) *http.Request 
 	if authorized.Header == nil {
 		authorized.Header = make(http.Header)
 	}
-	authorized.Header.Set("Authorization", "Bearer "+token.Value)
+	authorized.Header.Set("Authorization", BearerAuthorization(token.Value))
 	return authorized
 }
 
