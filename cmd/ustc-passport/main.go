@@ -1,5 +1,7 @@
 // Command ustc-passport drives an existing browser session over local pipes.
-// It reads OTP material only via stdin and emits actions only via stdout.
+// It reads OTP material via stdin and emits actions via stdout. The collector
+// subcommand describes school requests and validates responses over the same
+// process boundary using the caller's existing browser and HTTP transports.
 package main
 
 import (
@@ -90,7 +92,13 @@ func run(input io.Reader, output io.Writer) error {
 }
 
 func main() {
-	if err := run(os.Stdin, os.Stdout); err != nil {
+	command := run
+	if len(os.Args) == 2 && os.Args[1] == "collector" {
+		command = runCollector
+	} else if len(os.Args) != 1 {
+		os.Exit(1)
+	}
+	if err := command(os.Stdin, os.Stdout); err != nil {
 		os.Exit(1)
 	}
 }

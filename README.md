@@ -11,6 +11,7 @@ persisted records.
 | `server/openapi` | Canonical Server contract and generated Go client |
 | `server/mcp` | MCP session and tool requests to the Server |
 | `school` | Authenticated undergraduate and graduate queries, including JW, YJS1, Blackboard and static course imports |
+| `school/collector` | Catalog, JW, Young and Blackboard request descriptions and response validation for Static collectors |
 | `ustc` | USTC request construction, decoding and TOTP primitives |
 | `passport` | Shared USTC browser sign-in flow and form controls |
 | `passport/chromium` | Optional browser adapter for Go clients when CAS issues an OTP challenge |
@@ -18,9 +19,10 @@ persisted records.
 
 The CLI and Bot import the module at an explicit release. The iOS repository owns
 its Go mobile shim, Swift wrappers and XCFramework build. Static uses the
-`cmd/ustc-passport` helper to drive its existing browser session through local
-pipes. Credentials belong to the application or its caller-provided
-authenticator.
+`cmd/ustc-passport` helper through local pipes for browser sign-in, school
+request descriptions and response validation. Static owns browser and HTTP
+sessions, scheduling and SQLite snapshots. Credentials belong to the
+application or its caller-provided authenticator.
 
 Run the Go suite and verify the OpenAPI snapshot against the pinned Server
 commit:

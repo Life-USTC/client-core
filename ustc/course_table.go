@@ -13,6 +13,9 @@ import (
 // CourseTablePageURL redirects an authenticated student to their course table.
 const CourseTablePageURL = "https://jw.ustc.edu.cn/for-std/course-table"
 
+// ScheduleTableURL serves authenticated student tables and lesson schedules.
+const ScheduleTableURL = "https://jw.ustc.edu.cn/ws/schedule-table/datum"
+
 var studentIDPattern = regexp.MustCompile(`/course-table/(?:info/)?(\d+)`)
 
 // CourseTableDataURL identifies the undergraduate table for the selected semester.
