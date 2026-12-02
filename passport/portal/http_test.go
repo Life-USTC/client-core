@@ -93,7 +93,7 @@ func TestHTTPIdentityFlow(t *testing.T) {
 						form, _ := url.ParseQuery(string(raw))
 						key, _ := base64.StdEncoding.DecodeString("MDEyMzQ1Njc4OWFiY2RlZg==")
 						plain, err := decrypt(key, form.Get("password"))
-						if err != nil || string(plain) != "one-time-grant" || form.Get("username") != "one-time-grant" || form.Get("autoLogin") != "true" || form.Get("execution") != "flow-fixture" {
+						if err != nil || string(plain) != "one-time-grant" || form.Get("username") != "SA123" || form.Get("autoLogin") != "true" || form.Get("execution") != "flow-fixture" {
 							t.Fatal("invalid temporary grant form")
 						}
 						selected = mode != "wrong"

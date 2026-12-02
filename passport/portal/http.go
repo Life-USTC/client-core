@@ -205,8 +205,11 @@ func (s session) switchIdentity(ctx context.Context, id Identity) error {
 	if err != nil {
 		return ErrSwitch
 	}
-	// ct is the one-time grant issued above, not the user's password.
-	form, err := ustc.CASLoginForm(page, grant.CT, grant.CT)
+	// The one-time grant authenticates the selected identity, but CAS also
+	// retains the submitted username for downstream service tickets. Submitting
+	// CT as both fields makes Gate report the right user while JW receives CT
+	// as its principal and rejects the login.
+	form, err := ustc.CASLoginForm(page, id.Account, grant.CT)
 	if err != nil {
 		return ErrSwitch
 	}
