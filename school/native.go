@@ -87,8 +87,12 @@ func (c *NativeClient) EstablishBlackboardSession(ctx context.Context) (bool, er
 			return false, err
 		}
 		if finalLink != nil && finalLink.Target != "" {
-			if _, err := c.get(ctx, finalLink.Target); err != nil {
-				return false, err
+			// Native clients skipped anchors that could not become a URL.
+			// Errors from a usable link still terminate the session setup.
+			if _, err := url.Parse(finalLink.Target); err == nil {
+				if _, err := c.get(ctx, finalLink.Target); err != nil {
+					return false, err
+				}
 			}
 		}
 	}
