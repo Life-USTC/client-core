@@ -11223,6 +11223,101 @@ type YoungEventDetailSchema struct {
 	YoungId              string     `json:"youngId"`
 }
 
+// YoungEventStructuredDetailSchema defines model for youngEventStructuredDetailSchema.
+type YoungEventStructuredDetailSchema struct {
+	ActivityLevel          *string    `json:"activityLevel"`
+	ActivityLevelCode      *string    `json:"activityLevelCode"`
+	ActivityStatusCode     *string    `json:"activityStatusCode"`
+	AllowedAttachmentTypes []string   `json:"allowedAttachmentTypes"`
+	AppliedCount           *int       `json:"appliedCount"`
+	ApplyEndAt             *time.Time `json:"applyEndAt"`
+	ApplyStartAt           *time.Time `json:"applyStartAt"`
+	AuditedAt              *time.Time `json:"auditedAt"`
+	Capacity               *int       `json:"capacity"`
+	Category               *string    `json:"category"`
+	CategoryCode           *string    `json:"categoryCode"`
+
+	// ConflictIntervals Known occupied intervals; an absent or empty array does not establish availability.
+	ConflictIntervals *[]struct {
+		EndAt   time.Time `json:"endAt"`
+		StartAt time.Time `json:"startAt"`
+	} `json:"conflictIntervals,omitempty"`
+	ContactName       *string    `json:"contactName"`
+	ContactTel        *string    `json:"contactTel"`
+	CreatedAt         *time.Time `json:"createdAt"`
+	CreatedAtUpstream *time.Time `json:"createdAtUpstream"`
+	Department        *string    `json:"department"`
+	DepartmentId      *string    `json:"departmentId"`
+	Description       *string    `json:"description"`
+	Duration          *float32   `json:"duration"`
+	EndAt             *time.Time `json:"endAt"`
+	ExternalSponsor   *string    `json:"externalSponsor"`
+	FavCount          *int       `json:"favCount"`
+	Form              *string    `json:"form"`
+	FormCode          *string    `json:"formCode"`
+	Grades            *string    `json:"grades"`
+	Hours             *float32   `json:"hours"`
+	ImageUrl          *string    `json:"imageUrl"`
+	IsActive          bool       `json:"isActive"`
+	IsOnline          *bool      `json:"isOnline"`
+	LastSeenAt        *time.Time `json:"lastSeenAt"`
+	LimitNum          *int       `json:"limitNum"`
+	Location          *string    `json:"location"`
+	Module            *string    `json:"module"`
+	ModuleCode        *string    `json:"moduleCode"`
+	Name              string     `json:"name"`
+	OnlineMeetingInfo *string    `json:"onlineMeetingInfo"`
+	Organizer         *string    `json:"organizer"`
+	OrganizerId       *string    `json:"organizerId"`
+	Organizers        *[]struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"organizers,omitempty"`
+	OrganizingUnit *struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"organizingUnit,omitempty"`
+	PartakeNum         *int    `json:"partakeNum"`
+	ParticipationNotes *string `json:"participationNotes"`
+	Places             *[]struct {
+		PlaceEt   *string `json:"placeEt"`
+		PlaceInfo *string `json:"placeInfo"`
+		PlaceSt   *string `json:"placeSt"`
+	} `json:"places"`
+	RequiresSignup     *bool `json:"requiresSignup"`
+	RequiresSignupInfo *bool `json:"requiresSignupInfo"`
+	SeriesParent       *struct {
+		Name    string `json:"name"`
+		YoungId string `json:"youngId"`
+	} `json:"seriesParent,omitempty"`
+	SeriesSessions *[]struct {
+		EndAt    *time.Time `json:"endAt"`
+		Location *string    `json:"location"`
+		Name     string     `json:"name"`
+		StartAt  *time.Time `json:"startAt"`
+		YoungId  string     `json:"youngId"`
+	} `json:"seriesSessions,omitempty"`
+	ServiceHour         *float32 `json:"serviceHour"`
+	SignupDepartmentIds []string `json:"signupDepartmentIds"`
+	SignupScopeCode     *string  `json:"signupScopeCode"`
+	SignupStatusCode    *string  `json:"signupStatusCode"`
+	SourceMissing       bool     `json:"sourceMissing"`
+	Sponsor             *string  `json:"sponsor"`
+	Sponsors            *[]struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"sponsors,omitempty"`
+	StartAt              *time.Time `json:"startAt"`
+	Status               *string    `json:"status"`
+	SumHours             *float32   `json:"sumHours"`
+	SumPersons           *int       `json:"sumPersons"`
+	TagIds               []string   `json:"tagIds"`
+	UpdatedAtUpstream    *time.Time `json:"updatedAtUpstream"`
+	UpstreamOrganizerIds []string   `json:"upstreamOrganizerIds"`
+	UpstreamSponsorIds   []string   `json:"upstreamSponsorIds"`
+	YoungId              string     `json:"youngId"`
+}
+
 // YoungEventSubscriptionListSchema defines model for youngEventSubscriptionListSchema.
 type YoungEventSubscriptionListSchema struct {
 	Data []struct {
@@ -16781,6 +16876,11 @@ type ClientInterface interface {
 	// Corresponds with GET /api/catalog/young-events (the `GetApiCatalogYoungEvents` operationId).
 	GetApiCatalogYoungEvents(ctx context.Context, params *GetApiCatalogYoungEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetApiCatalogYoungEventsByIdYoungId Get structured detail for a second-classroom (Young) signup event
+	//
+	// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+	GetApiCatalogYoungEventsByIdYoungId(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetApiCatalogYoungEventsByIdYoungIdImage Resolve any event ID to its current immutable poster representation
 	//
 	// Corresponds with GET /api/catalog/young-events/by-id/{youngId}/image (the `GetApiCatalogYoungEventsByIdYoungIdImage` operationId).
@@ -18447,6 +18547,21 @@ func (c *Client) CatalogWeatherGet(ctx context.Context, params *CatalogWeatherGe
 // Corresponds with GET /api/catalog/young-events (the `GetApiCatalogYoungEvents` operationId).
 func (c *Client) GetApiCatalogYoungEvents(ctx context.Context, params *GetApiCatalogYoungEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetApiCatalogYoungEventsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetApiCatalogYoungEventsByIdYoungId Get structured detail for a second-classroom (Young) signup event
+//
+// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+func (c *Client) GetApiCatalogYoungEventsByIdYoungId(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetApiCatalogYoungEventsByIdYoungIdRequest(c.Server, youngId)
 	if err != nil {
 		return nil, err
 	}
@@ -23614,6 +23729,40 @@ func NewGetApiCatalogYoungEventsRequest(server string, params *GetApiCatalogYoun
 	return req, nil
 }
 
+// NewGetApiCatalogYoungEventsByIdYoungIdRequest constructs an http.Request for the GetApiCatalogYoungEventsByIdYoungId method
+func NewGetApiCatalogYoungEventsByIdYoungIdRequest(server string, youngId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "youngId", youngId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/catalog/young-events/by-id/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetApiCatalogYoungEventsByIdYoungIdImageRequest constructs an http.Request for the GetApiCatalogYoungEventsByIdYoungIdImage method
 func NewGetApiCatalogYoungEventsByIdYoungIdImageRequest(server string, youngId string) (*http.Request, error) {
 	var err error
@@ -28392,6 +28541,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/catalog/young-events (the `GetApiCatalogYoungEvents` operationId).
 	GetApiCatalogYoungEventsWithResponse(ctx context.Context, params *GetApiCatalogYoungEventsParams, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsResponse, error)
 
+	// GetApiCatalogYoungEventsByIdYoungIdWithResponse Get structured detail for a second-classroom (Young) signup event
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+	GetApiCatalogYoungEventsByIdYoungIdWithResponse(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsByIdYoungIdResponse, error)
+
 	// GetApiCatalogYoungEventsByIdYoungIdImageWithResponse Resolve any event ID to its current immutable poster representation
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -32097,6 +32253,61 @@ func (r GetApiCatalogYoungEventsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetApiCatalogYoungEventsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetApiCatalogYoungEventsByIdYoungIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *YoungEventStructuredDetailSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetJSON200() *YoungEventStructuredDetailSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -38969,6 +39180,19 @@ func (c *ClientWithResponses) GetApiCatalogYoungEventsWithResponse(ctx context.C
 	return ParseGetApiCatalogYoungEventsResponse(rsp)
 }
 
+// GetApiCatalogYoungEventsByIdYoungIdWithResponse Get structured detail for a second-classroom (Young) signup event
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+func (c *ClientWithResponses) GetApiCatalogYoungEventsByIdYoungIdWithResponse(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsByIdYoungIdResponse, error) {
+	rsp, err := c.GetApiCatalogYoungEventsByIdYoungId(ctx, youngId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetApiCatalogYoungEventsByIdYoungIdResponse(rsp)
+}
+
 // GetApiCatalogYoungEventsByIdYoungIdImageWithResponse Resolve any event ID to its current immutable poster representation
 //
 // Returns a wrapper object for the known response body format(s).
@@ -42550,6 +42774,46 @@ func ParseGetApiCatalogYoungEventsResponse(rsp *http.Response) (*GetApiCatalogYo
 			return nil, err
 		}
 		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetApiCatalogYoungEventsByIdYoungIdResponse parses an HTTP response from a GetApiCatalogYoungEventsByIdYoungIdWithResponse call
+func ParseGetApiCatalogYoungEventsByIdYoungIdResponse(rsp *http.Response) (*GetApiCatalogYoungEventsByIdYoungIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetApiCatalogYoungEventsByIdYoungIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest YoungEventStructuredDetailSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
