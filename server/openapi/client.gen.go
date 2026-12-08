@@ -1252,37 +1252,37 @@ func (e CatalogLinkListResponseSchemaLinksGroup) Valid() bool {
 
 // Defines values for CatalogLinkListResponseSchemaLinksIcon.
 const (
-	BookOpen      CatalogLinkListResponseSchemaLinksIcon = "book-open"
-	Building      CatalogLinkListResponseSchemaLinksIcon = "building"
-	ClipboardList CatalogLinkListResponseSchemaLinksIcon = "clipboard-list"
-	GraduationCap CatalogLinkListResponseSchemaLinksIcon = "graduation-cap"
-	Mail          CatalogLinkListResponseSchemaLinksIcon = "mail"
-	MonitorPlay   CatalogLinkListResponseSchemaLinksIcon = "monitor-play"
-	Network       CatalogLinkListResponseSchemaLinksIcon = "network"
-	School        CatalogLinkListResponseSchemaLinksIcon = "school"
-	Users         CatalogLinkListResponseSchemaLinksIcon = "users"
+	CatalogLinkListResponseSchemaLinksIconBookOpen      CatalogLinkListResponseSchemaLinksIcon = "book-open"
+	CatalogLinkListResponseSchemaLinksIconBuilding      CatalogLinkListResponseSchemaLinksIcon = "building"
+	CatalogLinkListResponseSchemaLinksIconClipboardList CatalogLinkListResponseSchemaLinksIcon = "clipboard-list"
+	CatalogLinkListResponseSchemaLinksIconGraduationCap CatalogLinkListResponseSchemaLinksIcon = "graduation-cap"
+	CatalogLinkListResponseSchemaLinksIconMail          CatalogLinkListResponseSchemaLinksIcon = "mail"
+	CatalogLinkListResponseSchemaLinksIconMonitorPlay   CatalogLinkListResponseSchemaLinksIcon = "monitor-play"
+	CatalogLinkListResponseSchemaLinksIconNetwork       CatalogLinkListResponseSchemaLinksIcon = "network"
+	CatalogLinkListResponseSchemaLinksIconSchool        CatalogLinkListResponseSchemaLinksIcon = "school"
+	CatalogLinkListResponseSchemaLinksIconUsers         CatalogLinkListResponseSchemaLinksIcon = "users"
 )
 
 // Valid indicates whether the value is a known member of the CatalogLinkListResponseSchemaLinksIcon enum.
 func (e CatalogLinkListResponseSchemaLinksIcon) Valid() bool {
 	switch e {
-	case BookOpen:
+	case CatalogLinkListResponseSchemaLinksIconBookOpen:
 		return true
-	case Building:
+	case CatalogLinkListResponseSchemaLinksIconBuilding:
 		return true
-	case ClipboardList:
+	case CatalogLinkListResponseSchemaLinksIconClipboardList:
 		return true
-	case GraduationCap:
+	case CatalogLinkListResponseSchemaLinksIconGraduationCap:
 		return true
-	case Mail:
+	case CatalogLinkListResponseSchemaLinksIconMail:
 		return true
-	case MonitorPlay:
+	case CatalogLinkListResponseSchemaLinksIconMonitorPlay:
 		return true
-	case Network:
+	case CatalogLinkListResponseSchemaLinksIconNetwork:
 		return true
-	case School:
+	case CatalogLinkListResponseSchemaLinksIconSchool:
 		return true
-	case Users:
+	case CatalogLinkListResponseSchemaLinksIconUsers:
 		return true
 	default:
 		return false
@@ -2216,6 +2216,24 @@ func (e PublicPublicationsResponseSchemaDataPublicationType) Valid() bool {
 	case PublicPublicationsResponseSchemaDataPublicationTypeNews:
 		return true
 	case PublicPublicationsResponseSchemaDataPublicationTypeNotice:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicationImageArchiveResponseSchemaStatus.
+const (
+	AlreadyArchived PublicationImageArchiveResponseSchemaStatus = "already_archived"
+	Archived        PublicationImageArchiveResponseSchemaStatus = "archived"
+)
+
+// Valid indicates whether the value is a known member of the PublicationImageArchiveResponseSchemaStatus enum.
+func (e PublicationImageArchiveResponseSchemaStatus) Valid() bool {
+	switch e {
+	case AlreadyArchived:
+		return true
+	case Archived:
 		return true
 	default:
 		return false
@@ -3392,6 +3410,21 @@ func (e GetApiCatalogYoungEventsParamsTimeBasis) Valid() bool {
 	case Activity:
 		return true
 	case Registration:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetApiCatalogYoungOrganizersParamsScope.
+const (
+	GetApiCatalogYoungOrganizersParamsScopeSchool GetApiCatalogYoungOrganizersParamsScope = "school"
+)
+
+// Valid indicates whether the value is a known member of the GetApiCatalogYoungOrganizersParamsScope enum.
+func (e GetApiCatalogYoungOrganizersParamsScope) Valid() bool {
+	switch e {
+	case GetApiCatalogYoungOrganizersParamsScopeSchool:
 		return true
 	default:
 		return false
@@ -9023,8 +9056,12 @@ type PaginatedYoungEventResponseSchema struct {
 		OnlineMeetingInfo *string    `json:"onlineMeetingInfo"`
 		Organizer         *string    `json:"organizer"`
 		OrganizerId       *string    `json:"organizerId"`
-		PartakeNum        *int       `json:"partakeNum"`
-		Places            *[]struct {
+		OrganizingUnit    *struct {
+			Name     *string `json:"name"`
+			SourceId string  `json:"sourceId"`
+		} `json:"organizingUnit,omitempty"`
+		PartakeNum *int `json:"partakeNum"`
+		Places     *[]struct {
 			PlaceEt   *string `json:"placeEt"`
 			PlaceInfo *string `json:"placeInfo"`
 			PlaceSt   *string `json:"placeSt"`
@@ -9309,6 +9346,24 @@ type PublicUserProfileResponseSchema struct {
 		Date  string `json:"date"`
 	} `json:"weeks"`
 }
+
+// PublicationImageArchiveListResponseSchema defines model for publicationImageArchiveListResponseSchema.
+type PublicationImageArchiveListResponseSchema struct {
+	Images []struct {
+		Archived bool   `json:"archived"`
+		Hash     string `json:"hash"`
+		Host     string `json:"host"`
+	} `json:"images"`
+	NextAfter *string `json:"nextAfter"`
+}
+
+// PublicationImageArchiveResponseSchema defines model for publicationImageArchiveResponseSchema.
+type PublicationImageArchiveResponseSchema struct {
+	Status PublicationImageArchiveResponseSchemaStatus `json:"status"`
+}
+
+// PublicationImageArchiveResponseSchemaStatus defines model for PublicationImageArchiveResponseSchema.Status.
+type PublicationImageArchiveResponseSchemaStatus string
 
 // PublicationIngestionBatchRequestSchema defines model for publicationIngestionBatchRequestSchema.
 type PublicationIngestionBatchRequestSchema struct {
@@ -11091,58 +11146,176 @@ type YoungEventDetailSchema struct {
 		EndAt   time.Time `json:"endAt"`
 		StartAt time.Time `json:"startAt"`
 	} `json:"conflictIntervals,omitempty"`
-	ContactName        *string    `json:"contactName"`
-	ContactTel         *string    `json:"contactTel"`
-	CreatedAt          *time.Time `json:"createdAt"`
-	CreatedAtUpstream  *time.Time `json:"createdAtUpstream"`
-	Department         *string    `json:"department"`
-	DepartmentId       *string    `json:"departmentId"`
-	Description        *string    `json:"description"`
-	Duration           *float32   `json:"duration"`
-	EndAt              *time.Time `json:"endAt"`
-	ExternalSponsor    *string    `json:"externalSponsor"`
-	FavCount           *int       `json:"favCount"`
-	Form               *string    `json:"form"`
-	FormCode           *string    `json:"formCode"`
-	Grades             *string    `json:"grades"`
-	Hours              *float32   `json:"hours"`
-	ImageUrl           *string    `json:"imageUrl"`
-	IsActive           bool       `json:"isActive"`
-	IsOnline           *bool      `json:"isOnline"`
-	LastSeenAt         *time.Time `json:"lastSeenAt"`
-	LimitNum           *int       `json:"limitNum"`
-	Location           *string    `json:"location"`
-	Module             *string    `json:"module"`
-	ModuleCode         *string    `json:"moduleCode"`
-	Name               string     `json:"name"`
-	OnlineMeetingInfo  *string    `json:"onlineMeetingInfo"`
-	Organizer          *string    `json:"organizer"`
-	OrganizerId        *string    `json:"organizerId"`
-	PartakeNum         *int       `json:"partakeNum"`
-	ParticipationNotes *string    `json:"participationNotes"`
+	ContactName       *string    `json:"contactName"`
+	ContactTel        *string    `json:"contactTel"`
+	CreatedAt         *time.Time `json:"createdAt"`
+	CreatedAtUpstream *time.Time `json:"createdAtUpstream"`
+	Department        *string    `json:"department"`
+	DepartmentId      *string    `json:"departmentId"`
+	Description       *string    `json:"description"`
+	Duration          *float32   `json:"duration"`
+	EndAt             *time.Time `json:"endAt"`
+	ExternalSponsor   *string    `json:"externalSponsor"`
+	FavCount          *int       `json:"favCount"`
+	Form              *string    `json:"form"`
+	FormCode          *string    `json:"formCode"`
+	Grades            *string    `json:"grades"`
+	Hours             *float32   `json:"hours"`
+	ImageUrl          *string    `json:"imageUrl"`
+	IsActive          bool       `json:"isActive"`
+	IsOnline          *bool      `json:"isOnline"`
+	LastSeenAt        *time.Time `json:"lastSeenAt"`
+	LimitNum          *int       `json:"limitNum"`
+	Location          *string    `json:"location"`
+	Module            *string    `json:"module"`
+	ModuleCode        *string    `json:"moduleCode"`
+	Name              string     `json:"name"`
+	OnlineMeetingInfo *string    `json:"onlineMeetingInfo"`
+	Organizer         *string    `json:"organizer"`
+	OrganizerId       *string    `json:"organizerId"`
+	Organizers        *[]struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"organizers,omitempty"`
+	OrganizingUnit *struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"organizingUnit,omitempty"`
+	PartakeNum         *int    `json:"partakeNum"`
+	ParticipationNotes *string `json:"participationNotes"`
 	Places             *[]struct {
 		PlaceEt   *string `json:"placeEt"`
 		PlaceInfo *string `json:"placeInfo"`
 		PlaceSt   *string `json:"placeSt"`
 	} `json:"places"`
-	RawJson              UnderscoreUnderscoreSchema9 `json:"rawJson"`
-	RequiresSignup       *bool                       `json:"requiresSignup"`
-	RequiresSignupInfo   *bool                       `json:"requiresSignupInfo"`
-	ServiceHour          *float32                    `json:"serviceHour"`
-	SignupDepartmentIds  []string                    `json:"signupDepartmentIds"`
-	SignupScopeCode      *string                     `json:"signupScopeCode"`
-	SignupStatusCode     *string                     `json:"signupStatusCode"`
-	SourceMissing        bool                        `json:"sourceMissing"`
-	Sponsor              *string                     `json:"sponsor"`
-	StartAt              *time.Time                  `json:"startAt"`
-	Status               *string                     `json:"status"`
-	SumHours             *float32                    `json:"sumHours"`
-	SumPersons           *int                        `json:"sumPersons"`
-	TagIds               []string                    `json:"tagIds"`
-	UpdatedAtUpstream    *time.Time                  `json:"updatedAtUpstream"`
-	UpstreamOrganizerIds []string                    `json:"upstreamOrganizerIds"`
-	UpstreamSponsorIds   []string                    `json:"upstreamSponsorIds"`
-	YoungId              string                      `json:"youngId"`
+	RawJson            UnderscoreUnderscoreSchema9 `json:"rawJson"`
+	RequiresSignup     *bool                       `json:"requiresSignup"`
+	RequiresSignupInfo *bool                       `json:"requiresSignupInfo"`
+	SeriesParent       *struct {
+		Name    string `json:"name"`
+		YoungId string `json:"youngId"`
+	} `json:"seriesParent,omitempty"`
+	SeriesSessions *[]struct {
+		EndAt    *time.Time `json:"endAt"`
+		Location *string    `json:"location"`
+		Name     string     `json:"name"`
+		StartAt  *time.Time `json:"startAt"`
+		YoungId  string     `json:"youngId"`
+	} `json:"seriesSessions,omitempty"`
+	ServiceHour         *float32 `json:"serviceHour"`
+	SignupDepartmentIds []string `json:"signupDepartmentIds"`
+	SignupScopeCode     *string  `json:"signupScopeCode"`
+	SignupStatusCode    *string  `json:"signupStatusCode"`
+	SourceMissing       bool     `json:"sourceMissing"`
+	Sponsor             *string  `json:"sponsor"`
+	Sponsors            *[]struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"sponsors,omitempty"`
+	StartAt              *time.Time `json:"startAt"`
+	Status               *string    `json:"status"`
+	SumHours             *float32   `json:"sumHours"`
+	SumPersons           *int       `json:"sumPersons"`
+	TagIds               []string   `json:"tagIds"`
+	UpdatedAtUpstream    *time.Time `json:"updatedAtUpstream"`
+	UpstreamOrganizerIds []string   `json:"upstreamOrganizerIds"`
+	UpstreamSponsorIds   []string   `json:"upstreamSponsorIds"`
+	YoungId              string     `json:"youngId"`
+}
+
+// YoungEventStructuredDetailSchema defines model for youngEventStructuredDetailSchema.
+type YoungEventStructuredDetailSchema struct {
+	ActivityLevel          *string    `json:"activityLevel"`
+	ActivityLevelCode      *string    `json:"activityLevelCode"`
+	ActivityStatusCode     *string    `json:"activityStatusCode"`
+	AllowedAttachmentTypes []string   `json:"allowedAttachmentTypes"`
+	AppliedCount           *int       `json:"appliedCount"`
+	ApplyEndAt             *time.Time `json:"applyEndAt"`
+	ApplyStartAt           *time.Time `json:"applyStartAt"`
+	AuditedAt              *time.Time `json:"auditedAt"`
+	Capacity               *int       `json:"capacity"`
+	Category               *string    `json:"category"`
+	CategoryCode           *string    `json:"categoryCode"`
+
+	// ConflictIntervals Known occupied intervals; an absent or empty array does not establish availability.
+	ConflictIntervals *[]struct {
+		EndAt   time.Time `json:"endAt"`
+		StartAt time.Time `json:"startAt"`
+	} `json:"conflictIntervals,omitempty"`
+	ContactName       *string    `json:"contactName"`
+	ContactTel        *string    `json:"contactTel"`
+	CreatedAt         *time.Time `json:"createdAt"`
+	CreatedAtUpstream *time.Time `json:"createdAtUpstream"`
+	Department        *string    `json:"department"`
+	DepartmentId      *string    `json:"departmentId"`
+	Description       *string    `json:"description"`
+	Duration          *float32   `json:"duration"`
+	EndAt             *time.Time `json:"endAt"`
+	ExternalSponsor   *string    `json:"externalSponsor"`
+	FavCount          *int       `json:"favCount"`
+	Form              *string    `json:"form"`
+	FormCode          *string    `json:"formCode"`
+	Grades            *string    `json:"grades"`
+	Hours             *float32   `json:"hours"`
+	ImageUrl          *string    `json:"imageUrl"`
+	IsActive          bool       `json:"isActive"`
+	IsOnline          *bool      `json:"isOnline"`
+	LastSeenAt        *time.Time `json:"lastSeenAt"`
+	LimitNum          *int       `json:"limitNum"`
+	Location          *string    `json:"location"`
+	Module            *string    `json:"module"`
+	ModuleCode        *string    `json:"moduleCode"`
+	Name              string     `json:"name"`
+	OnlineMeetingInfo *string    `json:"onlineMeetingInfo"`
+	Organizer         *string    `json:"organizer"`
+	OrganizerId       *string    `json:"organizerId"`
+	Organizers        *[]struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"organizers,omitempty"`
+	OrganizingUnit *struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"organizingUnit,omitempty"`
+	PartakeNum         *int    `json:"partakeNum"`
+	ParticipationNotes *string `json:"participationNotes"`
+	Places             *[]struct {
+		PlaceEt   *string `json:"placeEt"`
+		PlaceInfo *string `json:"placeInfo"`
+		PlaceSt   *string `json:"placeSt"`
+	} `json:"places"`
+	RequiresSignup     *bool `json:"requiresSignup"`
+	RequiresSignupInfo *bool `json:"requiresSignupInfo"`
+	SeriesParent       *struct {
+		Name    string `json:"name"`
+		YoungId string `json:"youngId"`
+	} `json:"seriesParent,omitempty"`
+	SeriesSessions *[]struct {
+		EndAt    *time.Time `json:"endAt"`
+		Location *string    `json:"location"`
+		Name     string     `json:"name"`
+		StartAt  *time.Time `json:"startAt"`
+		YoungId  string     `json:"youngId"`
+	} `json:"seriesSessions,omitempty"`
+	ServiceHour         *float32 `json:"serviceHour"`
+	SignupDepartmentIds []string `json:"signupDepartmentIds"`
+	SignupScopeCode     *string  `json:"signupScopeCode"`
+	SignupStatusCode    *string  `json:"signupStatusCode"`
+	SourceMissing       bool     `json:"sourceMissing"`
+	Sponsor             *string  `json:"sponsor"`
+	Sponsors            *[]struct {
+		Name     *string `json:"name"`
+		SourceId string  `json:"sourceId"`
+	} `json:"sponsors,omitempty"`
+	StartAt              *time.Time `json:"startAt"`
+	Status               *string    `json:"status"`
+	SumHours             *float32   `json:"sumHours"`
+	SumPersons           *int       `json:"sumPersons"`
+	TagIds               []string   `json:"tagIds"`
+	UpdatedAtUpstream    *time.Time `json:"updatedAtUpstream"`
+	UpstreamOrganizerIds []string   `json:"upstreamOrganizerIds"`
+	UpstreamSponsorIds   []string   `json:"upstreamSponsorIds"`
+	YoungId              string     `json:"youngId"`
 }
 
 // YoungEventSubscriptionListSchema defines model for youngEventSubscriptionListSchema.
@@ -11305,13 +11478,14 @@ type YoungOrganizerSubscriptionStateSchema struct {
 
 // YoungOrganizerSummarySchema defines model for youngOrganizerSummarySchema.
 type YoungOrganizerSummarySchema struct {
-	ActiveCount    int    `json:"activeCount"`
-	HistoryCount   int    `json:"historyCount"`
-	Id             string `json:"id"`
-	Name           string `json:"name"`
-	NormalizedName string `json:"normalizedName"`
-	TotalCount     int    `json:"totalCount"`
-	UpcomingCount  int    `json:"upcomingCount"`
+	ActiveCount    int     `json:"activeCount"`
+	HistoryCount   int     `json:"historyCount"`
+	Id             string  `json:"id"`
+	Name           string  `json:"name"`
+	NormalizedName string  `json:"normalizedName"`
+	SourceId       *string `json:"sourceId,omitempty"`
+	TotalCount     int     `json:"totalCount"`
+	UpcomingCount  int     `json:"upcomingCount"`
 }
 
 // AccountClientActivityListParams defines parameters for AccountClientActivityList.
@@ -11613,8 +11787,11 @@ type GetApiCatalogYoungEventsParams struct {
 	// Search Case-insensitive substring match on the event name.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 
-	// OrganizerId Stable local Young organizer ID.
+	// OrganizerId Legacy local organizer ID or a school: identifier from the organizer directory.
 	OrganizerId *string `form:"organizerId,omitempty" json:"organizerId,omitempty"`
+
+	// OrganizationId School organization source ID. Matches the organizing unit, sponsor, or organizer role.
+	OrganizationId *string `form:"organizationId,omitempty" json:"organizationId,omitempty"`
 
 	// DateFrom Inclusive Shanghai date/time range start.
 	DateFrom *string `form:"dateFrom,omitempty" json:"dateFrom,omitempty"`
@@ -11642,11 +11819,17 @@ type GetApiCatalogYoungEventsParamsTimeBasis string
 // GetApiCatalogYoungOrganizersParams defines parameters for GetApiCatalogYoungOrganizers.
 type GetApiCatalogYoungOrganizersParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
-	Page   *int64  `form:"page,omitempty" json:"page,omitempty"`
+
+	// Scope List organizations by school ID across all activity roles.
+	Scope *GetApiCatalogYoungOrganizersParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	Page  *int64                                   `form:"page,omitempty" json:"page,omitempty"`
 
 	// PageSize Number of items per page.
 	PageSize *int64 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 }
+
+// GetApiCatalogYoungOrganizersParamsScope defines parameters for GetApiCatalogYoungOrganizers.
+type GetApiCatalogYoungOrganizersParamsScope string
 
 // ListCommentsParams defines parameters for ListComments.
 type ListCommentsParams struct {
@@ -11717,6 +11900,17 @@ type GetApiCommunitySectionHomeworksAuditParams struct {
 	SectionId   *int64  `form:"sectionId,omitempty" json:"sectionId,omitempty"`
 	SectionIds  *string `form:"sectionIds,omitempty" json:"sectionIds,omitempty"`
 	SectionJwId *int64  `form:"sectionJwId,omitempty" json:"sectionJwId,omitempty"`
+}
+
+// GetApiIngestionPublicationsImagesParams defines parameters for GetApiIngestionPublicationsImages.
+type GetApiIngestionPublicationsImagesParams struct {
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+	Limit *int    `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// PostApiIngestionPublicationsImagesHashSameHostParams defines parameters for PostApiIngestionPublicationsImagesHashSameHost.
+type PostApiIngestionPublicationsImagesHashSameHostParams struct {
+	XPublicationArchiveOriginHost string `json:"X-Publication-Archive-Origin-Host"`
 }
 
 // PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind defines parameters for PutApiIngestionPublicationsObjectsBatchIdKindSha256.
@@ -16682,6 +16876,11 @@ type ClientInterface interface {
 	// Corresponds with GET /api/catalog/young-events (the `GetApiCatalogYoungEvents` operationId).
 	GetApiCatalogYoungEvents(ctx context.Context, params *GetApiCatalogYoungEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetApiCatalogYoungEventsByIdYoungId Get structured detail for a second-classroom (Young) signup event
+	//
+	// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+	GetApiCatalogYoungEventsByIdYoungId(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetApiCatalogYoungEventsByIdYoungIdImage Resolve any event ID to its current immutable poster representation
 	//
 	// Corresponds with GET /api/catalog/young-events/by-id/{youngId}/image (the `GetApiCatalogYoungEventsByIdYoungIdImage` operationId).
@@ -16883,6 +17082,26 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/ingestion/publications/batches (the `PostApiIngestionPublicationsBatches` operationId).
 	PostApiIngestionPublicationsBatches(ctx context.Context, body PostApiIngestionPublicationsBatchesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetApiIngestionPublicationsImages List the current public publication images and archive status
+	//
+	// Corresponds with GET /api/ingestion/publications/images (the `GetApiIngestionPublicationsImages` operationId).
+	GetApiIngestionPublicationsImages(ctx context.Context, params *GetApiIngestionPublicationsImagesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostApiIngestionPublicationsImagesHash Fetch an eligible publication image from its validated origin and archive it
+	//
+	// Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
+	PostApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutApiIngestionPublicationsImagesHash Archive crawler-verified raster bytes (Content-Length, Content-Type and
+	//
+	// Corresponds with PUT /api/ingestion/publications/images/{hash} (the `PutApiIngestionPublicationsImagesHash` operationId).
+	PutApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostApiIngestionPublicationsImagesHashSameHost Archive an eligible publication image from the expected hostname
+	//
+	// Corresponds with POST /api/ingestion/publications/images/{hash}/same-host (the `PostApiIngestionPublicationsImagesHashSameHost` operationId).
+	PostApiIngestionPublicationsImagesHashSameHost(ctx context.Context, hash string, params *PostApiIngestionPublicationsImagesHashSameHostParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostApiIngestionPublicationsObjectsPlanWithBody Plan content-addressed publication object uploads
 	//
@@ -18338,6 +18557,21 @@ func (c *Client) GetApiCatalogYoungEvents(ctx context.Context, params *GetApiCat
 	return c.Client.Do(req)
 }
 
+// GetApiCatalogYoungEventsByIdYoungId Get structured detail for a second-classroom (Young) signup event
+//
+// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+func (c *Client) GetApiCatalogYoungEventsByIdYoungId(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetApiCatalogYoungEventsByIdYoungIdRequest(c.Server, youngId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetApiCatalogYoungEventsByIdYoungIdImage Resolve any event ID to its current immutable poster representation
 //
 // Corresponds with GET /api/catalog/young-events/by-id/{youngId}/image (the `GetApiCatalogYoungEventsByIdYoungIdImage` operationId).
@@ -18870,6 +19104,66 @@ func (c *Client) PostApiIngestionPublicationsBatchesWithBody(ctx context.Context
 // Corresponds with POST /api/ingestion/publications/batches (the `PostApiIngestionPublicationsBatches` operationId).
 func (c *Client) PostApiIngestionPublicationsBatches(ctx context.Context, body PostApiIngestionPublicationsBatchesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPostApiIngestionPublicationsBatchesRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetApiIngestionPublicationsImages List the current public publication images and archive status
+//
+// Corresponds with GET /api/ingestion/publications/images (the `GetApiIngestionPublicationsImages` operationId).
+func (c *Client) GetApiIngestionPublicationsImages(ctx context.Context, params *GetApiIngestionPublicationsImagesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetApiIngestionPublicationsImagesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostApiIngestionPublicationsImagesHash Fetch an eligible publication image from its validated origin and archive it
+//
+// Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
+func (c *Client) PostApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostApiIngestionPublicationsImagesHashRequest(c.Server, hash)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutApiIngestionPublicationsImagesHash Archive crawler-verified raster bytes (Content-Length, Content-Type and
+//
+// Corresponds with PUT /api/ingestion/publications/images/{hash} (the `PutApiIngestionPublicationsImagesHash` operationId).
+func (c *Client) PutApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutApiIngestionPublicationsImagesHashRequest(c.Server, hash)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostApiIngestionPublicationsImagesHashSameHost Archive an eligible publication image from the expected hostname
+//
+// Corresponds with POST /api/ingestion/publications/images/{hash}/same-host (the `PostApiIngestionPublicationsImagesHashSameHost` operationId).
+func (c *Client) PostApiIngestionPublicationsImagesHashSameHost(ctx context.Context, hash string, params *PostApiIngestionPublicationsImagesHashSameHostParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostApiIngestionPublicationsImagesHashSameHostRequest(c.Server, hash, params)
 	if err != nil {
 		return nil, err
 	}
@@ -23349,6 +23643,18 @@ func NewGetApiCatalogYoungEventsRequest(server string, params *GetApiCatalogYoun
 
 		}
 
+		if params.OrganizationId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "organizationId", *params.OrganizationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.DateFrom != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "dateFrom", *params.DateFrom, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -23413,6 +23719,40 @@ func NewGetApiCatalogYoungEventsRequest(server string, params *GetApiCatalogYoun
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetApiCatalogYoungEventsByIdYoungIdRequest constructs an http.Request for the GetApiCatalogYoungEventsByIdYoungId method
+func NewGetApiCatalogYoungEventsByIdYoungIdRequest(server string, youngId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "youngId", youngId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/catalog/young-events/by-id/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -23590,6 +23930,18 @@ func NewGetApiCatalogYoungOrganizersRequest(server string, params *GetApiCatalog
 		if params.Search != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search", *params.Search, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -24807,6 +25159,187 @@ func NewPostApiIngestionPublicationsBatchesRequestWithBody(server string, conten
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetApiIngestionPublicationsImagesRequest constructs an http.Request for the GetApiIngestionPublicationsImages method
+func NewGetApiIngestionPublicationsImagesRequest(server string, params *GetApiIngestionPublicationsImagesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/ingestion/publications/images")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostApiIngestionPublicationsImagesHashRequest constructs an http.Request for the PostApiIngestionPublicationsImagesHash method
+func NewPostApiIngestionPublicationsImagesHashRequest(server string, hash string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "hash", hash, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/ingestion/publications/images/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutApiIngestionPublicationsImagesHashRequest constructs an http.Request for the PutApiIngestionPublicationsImagesHash method
+func NewPutApiIngestionPublicationsImagesHashRequest(server string, hash string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "hash", hash, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/ingestion/publications/images/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostApiIngestionPublicationsImagesHashSameHostRequest constructs an http.Request for the PostApiIngestionPublicationsImagesHashSameHost method
+func NewPostApiIngestionPublicationsImagesHashSameHostRequest(server string, hash string, params *PostApiIngestionPublicationsImagesHashSameHostParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "hash", hash, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/ingestion/publications/images/%s/same-host", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Publication-Archive-Origin-Host", params.XPublicationArchiveOriginHost, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Publication-Archive-Origin-Host", headerParam0)
+
+	}
 
 	return req, nil
 }
@@ -28008,6 +28541,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/catalog/young-events (the `GetApiCatalogYoungEvents` operationId).
 	GetApiCatalogYoungEventsWithResponse(ctx context.Context, params *GetApiCatalogYoungEventsParams, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsResponse, error)
 
+	// GetApiCatalogYoungEventsByIdYoungIdWithResponse Get structured detail for a second-classroom (Young) signup event
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+	GetApiCatalogYoungEventsByIdYoungIdWithResponse(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsByIdYoungIdResponse, error)
+
 	// GetApiCatalogYoungEventsByIdYoungIdImageWithResponse Resolve any event ID to its current immutable poster representation
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -28245,6 +28785,34 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/ingestion/publications/batches (the `PostApiIngestionPublicationsBatches` operationId).
 	PostApiIngestionPublicationsBatchesWithResponse(ctx context.Context, body PostApiIngestionPublicationsBatchesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostApiIngestionPublicationsBatchesResponse, error)
+
+	// GetApiIngestionPublicationsImagesWithResponse List the current public publication images and archive status
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/ingestion/publications/images (the `GetApiIngestionPublicationsImages` operationId).
+	GetApiIngestionPublicationsImagesWithResponse(ctx context.Context, params *GetApiIngestionPublicationsImagesParams, reqEditors ...RequestEditorFn) (*GetApiIngestionPublicationsImagesResponse, error)
+
+	// PostApiIngestionPublicationsImagesHashWithResponse Fetch an eligible publication image from its validated origin and archive it
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
+	PostApiIngestionPublicationsImagesHashWithResponse(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*PostApiIngestionPublicationsImagesHashResponse, error)
+
+	// PutApiIngestionPublicationsImagesHashWithResponse Archive crawler-verified raster bytes (Content-Length, Content-Type and
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/ingestion/publications/images/{hash} (the `PutApiIngestionPublicationsImagesHash` operationId).
+	PutApiIngestionPublicationsImagesHashWithResponse(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*PutApiIngestionPublicationsImagesHashResponse, error)
+
+	// PostApiIngestionPublicationsImagesHashSameHostWithResponse Archive an eligible publication image from the expected hostname
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/ingestion/publications/images/{hash}/same-host (the `PostApiIngestionPublicationsImagesHashSameHost` operationId).
+	PostApiIngestionPublicationsImagesHashSameHostWithResponse(ctx context.Context, hash string, params *PostApiIngestionPublicationsImagesHashSameHostParams, reqEditors ...RequestEditorFn) (*PostApiIngestionPublicationsImagesHashSameHostResponse, error)
 
 	// PostApiIngestionPublicationsObjectsPlanWithBodyWithResponse Plan content-addressed publication object uploads
 	//
@@ -31691,6 +32259,61 @@ func (r GetApiCatalogYoungEventsResponse) ContentType() string {
 	return ""
 }
 
+type GetApiCatalogYoungEventsByIdYoungIdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *YoungEventStructuredDetailSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetJSON200() *YoungEventStructuredDetailSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetApiCatalogYoungEventsByIdYoungIdResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetApiCatalogYoungEventsByIdYoungIdImageResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -33570,6 +34193,366 @@ func (r PostApiIngestionPublicationsBatchesResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PostApiIngestionPublicationsBatchesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetApiIngestionPublicationsImagesResponse503Headers the declared response headers of an HTTP 503 response for GetApiIngestionPublicationsImages
+type GetApiIngestionPublicationsImagesResponse503Headers struct {
+	RetryAfter *int
+}
+
+type GetApiIngestionPublicationsImagesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicationImageArchiveListResponseSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *OpenApiErrorSchema
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetApiIngestionPublicationsImagesResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetApiIngestionPublicationsImagesResponse) GetJSON200() *PublicationImageArchiveListResponseSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetApiIngestionPublicationsImagesResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetApiIngestionPublicationsImagesResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetApiIngestionPublicationsImagesResponse) GetJSON503() *OpenApiErrorSchema {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetApiIngestionPublicationsImagesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetApiIngestionPublicationsImagesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetApiIngestionPublicationsImagesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetApiIngestionPublicationsImagesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PostApiIngestionPublicationsImagesHashResponse429Headers the declared response headers of an HTTP 429 response for PostApiIngestionPublicationsImagesHash
+type PostApiIngestionPublicationsImagesHashResponse429Headers struct {
+	RetryAfter *int
+}
+
+// PostApiIngestionPublicationsImagesHashResponse503Headers the declared response headers of an HTTP 503 response for PostApiIngestionPublicationsImagesHash
+type PostApiIngestionPublicationsImagesHashResponse503Headers struct {
+	RetryAfter *int
+}
+
+type PostApiIngestionPublicationsImagesHashResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicationImageArchiveResponseSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *OpenApiErrorSchema
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PostApiIngestionPublicationsImagesHashResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PostApiIngestionPublicationsImagesHashResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON200() *PublicationImageArchiveResponseSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON422() *OpenApiErrorSchema {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON502() *OpenApiErrorSchema {
+	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON503() *OpenApiErrorSchema {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostApiIngestionPublicationsImagesHashResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostApiIngestionPublicationsImagesHashResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostApiIngestionPublicationsImagesHashResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostApiIngestionPublicationsImagesHashResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PutApiIngestionPublicationsImagesHashResponse503Headers the declared response headers of an HTTP 503 response for PutApiIngestionPublicationsImagesHash
+type PutApiIngestionPublicationsImagesHashResponse503Headers struct {
+	RetryAfter *int
+}
+
+type PutApiIngestionPublicationsImagesHashResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicationImageArchiveResponseSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *OpenApiErrorSchema
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PutApiIngestionPublicationsImagesHashResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON200() *PublicationImageArchiveResponseSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON503() *OpenApiErrorSchema {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PutApiIngestionPublicationsImagesHashResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutApiIngestionPublicationsImagesHashResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutApiIngestionPublicationsImagesHashResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutApiIngestionPublicationsImagesHashResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PostApiIngestionPublicationsImagesHashSameHostResponse429Headers the declared response headers of an HTTP 429 response for PostApiIngestionPublicationsImagesHashSameHost
+type PostApiIngestionPublicationsImagesHashSameHostResponse429Headers struct {
+	RetryAfter *int
+}
+
+// PostApiIngestionPublicationsImagesHashSameHostResponse503Headers the declared response headers of an HTTP 503 response for PostApiIngestionPublicationsImagesHashSameHost
+type PostApiIngestionPublicationsImagesHashSameHostResponse503Headers struct {
+	RetryAfter *int
+}
+
+type PostApiIngestionPublicationsImagesHashSameHostResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicationImageArchiveResponseSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *OpenApiErrorSchema
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PostApiIngestionPublicationsImagesHashSameHostResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PostApiIngestionPublicationsImagesHashSameHostResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON200() *PublicationImageArchiveResponseSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON422() *OpenApiErrorSchema {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON502() *OpenApiErrorSchema {
+	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON503() *OpenApiErrorSchema {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -38197,6 +39180,19 @@ func (c *ClientWithResponses) GetApiCatalogYoungEventsWithResponse(ctx context.C
 	return ParseGetApiCatalogYoungEventsResponse(rsp)
 }
 
+// GetApiCatalogYoungEventsByIdYoungIdWithResponse Get structured detail for a second-classroom (Young) signup event
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/catalog/young-events/by-id/{youngId} (the `GetApiCatalogYoungEventsByIdYoungId` operationId).
+func (c *ClientWithResponses) GetApiCatalogYoungEventsByIdYoungIdWithResponse(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsByIdYoungIdResponse, error) {
+	rsp, err := c.GetApiCatalogYoungEventsByIdYoungId(ctx, youngId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetApiCatalogYoungEventsByIdYoungIdResponse(rsp)
+}
+
 // GetApiCatalogYoungEventsByIdYoungIdImageWithResponse Resolve any event ID to its current immutable poster representation
 //
 // Returns a wrapper object for the known response body format(s).
@@ -38637,6 +39633,58 @@ func (c *ClientWithResponses) PostApiIngestionPublicationsBatchesWithResponse(ct
 		return nil, err
 	}
 	return ParsePostApiIngestionPublicationsBatchesResponse(rsp)
+}
+
+// GetApiIngestionPublicationsImagesWithResponse List the current public publication images and archive status
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/ingestion/publications/images (the `GetApiIngestionPublicationsImages` operationId).
+func (c *ClientWithResponses) GetApiIngestionPublicationsImagesWithResponse(ctx context.Context, params *GetApiIngestionPublicationsImagesParams, reqEditors ...RequestEditorFn) (*GetApiIngestionPublicationsImagesResponse, error) {
+	rsp, err := c.GetApiIngestionPublicationsImages(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetApiIngestionPublicationsImagesResponse(rsp)
+}
+
+// PostApiIngestionPublicationsImagesHashWithResponse Fetch an eligible publication image from its validated origin and archive it
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
+func (c *ClientWithResponses) PostApiIngestionPublicationsImagesHashWithResponse(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*PostApiIngestionPublicationsImagesHashResponse, error) {
+	rsp, err := c.PostApiIngestionPublicationsImagesHash(ctx, hash, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostApiIngestionPublicationsImagesHashResponse(rsp)
+}
+
+// PutApiIngestionPublicationsImagesHashWithResponse Archive crawler-verified raster bytes (Content-Length, Content-Type and
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/ingestion/publications/images/{hash} (the `PutApiIngestionPublicationsImagesHash` operationId).
+func (c *ClientWithResponses) PutApiIngestionPublicationsImagesHashWithResponse(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*PutApiIngestionPublicationsImagesHashResponse, error) {
+	rsp, err := c.PutApiIngestionPublicationsImagesHash(ctx, hash, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutApiIngestionPublicationsImagesHashResponse(rsp)
+}
+
+// PostApiIngestionPublicationsImagesHashSameHostWithResponse Archive an eligible publication image from the expected hostname
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/ingestion/publications/images/{hash}/same-host (the `PostApiIngestionPublicationsImagesHashSameHost` operationId).
+func (c *ClientWithResponses) PostApiIngestionPublicationsImagesHashSameHostWithResponse(ctx context.Context, hash string, params *PostApiIngestionPublicationsImagesHashSameHostParams, reqEditors ...RequestEditorFn) (*PostApiIngestionPublicationsImagesHashSameHostResponse, error) {
+	rsp, err := c.PostApiIngestionPublicationsImagesHashSameHost(ctx, hash, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostApiIngestionPublicationsImagesHashSameHostResponse(rsp)
 }
 
 // PostApiIngestionPublicationsObjectsPlanWithBodyWithResponse Plan content-addressed publication object uploads
@@ -41732,6 +42780,46 @@ func ParseGetApiCatalogYoungEventsResponse(rsp *http.Response) (*GetApiCatalogYo
 	return response, nil
 }
 
+// ParseGetApiCatalogYoungEventsByIdYoungIdResponse parses an HTTP response from a GetApiCatalogYoungEventsByIdYoungIdWithResponse call
+func ParseGetApiCatalogYoungEventsByIdYoungIdResponse(rsp *http.Response) (*GetApiCatalogYoungEventsByIdYoungIdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetApiCatalogYoungEventsByIdYoungIdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest YoungEventStructuredDetailSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetApiCatalogYoungEventsByIdYoungIdImageResponse parses an HTTP response from a GetApiCatalogYoungEventsByIdYoungIdImageWithResponse call
 func ParseGetApiCatalogYoungEventsByIdYoungIdImageResponse(rsp *http.Response) (*GetApiCatalogYoungEventsByIdYoungIdImageResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -43331,6 +44419,336 @@ func ParsePostApiIngestionPublicationsBatchesResponse(rsp *http.Response) (*Post
 		response.Headers429 = &headers
 	case rsp.StatusCode == 503:
 		var headers PostApiIngestionPublicationsBatchesResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetApiIngestionPublicationsImagesResponse parses an HTTP response from a GetApiIngestionPublicationsImagesWithResponse call
+func ParseGetApiIngestionPublicationsImagesResponse(rsp *http.Response) (*GetApiIngestionPublicationsImagesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetApiIngestionPublicationsImagesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicationImageArchiveListResponseSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 503:
+		var headers GetApiIngestionPublicationsImagesResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePostApiIngestionPublicationsImagesHashResponse parses an HTTP response from a PostApiIngestionPublicationsImagesHashWithResponse call
+func ParsePostApiIngestionPublicationsImagesHashResponse(rsp *http.Response) (*PostApiIngestionPublicationsImagesHashResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostApiIngestionPublicationsImagesHashResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicationImageArchiveResponseSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PostApiIngestionPublicationsImagesHashResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers PostApiIngestionPublicationsImagesHashResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePutApiIngestionPublicationsImagesHashResponse parses an HTTP response from a PutApiIngestionPublicationsImagesHashWithResponse call
+func ParsePutApiIngestionPublicationsImagesHashResponse(rsp *http.Response) (*PutApiIngestionPublicationsImagesHashResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutApiIngestionPublicationsImagesHashResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicationImageArchiveResponseSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 503:
+		var headers PutApiIngestionPublicationsImagesHashResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePostApiIngestionPublicationsImagesHashSameHostResponse parses an HTTP response from a PostApiIngestionPublicationsImagesHashSameHostWithResponse call
+func ParsePostApiIngestionPublicationsImagesHashSameHostResponse(rsp *http.Response) (*PostApiIngestionPublicationsImagesHashSameHostResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostApiIngestionPublicationsImagesHashSameHostResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicationImageArchiveResponseSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PostApiIngestionPublicationsImagesHashSameHostResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers PostApiIngestionPublicationsImagesHashSameHostResponse503Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
 			var value int
 			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
