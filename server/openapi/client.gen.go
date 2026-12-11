@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
 // Defines values for Schema03.
@@ -992,39 +993,15 @@ func (e BusNextDeparturesResponseSchemaDeparturesStatus) Valid() bool {
 	}
 }
 
-// Defines values for BusNextDeparturesResponseSchemaNextAvailableDepartureDayType.
+// Defines values for BusNextDeparturesResponseSchemaTimeZone.
 const (
-	BusNextDeparturesResponseSchemaNextAvailableDepartureDayTypeSaturday BusNextDeparturesResponseSchemaNextAvailableDepartureDayType = "saturday"
-	BusNextDeparturesResponseSchemaNextAvailableDepartureDayTypeSunday   BusNextDeparturesResponseSchemaNextAvailableDepartureDayType = "sunday"
-	BusNextDeparturesResponseSchemaNextAvailableDepartureDayTypeWeekday  BusNextDeparturesResponseSchemaNextAvailableDepartureDayType = "weekday"
+	AsiaShanghai BusNextDeparturesResponseSchemaTimeZone = "Asia/Shanghai"
 )
 
-// Valid indicates whether the value is a known member of the BusNextDeparturesResponseSchemaNextAvailableDepartureDayType enum.
-func (e BusNextDeparturesResponseSchemaNextAvailableDepartureDayType) Valid() bool {
+// Valid indicates whether the value is a known member of the BusNextDeparturesResponseSchemaTimeZone enum.
+func (e BusNextDeparturesResponseSchemaTimeZone) Valid() bool {
 	switch e {
-	case BusNextDeparturesResponseSchemaNextAvailableDepartureDayTypeSaturday:
-		return true
-	case BusNextDeparturesResponseSchemaNextAvailableDepartureDayTypeSunday:
-		return true
-	case BusNextDeparturesResponseSchemaNextAvailableDepartureDayTypeWeekday:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for BusNextDeparturesResponseSchemaNextAvailableDepartureStatus.
-const (
-	BusNextDeparturesResponseSchemaNextAvailableDepartureStatusDeparted BusNextDeparturesResponseSchemaNextAvailableDepartureStatus = "departed"
-	BusNextDeparturesResponseSchemaNextAvailableDepartureStatusUpcoming BusNextDeparturesResponseSchemaNextAvailableDepartureStatus = "upcoming"
-)
-
-// Valid indicates whether the value is a known member of the BusNextDeparturesResponseSchemaNextAvailableDepartureStatus enum.
-func (e BusNextDeparturesResponseSchemaNextAvailableDepartureStatus) Valid() bool {
-	switch e {
-	case BusNextDeparturesResponseSchemaNextAvailableDepartureStatusDeparted:
-		return true
-	case BusNextDeparturesResponseSchemaNextAvailableDepartureStatusUpcoming:
+	case AsiaShanghai:
 		return true
 	default:
 		return false
@@ -1862,6 +1839,45 @@ func (e LocaleUpdateRequestSchemaLocale) Valid() bool {
 	case LocaleUpdateRequestSchemaLocaleEnUs:
 		return true
 	case LocaleUpdateRequestSchemaLocaleZhCn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NullableBusNextDepartureSchemaDayType.
+const (
+	NullableBusNextDepartureSchemaDayTypeSaturday NullableBusNextDepartureSchemaDayType = "saturday"
+	NullableBusNextDepartureSchemaDayTypeSunday   NullableBusNextDepartureSchemaDayType = "sunday"
+	NullableBusNextDepartureSchemaDayTypeWeekday  NullableBusNextDepartureSchemaDayType = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the NullableBusNextDepartureSchemaDayType enum.
+func (e NullableBusNextDepartureSchemaDayType) Valid() bool {
+	switch e {
+	case NullableBusNextDepartureSchemaDayTypeSaturday:
+		return true
+	case NullableBusNextDepartureSchemaDayTypeSunday:
+		return true
+	case NullableBusNextDepartureSchemaDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NullableBusNextDepartureSchemaStatus.
+const (
+	NullableBusNextDepartureSchemaStatusDeparted NullableBusNextDepartureSchemaStatus = "departed"
+	NullableBusNextDepartureSchemaStatusUpcoming NullableBusNextDepartureSchemaStatus = "upcoming"
+)
+
+// Valid indicates whether the value is a known member of the NullableBusNextDepartureSchemaStatus enum.
+func (e NullableBusNextDepartureSchemaStatus) Valid() bool {
+	switch e {
+	case NullableBusNextDepartureSchemaStatusDeparted:
+		return true
+	case NullableBusNextDepartureSchemaStatusUpcoming:
 		return true
 	default:
 		return false
@@ -4789,11 +4805,16 @@ type BusNextDeparturesResponseSchema struct {
 	AtTime     time.Time                              `json:"atTime"`
 	DayType    BusNextDeparturesResponseSchemaDayType `json:"dayType"`
 	Departures []struct {
-		ArrivalEstimated   bool                                             `json:"arrivalEstimated"`
-		ArrivalTime        *string                                          `json:"arrivalTime"`
-		DayType            BusNextDeparturesResponseSchemaDeparturesDayType `json:"dayType"`
-		DepartureEstimated bool                                             `json:"departureEstimated"`
-		DepartureTime      *string                                          `json:"departureTime"`
+		// ArrivalAtMs Arrival as Unix milliseconds.
+		ArrivalAtMs      *int64                                           `json:"arrivalAtMs"`
+		ArrivalEstimated bool                                             `json:"arrivalEstimated"`
+		ArrivalTime      *string                                          `json:"arrivalTime"`
+		DayType          BusNextDeparturesResponseSchemaDeparturesDayType `json:"dayType"`
+
+		// DepartureAtMs Departure as Unix milliseconds.
+		DepartureAtMs      *int64  `json:"departureAtMs"`
+		DepartureEstimated bool    `json:"departureEstimated"`
+		DepartureTime      *string `json:"departureTime"`
 		DestinationCampus  *struct {
 			Id            int     `json:"id"`
 			Latitude      float32 `json:"latitude"`
@@ -4820,9 +4841,12 @@ type BusNextDeparturesResponseSchema struct {
 			NameCn               string  `json:"nameCn"`
 			NameEn               *string `json:"nameEn"`
 		} `json:"route"`
-		RouteId int                                             `json:"routeId"`
-		Status  BusNextDeparturesResponseSchemaDeparturesStatus `json:"status"`
-		TripId  int                                             `json:"tripId"`
+		RouteId int `json:"routeId"`
+
+		// ServiceDate Service date in Asia/Shanghai.
+		ServiceDate openapi_types.Date                              `json:"serviceDate"`
+		Status      BusNextDeparturesResponseSchemaDeparturesStatus `json:"status"`
+		TripId      int                                             `json:"tripId"`
 	} `json:"departures"`
 	DestinationCampus *struct {
 		Id            int     `json:"id"`
@@ -4833,44 +4857,10 @@ type BusNextDeparturesResponseSchema struct {
 		NamePrimary   string  `json:"namePrimary"`
 		NameSecondary *string `json:"nameSecondary"`
 	} `json:"destinationCampus"`
-	Message                *string `json:"message"`
-	NextAvailableDeparture *struct {
-		ArrivalEstimated   bool                                                         `json:"arrivalEstimated"`
-		ArrivalTime        *string                                                      `json:"arrivalTime"`
-		DayType            BusNextDeparturesResponseSchemaNextAvailableDepartureDayType `json:"dayType"`
-		DepartureEstimated bool                                                         `json:"departureEstimated"`
-		DepartureTime      *string                                                      `json:"departureTime"`
-		DestinationCampus  *struct {
-			Id            int     `json:"id"`
-			Latitude      float32 `json:"latitude"`
-			Longitude     float32 `json:"longitude"`
-			NameCn        string  `json:"nameCn"`
-			NameEn        *string `json:"nameEn"`
-			NamePrimary   string  `json:"namePrimary"`
-			NameSecondary *string `json:"nameSecondary"`
-		} `json:"destinationCampus"`
-		MinutesUntilDeparture *int `json:"minutesUntilDeparture"`
-		OriginCampus          *struct {
-			Id            int     `json:"id"`
-			Latitude      float32 `json:"latitude"`
-			Longitude     float32 `json:"longitude"`
-			NameCn        string  `json:"nameCn"`
-			NameEn        *string `json:"nameEn"`
-			NamePrimary   string  `json:"namePrimary"`
-			NameSecondary *string `json:"nameSecondary"`
-		} `json:"originCampus"`
-		Route struct {
-			DescriptionPrimary   string  `json:"descriptionPrimary"`
-			DescriptionSecondary *string `json:"descriptionSecondary"`
-			Id                   int     `json:"id"`
-			NameCn               string  `json:"nameCn"`
-			NameEn               *string `json:"nameEn"`
-		} `json:"route"`
-		RouteId int                                                         `json:"routeId"`
-		Status  BusNextDeparturesResponseSchemaNextAvailableDepartureStatus `json:"status"`
-		TripId  int                                                         `json:"tripId"`
-	} `json:"nextAvailableDeparture"`
-	OriginCampus *struct {
+	Message                *string                         `json:"message"`
+	NextAvailableDeparture *NullableBusNextDepartureSchema `json:"nextAvailableDeparture"`
+	NextDeparture          *NullableBusNextDepartureSchema `json:"nextDeparture"`
+	OriginCampus           *struct {
 		Id            int     `json:"id"`
 		Latitude      float32 `json:"latitude"`
 		Longitude     float32 `json:"longitude"`
@@ -4879,7 +4869,8 @@ type BusNextDeparturesResponseSchema struct {
 		NamePrimary   string  `json:"namePrimary"`
 		NameSecondary *string `json:"nameSecondary"`
 	} `json:"originCampus"`
-	TotalRoutes int `json:"totalRoutes"`
+	TimeZone    BusNextDeparturesResponseSchemaTimeZone `json:"timeZone"`
+	TotalRoutes int                                     `json:"totalRoutes"`
 }
 
 // BusNextDeparturesResponseSchemaDayType defines model for BusNextDeparturesResponseSchema.DayType.
@@ -4891,11 +4882,8 @@ type BusNextDeparturesResponseSchemaDeparturesDayType string
 // BusNextDeparturesResponseSchemaDeparturesStatus defines model for BusNextDeparturesResponseSchema.Departures.Status.
 type BusNextDeparturesResponseSchemaDeparturesStatus string
 
-// BusNextDeparturesResponseSchemaNextAvailableDepartureDayType defines model for BusNextDeparturesResponseSchema.NextAvailableDeparture.DayType.
-type BusNextDeparturesResponseSchemaNextAvailableDepartureDayType string
-
-// BusNextDeparturesResponseSchemaNextAvailableDepartureStatus defines model for BusNextDeparturesResponseSchema.NextAvailableDeparture.Status.
-type BusNextDeparturesResponseSchemaNextAvailableDepartureStatus string
+// BusNextDeparturesResponseSchemaTimeZone defines model for BusNextDeparturesResponseSchema.TimeZone.
+type BusNextDeparturesResponseSchemaTimeZone string
 
 // BusPreferenceRequestSchema defines model for busPreferenceRequestSchema.
 type BusPreferenceRequestSchema struct {
@@ -8496,6 +8484,58 @@ type MetadataResponseSchema struct {
 	} `json:"teachLanguages"`
 }
 
+// NullableBusNextDepartureSchema defines model for nullableBusNextDepartureSchema.
+type NullableBusNextDepartureSchema struct {
+	// ArrivalAtMs Arrival as Unix milliseconds.
+	ArrivalAtMs      *int64                                `json:"arrivalAtMs"`
+	ArrivalEstimated bool                                  `json:"arrivalEstimated"`
+	ArrivalTime      *string                               `json:"arrivalTime"`
+	DayType          NullableBusNextDepartureSchemaDayType `json:"dayType"`
+
+	// DepartureAtMs Departure as Unix milliseconds.
+	DepartureAtMs      *int64  `json:"departureAtMs"`
+	DepartureEstimated bool    `json:"departureEstimated"`
+	DepartureTime      *string `json:"departureTime"`
+	DestinationCampus  *struct {
+		Id            int     `json:"id"`
+		Latitude      float32 `json:"latitude"`
+		Longitude     float32 `json:"longitude"`
+		NameCn        string  `json:"nameCn"`
+		NameEn        *string `json:"nameEn"`
+		NamePrimary   string  `json:"namePrimary"`
+		NameSecondary *string `json:"nameSecondary"`
+	} `json:"destinationCampus"`
+	MinutesUntilDeparture *int `json:"minutesUntilDeparture"`
+	OriginCampus          *struct {
+		Id            int     `json:"id"`
+		Latitude      float32 `json:"latitude"`
+		Longitude     float32 `json:"longitude"`
+		NameCn        string  `json:"nameCn"`
+		NameEn        *string `json:"nameEn"`
+		NamePrimary   string  `json:"namePrimary"`
+		NameSecondary *string `json:"nameSecondary"`
+	} `json:"originCampus"`
+	Route struct {
+		DescriptionPrimary   string  `json:"descriptionPrimary"`
+		DescriptionSecondary *string `json:"descriptionSecondary"`
+		Id                   int     `json:"id"`
+		NameCn               string  `json:"nameCn"`
+		NameEn               *string `json:"nameEn"`
+	} `json:"route"`
+	RouteId int `json:"routeId"`
+
+	// ServiceDate Service date in Asia/Shanghai.
+	ServiceDate openapi_types.Date                   `json:"serviceDate"`
+	Status      NullableBusNextDepartureSchemaStatus `json:"status"`
+	TripId      int                                  `json:"tripId"`
+}
+
+// NullableBusNextDepartureSchemaDayType defines model for NullableBusNextDepartureSchema.DayType.
+type NullableBusNextDepartureSchemaDayType string
+
+// NullableBusNextDepartureSchemaStatus defines model for NullableBusNextDepartureSchema.Status.
+type NullableBusNextDepartureSchemaStatus string
+
 // OauthDeviceAuthorizationRequestSchema defines model for oauthDeviceAuthorizationRequestSchema.
 type OauthDeviceAuthorizationRequestSchema struct {
 	ClientId string                                          `json:"client_id"`
@@ -9345,6 +9385,13 @@ type PublicUserProfileResponseSchema struct {
 		Count int    `json:"count"`
 		Date  string `json:"date"`
 	} `json:"weeks"`
+}
+
+// PublicationImageArchiveErrorSchema defines model for publicationImageArchiveErrorSchema.
+type PublicationImageArchiveErrorSchema struct {
+	Code           *string `json:"code,omitempty"`
+	Error          string  `json:"error"`
+	UpstreamStatus *int    `json:"upstreamStatus,omitempty"`
 }
 
 // PublicationImageArchiveListResponseSchema defines model for publicationImageArchiveListResponseSchema.
@@ -16744,6 +16791,8 @@ type ClientInterface interface {
 
 	// CatalogBusDepartureNext Get next shuttle bus departures for an origin and destination campus
 	//
+	// Read nextDeparture for the first upcoming trip, including the next service date when today's trips have ended. atTime accepts a date at midnight in Asia/Shanghai or an ISO date/time.
+	//
 	// Corresponds with GET /api/catalog/bus/next (the `CatalogBusDepartureNext` operationId).
 	CatalogBusDepartureNext(ctx context.Context, params *CatalogBusDepartureNextParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -16893,7 +16942,11 @@ type ClientInterface interface {
 
 	// GetApiCatalogYoungEventsYoungId Get a second-classroom (Young) signup event
 	//
+	// Use GET /api/catalog/young-events/by-id/{youngId} for structured activity detail.
+	//
 	// Corresponds with GET /api/catalog/young-events/{youngId} (the `GetApiCatalogYoungEventsYoungId` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetApiCatalogYoungEventsYoungId(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetApiCatalogYoungEventsYoungIdImage Legacy event-poster resolver; prefer /api/catalog/young-events/by-id/{youngId}/image
@@ -18165,6 +18218,8 @@ func (c *Client) CatalogBusTimetableGet(ctx context.Context, params *CatalogBusT
 
 // CatalogBusDepartureNext Get next shuttle bus departures for an origin and destination campus
 //
+// Read nextDeparture for the first upcoming trip, including the next service date when today's trips have ended. atTime accepts a date at midnight in Asia/Shanghai or an ISO date/time.
+//
 // Corresponds with GET /api/catalog/bus/next (the `CatalogBusDepartureNext` operationId).
 func (c *Client) CatalogBusDepartureNext(ctx context.Context, params *CatalogBusDepartureNextParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCatalogBusDepartureNextRequest(c.Server, params)
@@ -18604,7 +18659,10 @@ func (c *Client) GetApiCatalogYoungEventsImagesPath(ctx context.Context, path st
 
 // GetApiCatalogYoungEventsYoungId Get a second-classroom (Young) signup event
 //
+// Use GET /api/catalog/young-events/by-id/{youngId} for structured activity detail.
+//
 // Corresponds with GET /api/catalog/young-events/{youngId} (the `GetApiCatalogYoungEventsYoungId` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) GetApiCatalogYoungEventsYoungId(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetApiCatalogYoungEventsYoungIdRequest(c.Server, youngId)
 	if err != nil {
@@ -28361,6 +28419,8 @@ type ClientWithResponsesInterface interface {
 
 	// CatalogBusDepartureNextWithResponse Get next shuttle bus departures for an origin and destination campus
 	//
+	// Read nextDeparture for the first upcoming trip, including the next service date when today's trips have ended. atTime accepts a date at midnight in Asia/Shanghai or an ISO date/time.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/catalog/bus/next (the `CatalogBusDepartureNext` operationId).
@@ -28564,9 +28624,13 @@ type ClientWithResponsesInterface interface {
 
 	// GetApiCatalogYoungEventsYoungIdWithResponse Get a second-classroom (Young) signup event
 	//
+	// Use GET /api/catalog/young-events/by-id/{youngId} for structured activity detail.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/catalog/young-events/{youngId} (the `GetApiCatalogYoungEventsYoungId` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetApiCatalogYoungEventsYoungIdWithResponse(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsYoungIdResponse, error)
 
 	// GetApiCatalogYoungEventsYoungIdImageWithResponse Legacy event-poster resolver; prefer /api/catalog/young-events/by-id/{youngId}/image
@@ -32424,6 +32488,12 @@ func (r GetApiCatalogYoungEventsImagesPathResponse) ContentType() string {
 	return ""
 }
 
+// GetApiCatalogYoungEventsYoungIdResponse200Headers the declared response headers of an HTTP 200 response for GetApiCatalogYoungEventsYoungId
+type GetApiCatalogYoungEventsYoungIdResponse200Headers struct {
+	Deprecation *string
+	Link        *string
+}
+
 type GetApiCatalogYoungEventsYoungIdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -32433,6 +32503,8 @@ type GetApiCatalogYoungEventsYoungIdResponse struct {
 	JSON400 *OpenApiErrorSchema
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *OpenApiErrorSchema
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetApiCatalogYoungEventsYoungIdResponse200Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -34290,11 +34362,11 @@ type PostApiIngestionPublicationsImagesHashResponse struct {
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *OpenApiErrorSchema
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *OpenApiErrorSchema
+	JSON422 *PublicationImageArchiveErrorSchema
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *OpenApiErrorSchema
+	JSON429 *PublicationImageArchiveErrorSchema
 	// JSON502 the response for an HTTP 502 `application/json` response
-	JSON502 *OpenApiErrorSchema
+	JSON502 *PublicationImageArchiveErrorSchema
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *OpenApiErrorSchema
 	// Headers429 the parsed response headers for an HTTP 429 response
@@ -34324,17 +34396,17 @@ func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON404() *OpenApiErr
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON422() *OpenApiErrorSchema {
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON422() *PublicationImageArchiveErrorSchema {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON429() *OpenApiErrorSchema {
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON429() *PublicationImageArchiveErrorSchema {
 	return r.JSON429
 }
 
 // GetJSON502 returns the response for an HTTP 502 `application/json` response
-func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON502() *OpenApiErrorSchema {
+func (r PostApiIngestionPublicationsImagesHashResponse) GetJSON502() *PublicationImageArchiveErrorSchema {
 	return r.JSON502
 }
 
@@ -34383,7 +34455,7 @@ type PutApiIngestionPublicationsImagesHashResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicationImageArchiveResponseSchema
 	// JSON400 the response for an HTTP 400 `application/json` response
-	JSON400 *OpenApiErrorSchema
+	JSON400 *PublicationImageArchiveErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *OpenApiErrorSchema
 	// JSON404 the response for an HTTP 404 `application/json` response
@@ -34400,7 +34472,7 @@ func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON200() *Publication
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON400() *OpenApiErrorSchema {
+func (r PutApiIngestionPublicationsImagesHashResponse) GetJSON400() *PublicationImageArchiveErrorSchema {
 	return r.JSON400
 }
 
@@ -34472,11 +34544,11 @@ type PostApiIngestionPublicationsImagesHashSameHostResponse struct {
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *OpenApiErrorSchema
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *OpenApiErrorSchema
+	JSON422 *PublicationImageArchiveErrorSchema
 	// JSON429 the response for an HTTP 429 `application/json` response
-	JSON429 *OpenApiErrorSchema
+	JSON429 *PublicationImageArchiveErrorSchema
 	// JSON502 the response for an HTTP 502 `application/json` response
-	JSON502 *OpenApiErrorSchema
+	JSON502 *PublicationImageArchiveErrorSchema
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *OpenApiErrorSchema
 	// Headers429 the parsed response headers for an HTTP 429 response
@@ -34511,17 +34583,17 @@ func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON409() *Op
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON422() *OpenApiErrorSchema {
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON422() *PublicationImageArchiveErrorSchema {
 	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON429() *OpenApiErrorSchema {
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON429() *PublicationImageArchiveErrorSchema {
 	return r.JSON429
 }
 
 // GetJSON502 returns the response for an HTTP 502 `application/json` response
-func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON502() *OpenApiErrorSchema {
+func (r PostApiIngestionPublicationsImagesHashSameHostResponse) GetJSON502() *PublicationImageArchiveErrorSchema {
 	return r.JSON502
 }
 
@@ -38844,6 +38916,8 @@ func (c *ClientWithResponses) CatalogBusTimetableGetWithResponse(ctx context.Con
 
 // CatalogBusDepartureNextWithResponse Get next shuttle bus departures for an origin and destination campus
 //
+// Read nextDeparture for the first upcoming trip, including the next service date when today's trips have ended. atTime accepts a date at midnight in Asia/Shanghai or an ISO date/time.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/catalog/bus/next (the `CatalogBusDepartureNext` operationId).
@@ -39221,9 +39295,13 @@ func (c *ClientWithResponses) GetApiCatalogYoungEventsImagesPathWithResponse(ctx
 
 // GetApiCatalogYoungEventsYoungIdWithResponse Get a second-classroom (Young) signup event
 //
+// Use GET /api/catalog/young-events/by-id/{youngId} for structured activity detail.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/catalog/young-events/{youngId} (the `GetApiCatalogYoungEventsYoungId` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) GetApiCatalogYoungEventsYoungIdWithResponse(ctx context.Context, youngId string, reqEditors ...RequestEditorFn) (*GetApiCatalogYoungEventsYoungIdResponse, error) {
 	rsp, err := c.GetApiCatalogYoungEventsYoungId(ctx, youngId, reqEditors...)
 	if err != nil {
@@ -42949,6 +43027,26 @@ func ParseGetApiCatalogYoungEventsYoungIdResponse(rsp *http.Response) (*GetApiCa
 
 	}
 
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetApiCatalogYoungEventsYoungIdResponse200Headers
+		if values := rsp.Header.Values("Deprecation"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Deprecation", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Deprecation = &value
+		}
+		if values := rsp.Header.Values("Link"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Link", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.Link = &value
+		}
+		response.Headers200 = &headers
+	}
+
 	return response, nil
 }
 
@@ -44535,21 +44633,21 @@ func ParsePostApiIngestionPublicationsImagesHashResponse(rsp *http.Response) (*P
 		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest OpenApiErrorSchema
+		var dest PublicationImageArchiveErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest OpenApiErrorSchema
+		var dest PublicationImageArchiveErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
-		var dest OpenApiErrorSchema
+		var dest PublicationImageArchiveErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44612,7 +44710,7 @@ func ParsePutApiIngestionPublicationsImagesHashResponse(rsp *http.Response) (*Pu
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest OpenApiErrorSchema
+		var dest PublicationImageArchiveErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44707,21 +44805,21 @@ func ParsePostApiIngestionPublicationsImagesHashSameHostResponse(rsp *http.Respo
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest OpenApiErrorSchema
+		var dest PublicationImageArchiveErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest OpenApiErrorSchema
+		var dest PublicationImageArchiveErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
-		var dest OpenApiErrorSchema
+		var dest PublicationImageArchiveErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
