@@ -114,7 +114,7 @@ jobs:
             Updates the shared OpenAPI contract and generated Go client from
             `Life-USTC/server@${{ steps.source.outputs.sha }}`.
 
-            The sync job verified provenance and passed the Go build, race tests,
-            and vet. The default workflow token does not start a separate pull
-            request CI run. Configure `OPENAPI_SYNC_TOKEN` to trigger standard
-            pull request CI automatically.
+            The [sync run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) verified provenance, build, race tests and vet.
+            Review the generated diff, then check **Go** and **Apple** on the latest
+            commit. A pending CI run may need approval. [Find the run before
+            starting another one](${{ github.server_url }}/${{ github.repository }}/blob/main/README.md#review-an-openapi-sync).
