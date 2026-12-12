@@ -1169,22 +1169,22 @@ func (e CalendarSubscriptionRemoveResponseSchemaSubscriptionSectionsKind) Valid(
 
 // Defines values for CatalogLinkListResponseSchemaLinksCategory.
 const (
-	Academic  CatalogLinkListResponseSchemaLinksCategory = "academic"
-	Campus    CatalogLinkListResponseSchemaLinksCategory = "campus"
-	Community CatalogLinkListResponseSchemaLinksCategory = "community"
-	Services  CatalogLinkListResponseSchemaLinksCategory = "services"
+	CatalogLinkListResponseSchemaLinksCategoryAcademic  CatalogLinkListResponseSchemaLinksCategory = "academic"
+	CatalogLinkListResponseSchemaLinksCategoryCampus    CatalogLinkListResponseSchemaLinksCategory = "campus"
+	CatalogLinkListResponseSchemaLinksCategoryCommunity CatalogLinkListResponseSchemaLinksCategory = "community"
+	CatalogLinkListResponseSchemaLinksCategoryServices  CatalogLinkListResponseSchemaLinksCategory = "services"
 )
 
 // Valid indicates whether the value is a known member of the CatalogLinkListResponseSchemaLinksCategory enum.
 func (e CatalogLinkListResponseSchemaLinksCategory) Valid() bool {
 	switch e {
-	case Academic:
+	case CatalogLinkListResponseSchemaLinksCategoryAcademic:
 		return true
-	case Campus:
+	case CatalogLinkListResponseSchemaLinksCategoryCampus:
 		return true
-	case Community:
+	case CatalogLinkListResponseSchemaLinksCategoryCommunity:
 		return true
-	case Services:
+	case CatalogLinkListResponseSchemaLinksCategoryServices:
 		return true
 	default:
 		return false
@@ -3198,6 +3198,189 @@ func (e ListSectionsParamsLocale) Valid() bool {
 	}
 }
 
+// Defines values for ListSectionsParamsCreditsOp.
+const (
+	ListSectionsParamsCreditsOpBetween ListSectionsParamsCreditsOp = "between"
+	ListSectionsParamsCreditsOpEq      ListSectionsParamsCreditsOp = "eq"
+	ListSectionsParamsCreditsOpGt      ListSectionsParamsCreditsOp = "gt"
+	ListSectionsParamsCreditsOpGte     ListSectionsParamsCreditsOp = "gte"
+	ListSectionsParamsCreditsOpLt      ListSectionsParamsCreditsOp = "lt"
+	ListSectionsParamsCreditsOpLte     ListSectionsParamsCreditsOp = "lte"
+	ListSectionsParamsCreditsOpNe      ListSectionsParamsCreditsOp = "ne"
+)
+
+// Valid indicates whether the value is a known member of the ListSectionsParamsCreditsOp enum.
+func (e ListSectionsParamsCreditsOp) Valid() bool {
+	switch e {
+	case ListSectionsParamsCreditsOpBetween:
+		return true
+	case ListSectionsParamsCreditsOpEq:
+		return true
+	case ListSectionsParamsCreditsOpGt:
+		return true
+	case ListSectionsParamsCreditsOpGte:
+		return true
+	case ListSectionsParamsCreditsOpLt:
+		return true
+	case ListSectionsParamsCreditsOpLte:
+		return true
+	case ListSectionsParamsCreditsOpNe:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSectionsParamsStdCountOp.
+const (
+	ListSectionsParamsStdCountOpBetween ListSectionsParamsStdCountOp = "between"
+	ListSectionsParamsStdCountOpEq      ListSectionsParamsStdCountOp = "eq"
+	ListSectionsParamsStdCountOpGt      ListSectionsParamsStdCountOp = "gt"
+	ListSectionsParamsStdCountOpGte     ListSectionsParamsStdCountOp = "gte"
+	ListSectionsParamsStdCountOpLt      ListSectionsParamsStdCountOp = "lt"
+	ListSectionsParamsStdCountOpLte     ListSectionsParamsStdCountOp = "lte"
+	ListSectionsParamsStdCountOpNe      ListSectionsParamsStdCountOp = "ne"
+)
+
+// Valid indicates whether the value is a known member of the ListSectionsParamsStdCountOp enum.
+func (e ListSectionsParamsStdCountOp) Valid() bool {
+	switch e {
+	case ListSectionsParamsStdCountOpBetween:
+		return true
+	case ListSectionsParamsStdCountOpEq:
+		return true
+	case ListSectionsParamsStdCountOpGt:
+		return true
+	case ListSectionsParamsStdCountOpGte:
+		return true
+	case ListSectionsParamsStdCountOpLt:
+		return true
+	case ListSectionsParamsStdCountOpLte:
+		return true
+	case ListSectionsParamsStdCountOpNe:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSectionsParamsLimitCountOp.
+const (
+	ListSectionsParamsLimitCountOpBetween ListSectionsParamsLimitCountOp = "between"
+	ListSectionsParamsLimitCountOpEq      ListSectionsParamsLimitCountOp = "eq"
+	ListSectionsParamsLimitCountOpGt      ListSectionsParamsLimitCountOp = "gt"
+	ListSectionsParamsLimitCountOpGte     ListSectionsParamsLimitCountOp = "gte"
+	ListSectionsParamsLimitCountOpLt      ListSectionsParamsLimitCountOp = "lt"
+	ListSectionsParamsLimitCountOpLte     ListSectionsParamsLimitCountOp = "lte"
+	ListSectionsParamsLimitCountOpNe      ListSectionsParamsLimitCountOp = "ne"
+)
+
+// Valid indicates whether the value is a known member of the ListSectionsParamsLimitCountOp enum.
+func (e ListSectionsParamsLimitCountOp) Valid() bool {
+	switch e {
+	case ListSectionsParamsLimitCountOpBetween:
+		return true
+	case ListSectionsParamsLimitCountOpEq:
+		return true
+	case ListSectionsParamsLimitCountOpGt:
+		return true
+	case ListSectionsParamsLimitCountOpGte:
+		return true
+	case ListSectionsParamsLimitCountOpLt:
+		return true
+	case ListSectionsParamsLimitCountOpLte:
+		return true
+	case ListSectionsParamsLimitCountOpNe:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSectionsParamsTeacherCountOp.
+const (
+	ListSectionsParamsTeacherCountOpBetween ListSectionsParamsTeacherCountOp = "between"
+	ListSectionsParamsTeacherCountOpEq      ListSectionsParamsTeacherCountOp = "eq"
+	ListSectionsParamsTeacherCountOpGt      ListSectionsParamsTeacherCountOp = "gt"
+	ListSectionsParamsTeacherCountOpGte     ListSectionsParamsTeacherCountOp = "gte"
+	ListSectionsParamsTeacherCountOpLt      ListSectionsParamsTeacherCountOp = "lt"
+	ListSectionsParamsTeacherCountOpLte     ListSectionsParamsTeacherCountOp = "lte"
+	ListSectionsParamsTeacherCountOpNe      ListSectionsParamsTeacherCountOp = "ne"
+)
+
+// Valid indicates whether the value is a known member of the ListSectionsParamsTeacherCountOp enum.
+func (e ListSectionsParamsTeacherCountOp) Valid() bool {
+	switch e {
+	case ListSectionsParamsTeacherCountOpBetween:
+		return true
+	case ListSectionsParamsTeacherCountOpEq:
+		return true
+	case ListSectionsParamsTeacherCountOpGt:
+		return true
+	case ListSectionsParamsTeacherCountOpGte:
+		return true
+	case ListSectionsParamsTeacherCountOpLt:
+		return true
+	case ListSectionsParamsTeacherCountOpLte:
+		return true
+	case ListSectionsParamsTeacherCountOpNe:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSectionsParamsSort.
+const (
+	ListSectionsParamsSortCampus   ListSectionsParamsSort = "campus"
+	ListSectionsParamsSortCapacity ListSectionsParamsSort = "capacity"
+	ListSectionsParamsSortCode     ListSectionsParamsSort = "code"
+	ListSectionsParamsSortCourse   ListSectionsParamsSort = "course"
+	ListSectionsParamsSortCredits  ListSectionsParamsSort = "credits"
+	ListSectionsParamsSortSemester ListSectionsParamsSort = "semester"
+	ListSectionsParamsSortTeacher  ListSectionsParamsSort = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the ListSectionsParamsSort enum.
+func (e ListSectionsParamsSort) Valid() bool {
+	switch e {
+	case ListSectionsParamsSortCampus:
+		return true
+	case ListSectionsParamsSortCapacity:
+		return true
+	case ListSectionsParamsSortCode:
+		return true
+	case ListSectionsParamsSortCourse:
+		return true
+	case ListSectionsParamsSortCredits:
+		return true
+	case ListSectionsParamsSortSemester:
+		return true
+	case ListSectionsParamsSortTeacher:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSectionsParamsOrder.
+const (
+	Asc  ListSectionsParamsOrder = "asc"
+	Desc ListSectionsParamsOrder = "desc"
+)
+
+// Valid indicates whether the value is a known member of the ListSectionsParamsOrder enum.
+func (e ListSectionsParamsOrder) Valid() bool {
+	switch e {
+	case Asc:
+		return true
+	case Desc:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetSectionParamsLocale.
 const (
 	GetSectionParamsLocaleEnUs GetSectionParamsLocale = "en-us"
@@ -3318,6 +3501,39 @@ func (e ListTeachersParamsLocale) Valid() bool {
 	case ListTeachersParamsLocaleEnUs:
 		return true
 	case ListTeachersParamsLocaleZhCn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListTeachersParamsSectionCountOp.
+const (
+	ListTeachersParamsSectionCountOpBetween ListTeachersParamsSectionCountOp = "between"
+	ListTeachersParamsSectionCountOpEq      ListTeachersParamsSectionCountOp = "eq"
+	ListTeachersParamsSectionCountOpGt      ListTeachersParamsSectionCountOp = "gt"
+	ListTeachersParamsSectionCountOpGte     ListTeachersParamsSectionCountOp = "gte"
+	ListTeachersParamsSectionCountOpLt      ListTeachersParamsSectionCountOp = "lt"
+	ListTeachersParamsSectionCountOpLte     ListTeachersParamsSectionCountOp = "lte"
+	ListTeachersParamsSectionCountOpNe      ListTeachersParamsSectionCountOp = "ne"
+)
+
+// Valid indicates whether the value is a known member of the ListTeachersParamsSectionCountOp enum.
+func (e ListTeachersParamsSectionCountOp) Valid() bool {
+	switch e {
+	case ListTeachersParamsSectionCountOpBetween:
+		return true
+	case ListTeachersParamsSectionCountOpEq:
+		return true
+	case ListTeachersParamsSectionCountOpGt:
+		return true
+	case ListTeachersParamsSectionCountOpGte:
+		return true
+	case ListTeachersParamsSectionCountOpLt:
+		return true
+	case ListTeachersParamsSectionCountOpLte:
+		return true
+	case ListTeachersParamsSectionCountOpNe:
 		return true
 	default:
 		return false
@@ -11639,7 +11855,12 @@ type ListCoursesParams struct {
 	Page             *int64                   `form:"page,omitempty" json:"page,omitempty"`
 
 	// PageSize Number of items per page.
-	PageSize *int64 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageSize          *int64  `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	Name              *string `form:"name,omitempty" json:"name,omitempty"`
+	Code              *string `form:"code,omitempty" json:"code,omitempty"`
+	CategoryIds       *[]int  `form:"categoryIds,omitempty" json:"categoryIds,omitempty"`
+	ClassTypeIds      *[]int  `form:"classTypeIds,omitempty" json:"classTypeIds,omitempty"`
+	EducationLevelIds *[]int  `form:"educationLevelIds,omitempty" json:"educationLevelIds,omitempty"`
 }
 
 // ListCoursesParamsLocale defines parameters for ListCourses.
@@ -11709,11 +11930,53 @@ type ListSectionsParams struct {
 	Page         *int64                    `form:"page,omitempty" json:"page,omitempty"`
 
 	// PageSize Number of items per page.
-	PageSize *int64 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageSize          *int64                            `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	CourseName        *string                           `form:"courseName,omitempty" json:"courseName,omitempty"`
+	CourseCode        *string                           `form:"courseCode,omitempty" json:"courseCode,omitempty"`
+	SectionCode       *string                           `form:"sectionCode,omitempty" json:"sectionCode,omitempty"`
+	Teacher           *string                           `form:"teacher,omitempty" json:"teacher,omitempty"`
+	CategoryIds       *[]int                            `form:"categoryIds,omitempty" json:"categoryIds,omitempty"`
+	ClassTypeIds      *[]int                            `form:"classTypeIds,omitempty" json:"classTypeIds,omitempty"`
+	EducationLevelIds *[]int                            `form:"educationLevelIds,omitempty" json:"educationLevelIds,omitempty"`
+	SemesterIds       *[]int                            `form:"semesterIds,omitempty" json:"semesterIds,omitempty"`
+	CampusIds         *[]int                            `form:"campusIds,omitempty" json:"campusIds,omitempty"`
+	DepartmentIds     *[]int                            `form:"departmentIds,omitempty" json:"departmentIds,omitempty"`
+	Credits           *float32                          `form:"credits,omitempty" json:"credits,omitempty"`
+	CreditsOp         *ListSectionsParamsCreditsOp      `form:"creditsOp,omitempty" json:"creditsOp,omitempty"`
+	CreditsMax        *float32                          `form:"creditsMax,omitempty" json:"creditsMax,omitempty"`
+	StdCount          *float32                          `form:"stdCount,omitempty" json:"stdCount,omitempty"`
+	StdCountOp        *ListSectionsParamsStdCountOp     `form:"stdCountOp,omitempty" json:"stdCountOp,omitempty"`
+	StdCountMax       *float32                          `form:"stdCountMax,omitempty" json:"stdCountMax,omitempty"`
+	LimitCount        *float32                          `form:"limitCount,omitempty" json:"limitCount,omitempty"`
+	LimitCountOp      *ListSectionsParamsLimitCountOp   `form:"limitCountOp,omitempty" json:"limitCountOp,omitempty"`
+	LimitCountMax     *float32                          `form:"limitCountMax,omitempty" json:"limitCountMax,omitempty"`
+	TeacherCount      *float32                          `form:"teacherCount,omitempty" json:"teacherCount,omitempty"`
+	TeacherCountOp    *ListSectionsParamsTeacherCountOp `form:"teacherCountOp,omitempty" json:"teacherCountOp,omitempty"`
+	TeacherCountMax   *float32                          `form:"teacherCountMax,omitempty" json:"teacherCountMax,omitempty"`
+	Sort              *ListSectionsParamsSort           `form:"sort,omitempty" json:"sort,omitempty"`
+	Order             *ListSectionsParamsOrder          `form:"order,omitempty" json:"order,omitempty"`
 }
 
 // ListSectionsParamsLocale defines parameters for ListSections.
 type ListSectionsParamsLocale string
+
+// ListSectionsParamsCreditsOp defines parameters for ListSections.
+type ListSectionsParamsCreditsOp string
+
+// ListSectionsParamsStdCountOp defines parameters for ListSections.
+type ListSectionsParamsStdCountOp string
+
+// ListSectionsParamsLimitCountOp defines parameters for ListSections.
+type ListSectionsParamsLimitCountOp string
+
+// ListSectionsParamsTeacherCountOp defines parameters for ListSections.
+type ListSectionsParamsTeacherCountOp string
+
+// ListSectionsParamsSort defines parameters for ListSections.
+type ListSectionsParamsSort string
+
+// ListSectionsParamsOrder defines parameters for ListSections.
+type ListSectionsParamsOrder string
 
 // GetSectionsCalendarParams defines parameters for GetSectionsCalendar.
 type GetSectionsCalendarParams struct {
@@ -11780,11 +12043,23 @@ type ListTeachersParams struct {
 	Page         *int64                    `form:"page,omitempty" json:"page,omitempty"`
 
 	// PageSize Number of items per page.
-	PageSize *int64 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	PageSize        *int64                            `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	Name            *string                           `form:"name,omitempty" json:"name,omitempty"`
+	Code            *string                           `form:"code,omitempty" json:"code,omitempty"`
+	Email           *string                           `form:"email,omitempty" json:"email,omitempty"`
+	DepartmentIds   *[]int                            `form:"departmentIds,omitempty" json:"departmentIds,omitempty"`
+	TeacherTitleIds *[]int                            `form:"teacherTitleIds,omitempty" json:"teacherTitleIds,omitempty"`
+	TeacherTitleId  *float32                          `form:"teacherTitleId,omitempty" json:"teacherTitleId,omitempty"`
+	SectionCount    *float32                          `form:"sectionCount,omitempty" json:"sectionCount,omitempty"`
+	SectionCountOp  *ListTeachersParamsSectionCountOp `form:"sectionCountOp,omitempty" json:"sectionCountOp,omitempty"`
+	SectionCountMax *float32                          `form:"sectionCountMax,omitempty" json:"sectionCountMax,omitempty"`
 }
 
 // ListTeachersParamsLocale defines parameters for ListTeachers.
 type ListTeachersParamsLocale string
+
+// ListTeachersParamsSectionCountOp defines parameters for ListTeachers.
+type ListTeachersParamsSectionCountOp string
 
 // GetTeacherParams defines parameters for GetTeacher.
 type GetTeacherParams struct {
@@ -22051,6 +22326,66 @@ func NewListCoursesRequest(server string, params *ListCoursesParams) (*http.Requ
 
 		}
 
+		if params.Name != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "name", *params.Name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Code != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "code", *params.Code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CategoryIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "categoryIds", *params.CategoryIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ClassTypeIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "classTypeIds", *params.ClassTypeIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EducationLevelIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "educationLevelIds", *params.EducationLevelIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -22777,6 +23112,294 @@ func NewListSectionsRequest(server string, params *ListSectionsParams) (*http.Re
 
 		}
 
+		if params.CourseName != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "courseName", *params.CourseName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CourseCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "courseCode", *params.CourseCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SectionCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sectionCode", *params.SectionCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Teacher != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teacher", *params.Teacher, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CategoryIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "categoryIds", *params.CategoryIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ClassTypeIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "classTypeIds", *params.ClassTypeIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EducationLevelIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "educationLevelIds", *params.EducationLevelIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SemesterIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "semesterIds", *params.SemesterIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CampusIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "campusIds", *params.CampusIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.DepartmentIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "departmentIds", *params.DepartmentIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Credits != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "credits", *params.Credits, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CreditsOp != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "creditsOp", *params.CreditsOp, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CreditsMax != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "creditsMax", *params.CreditsMax, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StdCount != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "stdCount", *params.StdCount, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StdCountOp != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "stdCountOp", *params.StdCountOp, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StdCountMax != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "stdCountMax", *params.StdCountMax, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.LimitCount != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limitCount", *params.LimitCount, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.LimitCountOp != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limitCountOp", *params.LimitCountOp, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.LimitCountMax != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limitCountMax", *params.LimitCountMax, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeacherCount != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teacherCount", *params.TeacherCount, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeacherCountOp != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teacherCountOp", *params.TeacherCountOp, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeacherCountMax != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teacherCountMax", *params.TeacherCountMax, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort", *params.Sort, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order", *params.Order, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -23366,6 +23989,114 @@ func NewListTeachersRequest(server string, params *ListTeachersParams) (*http.Re
 		if params.PageSize != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Name != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "name", *params.Name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Code != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "code", *params.Code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Email != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "email", *params.Email, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.DepartmentIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "departmentIds", *params.DepartmentIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeacherTitleIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "teacherTitleIds", *params.TeacherTitleIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TeacherTitleId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "teacherTitleId", *params.TeacherTitleId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SectionCount != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sectionCount", *params.SectionCount, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SectionCountOp != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sectionCountOp", *params.SectionCountOp, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SectionCountMax != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sectionCountMax", *params.SectionCountMax, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {

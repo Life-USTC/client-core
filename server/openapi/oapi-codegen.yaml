@@ -5,3 +5,5 @@ generate:
   client: true
 output-options:
   skip-prune: true
+  overlay:
+    path: client-overlay.yaml
