@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -29,7 +28,8 @@ type BearerTransport struct {
 	origin  *url.URL
 	refresh func(context.Context) (*BearerToken, error)
 
-	mu       sync.Mutex
+	// One refresh at a time. A cancelled request can stop waiting for the owner.
+	gate     chan struct{}
 	token    *BearerToken
 	revision uint64
 }
@@ -39,8 +39,9 @@ type bearerReplayKey struct{}
 type requestBodyFactory func() (io.ReadCloser, error)
 
 // NewBearerTransport adds authorization only to requests for baseURL's origin.
-// Refresh is serialized per transport. Callers may persist new credentials in
-// that callback and can inject their own underlying transport.
+// Refresh runs at most once per request. A failed early refresh can use a
+// still-valid token. Return an error wrapping ErrRefreshFailed to disallow
+// that fallback, for example when new credentials could not be persisted.
 func NewBearerTransport(baseURL string, base http.RoundTripper, token *BearerToken, refresh func(context.Context) (*BearerToken, error)) (*BearerTransport, error) {
 	origin, err := url.Parse(baseURL)
 	if err != nil || origin.Host == "" || (origin.Scheme != "https" && origin.Scheme != "http") || origin.User != nil {
@@ -49,7 +50,7 @@ func NewBearerTransport(baseURL string, base http.RoundTripper, token *BearerTok
 	if base == nil {
 		base = http.DefaultTransport
 	}
-	return &BearerTransport{base: base, origin: origin, token: token, refresh: refresh}, nil
+	return &BearerTransport{base: base, origin: origin, token: token, refresh: refresh, gate: make(chan struct{}, 1)}, nil
 }
 
 func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, error) {
@@ -57,30 +58,26 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 		return t.base.RoundTrip(request)
 	}
 
-	t.mu.Lock()
-	refreshed := t.token != nil && !t.token.ExpiresAt.IsZero() &&
-		time.Until(t.token.ExpiresAt) <= time.Minute && t.refreshToken(request.Context())
-	token, revision := t.token, t.revision
-	t.mu.Unlock()
-	if token == nil {
+	auth, err := t.authorization(request.Context(), nil)
+	if err != nil {
+		if request.Body != nil {
+			_ = request.Body.Close()
+		}
+		return nil, err
+	}
+	if auth.token == nil {
 		return t.base.RoundTrip(request)
 	}
 
-	authorized := authorizedRequest(request, token)
+	authorized := authorizedRequest(request, auth.token)
 	response, err := t.base.RoundTrip(authorized)
 	if err != nil || response.StatusCode != http.StatusUnauthorized {
 		return response, err
 	}
 	_ = response.Body.Close()
-	if refreshed {
-		return nil, ErrSessionExpired
-	}
-	t.mu.Lock()
-	available := t.revision != revision || t.refreshToken(request.Context())
-	token = t.token
-	t.mu.Unlock()
-	if !available {
-		return nil, ErrRefreshFailed
+	retry, err := t.authorization(request.Context(), &auth)
+	if err != nil {
+		return nil, err
 	}
 	getBody := request.GetBody
 	if request.Method == http.MethodPut && request.Body != nil && request.Body != http.NoBody {
@@ -92,10 +89,16 @@ func (t *BearerTransport) RoundTrip(request *http.Request) (*http.Response, erro
 		return nil, ErrBodyNotReplayable
 	}
 
-	replay := authorizedRequest(request, token)
+	replay := authorizedRequest(request, retry.token)
 	if getBody != nil {
 		replay.Body, err = getBody()
 		if err != nil {
+			return nil, err
+		}
+		if err := replay.Context().Err(); err != nil {
+			if replay.Body != nil {
+				_ = replay.Body.Close()
+			}
 			return nil, err
 		}
 	}
@@ -141,16 +144,64 @@ func authorizedRequest(request *http.Request, token *BearerToken) *http.Request 
 	return authorized
 }
 
-// refreshToken is called with the transport mutex held.
-func (t *BearerTransport) refreshToken(ctx context.Context) bool {
-	if t.refresh == nil || ctx.Err() != nil {
-		return false
-	}
-	token, err := t.refresh(ctx)
-	if err != nil || token == nil {
-		return false
-	}
-	t.token = token
-	t.revision++
-	return true
+type bearerAttempt struct {
+	token    *BearerToken
+	revision uint64
+	// If an early refresh already ran, return its outcome on 401 instead of
+	// attempting another exchange with the same refresh credentials.
+	onUnauthorized error
 }
+
+func (t *BearerTransport) authorization(ctx context.Context, rejected *bearerAttempt) (bearerAttempt, error) {
+	select {
+	case <-ctx.Done():
+		return bearerAttempt{}, ctx.Err()
+	case t.gate <- struct{}{}:
+		defer func() { <-t.gate }()
+	}
+	if err := ctx.Err(); err != nil {
+		return bearerAttempt{}, err
+	}
+
+	current := bearerAttempt{token: t.token, revision: t.revision}
+	if rejected == nil {
+		if t.token == nil || t.refresh == nil || t.token.ExpiresAt.IsZero() || time.Until(t.token.ExpiresAt) > time.Minute {
+			return current, nil
+		}
+	} else {
+		if rejected.revision != current.revision {
+			return current, nil // Another request already refreshed the token.
+		}
+		if rejected.onUnauthorized != nil {
+			return bearerAttempt{}, rejected.onUnauthorized
+		}
+		if t.refresh == nil {
+			return bearerAttempt{}, ErrRefreshFailed
+		}
+	}
+
+	token, err := t.refresh(ctx)
+	if err == nil && token != nil {
+		t.token = token
+		t.revision++
+		return bearerAttempt{token: token, revision: t.revision, onUnauthorized: ErrSessionExpired}, ctx.Err()
+	}
+	if canceled := ctx.Err(); canceled != nil {
+		return bearerAttempt{}, canceled
+	}
+	current.onUnauthorized = ErrRefreshFailed
+	if err != nil {
+		current.onUnauthorized = &bearerRefreshError{cause: err}
+	}
+	if rejected != nil || errors.Is(err, ErrRefreshFailed) || !time.Now().Before(t.token.ExpiresAt) {
+		return bearerAttempt{}, current.onUnauthorized
+	}
+	return current, nil
+}
+
+// Callers can classify the cause without printing provider or storage details.
+type bearerRefreshError struct{ cause error }
+
+func (e *bearerRefreshError) Error() string        { return ErrRefreshFailed.Error() }
+func (e *bearerRefreshError) Is(target error) bool { return target == ErrRefreshFailed }
+func (e *bearerRefreshError) Unwrap() error        { return e.cause }
