@@ -1,7 +1,6 @@
 package server
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -12,50 +11,32 @@ import (
 )
 
 type operation struct {
-	method string
-	path   string
+	method     string
+	path       string
+	parameters []string
 }
+
+type operationTable map[string]operation
 
 var (
 	operations    = sync.OnceValues(loadOperations)
-	pathParameter = regexp.MustCompile(`\{([^{}]+)\}`)
+	pathParameter = regexp.MustCompile(`\{[^{}]+\}`)
 )
 
-func loadOperations() (map[string]operation, error) {
-	data, _, err := openapi.Source()
-	if err != nil {
+func loadOperations() (operationTable, error) {
+	list := make(operationTable)
+	if err := openapi.VisitOperations(list.add); err != nil {
 		return nil, err
 	}
-	var contract struct {
-		Paths map[string]map[string]json.RawMessage `json:"paths"`
-	}
-	if err := json.Unmarshal(data, &contract); err != nil {
-		return nil, fmt.Errorf("decode Server operations: %w", err)
-	}
-	list := make(map[string]operation)
-	for path, operations := range contract.Paths {
-		for method, raw := range operations {
-			switch method {
-			case "get", "post", "put", "patch", "delete", "head", "options", "trace":
-			default:
-				continue
-			}
-			var entry struct {
-				ID string `json:"operationId"`
-			}
-			if err := json.Unmarshal(raw, &entry); err != nil {
-				return nil, fmt.Errorf("decode %s %s: %w", method, path, err)
-			}
-			if entry.ID == "" {
-				continue
-			}
-			if _, exists := list[entry.ID]; exists {
-				return nil, fmt.Errorf("duplicate Server operation %q", entry.ID)
-			}
-			list[entry.ID] = operation{method: strings.ToUpper(method), path: path}
-		}
-	}
 	return list, nil
+}
+
+func (list operationTable) add(id, method, path string) error {
+	if _, exists := list[id]; exists {
+		return fmt.Errorf("duplicate Server operation %q", id)
+	}
+	list[id] = operation{method: method, path: path, parameters: pathParameter.FindAllString(path, -1)}
+	return nil
 }
 
 // OperationTarget resolves the method and URL of a pinned Server operation.
@@ -75,21 +56,21 @@ func OperationTarget(baseURL, operationID string, pathParameters map[string]stri
 		(target.Scheme != "https" && target.Scheme != "http") {
 		return "", "", fmt.Errorf("invalid Server base URL")
 	}
-	expectedNames := pathParameter.FindAllStringSubmatch(entry.path, -1)
-	if len(expectedNames) != len(pathParameters) {
+	if len(entry.parameters) != len(pathParameters) {
 		return "", "", fmt.Errorf("wrong number of path parameters for Server operation %q", operationID)
 	}
 	path := strings.TrimSuffix(target.EscapedPath(), "/") + entry.path
-	for _, expected := range expectedNames {
-		value, ok := pathParameters[expected[1]]
+	for _, placeholder := range entry.parameters {
+		name := placeholder[1 : len(placeholder)-1]
+		value, ok := pathParameters[name]
 		if !ok {
-			return "", "", fmt.Errorf("missing path parameter %q for Server operation %q", expected[1], operationID)
+			return "", "", fmt.Errorf("missing path parameter %q for Server operation %q", name, operationID)
 		}
 		segment := url.PathEscape(value)
 		if segment == "." || segment == ".." {
 			segment = strings.ReplaceAll(segment, ".", "%2E")
 		}
-		path = strings.Replace(path, expected[0], segment, 1)
+		path = strings.Replace(path, placeholder, segment, 1)
 	}
 	target.Path, err = url.PathUnescape(path)
 	if err != nil {
