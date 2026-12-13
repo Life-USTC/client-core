@@ -14,6 +14,36 @@ import (
 	"github.com/Life-USTC/client-core/ustc"
 )
 
+func TestNativeScoreListRequiresCompleteResponse(t *testing.T) {
+	// A fragment can still be valid JSON and look like an empty report.
+	const body = `{"semesters":[]}`
+	for _, status := range []int{http.StatusOK, http.StatusPartialContent, http.StatusServiceUnavailable} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			var calls int
+			client := NewNativeClient(&http.Client{Transport: courseTableTransport(func(req *http.Request) (*http.Response, error) {
+				calls++
+				if req.Method != http.MethodGet || req.URL.String() != ustc.ScalarScoreListURL(1) || req.Header.Get("Range") != "" {
+					t.Fatal("expected one full grade report request")
+				}
+				return importParserResponse(req, status, body), nil
+			})})
+			data, err := client.FetchScoreList(t.Context(), 1)
+			if calls != 1 {
+				t.Fatalf("requested the report %d times", calls)
+			}
+			if status == http.StatusOK {
+				if err != nil || string(data) != body {
+					t.Fatal("complete grade report was not preserved")
+				}
+				return
+			}
+			if data != nil || err == nil || strings.Contains(err.Error(), body) || strings.Contains(err.Error(), "trainTypeId") {
+				t.Fatal("expected only an error without the report or query")
+			}
+		})
+	}
+}
+
 func TestNativeGraduateAppCoursesUseOnlyTheAppSession(t *testing.T) {
 	const body = `{"d":{"lists":[{"course_name":"Algebra (M.01)"},{"course_name":"Optics (P.02)"}]}}`
 	var calls int
@@ -53,11 +83,15 @@ func TestNativeGraduateFailureStopsBeforePublicLookup(t *testing.T) {
 		cancel bool
 	}{
 		{"rejected", http.StatusForbidden, false},
+		{"partial", http.StatusPartialContent, false},
 		{"malformed", http.StatusOK, false},
 		{"canceled", 0, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			const privateText = "private-selection"
+			privateText := "private-selection"
+			if tc.status == http.StatusPartialContent {
+				privateText = `{"d":{"lists":[{"course_name":"Algebra (M.01)"}]}}`
+			}
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			client := NewNativeClient(&http.Client{Transport: courseTableTransport(func(req *http.Request) (*http.Response, error) {
