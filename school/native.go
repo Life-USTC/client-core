@@ -128,8 +128,19 @@ func (c *NativeClient) FetchStaticCourse(ctx context.Context, baseURL, semesterI
 	return c.getPath(ctx, baseURL, defaultStaticURL, ustc.StaticCoursePath(semesterID, courseID))
 }
 
-func (c *NativeClient) FetchGraduateCourseIDs(ctx context.Context, baseURL, semesterID string) ([]int, error) {
+// FetchGraduateAppCourses reads the private selection through the app-owned
+// session. Parse it locally with ustc.ParseGraduateAppCourseCodes and keep it
+// separate from public catalog requests.
+func (c *NativeClient) FetchGraduateAppCourses(ctx context.Context) ([]byte, error) {
 	data, err := c.get(ctx, ustc.GraduateAppCoursesURL)
+	if err != nil {
+		return nil, err
+	}
+	return data, nil
+}
+
+func (c *NativeClient) FetchGraduateCourseIDs(ctx context.Context, baseURL, semesterID string) ([]int, error) {
+	data, err := c.FetchGraduateAppCourses(ctx)
 	if err != nil {
 		return nil, err
 	}

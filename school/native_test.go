@@ -3,13 +3,83 @@ package school
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/Life-USTC/client-core/ustc"
 )
+
+func TestNativeGraduateAppCoursesUseOnlyTheAppSession(t *testing.T) {
+	const body = `{"d":{"lists":[{"course_name":"Algebra (M.01)"},{"course_name":"Optics (P.02)"}]}}`
+	var calls int
+	client := NewNativeClient(&http.Client{Transport: courseTableTransport(func(req *http.Request) (*http.Response, error) {
+		calls++
+		if req.Method != http.MethodGet || req.URL.String() != ustc.GraduateAppCoursesURL || req.Body != nil {
+			t.Fatal("expected only the graduate app GET")
+		}
+		return importParserResponse(req, http.StatusOK, body), nil
+	})})
+	data, err := client.FetchGraduateAppCourses(t.Context())
+	if err != nil || string(data) != body || calls != 1 {
+		t.Fatalf("graduate response changed or extra requests made: calls=%d err=%v", calls, err)
+	}
+	codes, err := ustc.ParseGraduateAppCourseCodes(data)
+	if err != nil || !slices.Equal(codes, []string{"M.01", "P.02"}) {
+		t.Fatal("could not parse graduate selections locally")
+	}
+}
+
+func TestNativeGraduateAppCoursesDiscardPartialResponse(t *testing.T) {
+	client := NewNativeClient(&http.Client{Transport: courseTableTransport(func(req *http.Request) (*http.Response, error) {
+		res := importParserResponse(req, http.StatusOK, "")
+		res.Body = io.NopCloser(io.MultiReader(strings.NewReader("private-selection"), iotest.ErrReader(io.ErrUnexpectedEOF)))
+		return res, nil
+	})})
+	data, err := client.FetchGraduateAppCourses(t.Context())
+	if data != nil || !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatal("an interrupted selection must return only the read error")
+	}
+}
+
+func TestNativeGraduateFailureStopsBeforePublicLookup(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		status int
+		cancel bool
+	}{
+		{"rejected", http.StatusForbidden, false},
+		{"malformed", http.StatusOK, false},
+		{"canceled", 0, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const privateText = "private-selection"
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			client := NewNativeClient(&http.Client{Transport: courseTableTransport(func(req *http.Request) (*http.Response, error) {
+				if req.URL.String() != ustc.GraduateAppCoursesURL {
+					t.Fatal("unexpected follow-up request")
+				}
+				if tc.cancel {
+					cancel()
+					return nil, req.Context().Err()
+				}
+				return importParserResponse(req, tc.status, privateText), nil
+			})})
+			ids, err := client.FetchGraduateCourseIDs(ctx, "https://fixture.invalid", "461")
+			if ids != nil || err == nil || strings.Contains(err.Error(), privateText) {
+				t.Fatal("failed selection should not expose a payload or return IDs")
+			}
+			if tc.cancel && !errors.Is(err, context.Canceled) {
+				t.Fatal("lost cancellation")
+			}
+		})
+	}
+}
 
 func TestNativeBlackboardHandlesFinalAnchorLikeTheBrowser(t *testing.T) {
 	const firstLink = "https://www.bb.ustc.edu.cn/nginx_auth/login.php"

@@ -1,16 +1,34 @@
-# Static curriculum and graduate app lookup
+# Graduate course lookup and legacy Static curriculum
 
-Core #19, under the shared extraction Task #12, moves the current iOS static
-curriculum projection and graduate app course-name matching into `ustc`.
-The app endpoint is independent of the CLI YJS1 protocol. This source slice does
-not change login, add graduate academic features or complete native adoption.
+## Match on the device
 
-The existing callers are `USTCCurriculumHelper.updateCourse`,
+The graduate app and the CLI's YJS1 integration use separate protocols. For
+the app flow, keep the private response in the native session.
+
+1. Call `school.NativeClient.FetchGraduateAppCourses` with the app-owned HTTP
+   client. Parse the result locally with `ustc.ParseGraduateAppCourseCodes`.
+   Stop on a failed read or parse. Keep the payload and codes out of logs,
+   analytics and requests to Life Server.
+2. Use a separate public client for `getSemesterSectionIndex`. Its only input
+   is the upstream semester ID, as in
+   `GET /api/catalog/semesters/461/section-index`. An empty `sections` array
+   means the semester exists. HTTP 404 means it is unknown.
+3. Match each section's `code` against the selected lesson codes. Keep the
+   section's `jwId` as its identity, even when codes repeat. The nested
+   `course.code` identifies the course. When adapting to the legacy matcher,
+   populate both `lessonCode` and `lesson_code` with the same nonempty section
+   code. A missing alias can otherwise match an empty capture.
+
+## Legacy projection
+
+Core #19 under Task #12 extracted the original iOS Static projection and
+graduate course-name matching into `ustc`. The current public Static feed no
+longer publishes the curriculum files. `FetchGraduateCourseIDs` remains
+available for clients that supply a compatible Static source.
+
+The original callers were `USTCCurriculumHelper.updateCourse`,
 `updateGraduateCurriculum`, `USTCSchool.updateCurriculumFromUSTC`, and both
-additional-course view loaders. The fixture-only `USTCStaticService` is not the
-behavioral baseline: the actual helpers and views read SwiftyJSON values.
-
-## Preserved projection
+additional-course view loaders. Those helpers and views used SwiftyJSON values.
 
 `ParseStaticSemesters`, `ParseStaticCourseList` and `ParseStaticCourse` preserve
 array order, duplicate IDs, per-entry defaults and raw epoch seconds. Native
@@ -36,9 +54,9 @@ for pathological decimal ranges. Optional score helpers moved to `scalar_json.go
 unchanged and retain their prior behavior. The static fixtures distinguish the
 optional and defaulting paths, including numeric strings, booleans and nil/zero.
 
-`detailText` has no `description` fallback. The static producer currently emits
-`description`, while the importing helper reads `detailText`; its absent result
-is preserved. Dates are not parsed, localized, regenerated or rescaled.
+The original producer emitted `description`. The importing helper read
+`detailText`, so the parser preserves its absence. Epoch seconds retain
+their original scale.
 
 ## Graduate matching
 
@@ -51,15 +69,7 @@ existing Swift regex. `MatchStaticCourses` tests canonical `lessonCode` OR raw
 code can match a missing/default field. No captured code produces no match.
 The additional-course view continues to display the canonical field only.
 
-Native code keeps the two existing CAS/session-establishing requests and the
-shared URLSession. The core exposes the app lookup URL and static relative paths;
-it performs no requests or credential access. The mobile parser returns an
-immutable typed app-course handle before the native adapter fetches the static
-list; its matching method then parses that list and returns the existing ID
-collection. This preserves the app-validation-before-next-request error boundary
-without a public dynamic JSON or string-collection API.
-
-## Evidence and release order
+## Verification
 
 `ustc/testdata/static_cases.json` contains synthetic contracts from the real
 helpers/views and pinned scalar accessors. A bounded macOS Foundation/Swift probe
@@ -69,10 +79,7 @@ SwiftyJSON source and original Swift regex on macOS. Go tests cover every
 projection and app-code case. Mobile and raw compiled Swift binding tests consume
 the same semester, list, detail, matching and request-path fixtures.
 
-Run full root/mobile race tests and vet, then the device/simulator/host framework
-build and compiled Swift tests. Ship the source before adding public Swift
-wrappers atomically with the matching released archive/checksum. The subsequent
-iOS change must replace all actual helper/view parsers through the native service,
-retain persistence/date/extra-course semantics, and verify re-import behavior.
-These source fixtures do not establish university-account or production OAuth
-acceptance, and the parent Task remains open until actual consumers are accepted.
+Core tests use synthetic school responses for rejected, interrupted, canceled
+and malformed reads. The iOS repository owns the mobile adapter and checks
+its compiled Swift bindings, persistence and re-import behavior. University
+sign-in and production OAuth require separate acceptance.
