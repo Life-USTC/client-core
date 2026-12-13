@@ -15,6 +15,7 @@ persisted records.
 | `ustc` | USTC request construction, decoding and TOTP primitives |
 | `passport` | Shared USTC browser sign-in flow and form controls |
 | `passport/chromium` | Optional browser adapter for Go clients when CAS issues an OTP challenge |
+| `bus` | Exact and estimated stop times within a single shuttle trip |
 | `calendar`, `young`, `pagination` | Shared date windows, activity filters and pagination progress |
 
 The CLI and Bot import the module at an explicit release. The iOS repository owns
