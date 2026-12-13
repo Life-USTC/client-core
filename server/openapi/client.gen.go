@@ -17520,10 +17520,14 @@ type ClientInterface interface {
 
 	// WorkspaceBusPreferencesGet Get bus preferences
 	//
+	// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
+	//
 	// Corresponds with GET /api/workspace/bus-preferences (the `WorkspaceBusPreferencesGet` operationId).
 	WorkspaceBusPreferencesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WorkspaceBusPreferencesSetWithBody Update bus preferences
+	//
+	// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -17531,6 +17535,8 @@ type ClientInterface interface {
 	WorkspaceBusPreferencesSetWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WorkspaceBusPreferencesSet Update bus preferences
+	//
+	// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -19736,6 +19742,8 @@ func (c *Client) GetApiSearch(ctx context.Context, reqEditors ...RequestEditorFn
 
 // WorkspaceBusPreferencesGet Get bus preferences
 //
+// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
+//
 // Corresponds with GET /api/workspace/bus-preferences (the `WorkspaceBusPreferencesGet` operationId).
 func (c *Client) WorkspaceBusPreferencesGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewWorkspaceBusPreferencesGetRequest(c.Server)
@@ -19750,6 +19758,8 @@ func (c *Client) WorkspaceBusPreferencesGet(ctx context.Context, reqEditors ...R
 }
 
 // WorkspaceBusPreferencesSetWithBody Update bus preferences
+//
+// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
 //
 // Takes any type of body and a specified content type.
 //
@@ -19767,6 +19777,8 @@ func (c *Client) WorkspaceBusPreferencesSetWithBody(ctx context.Context, content
 }
 
 // WorkspaceBusPreferencesSet Update bus preferences
+//
+// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -29722,6 +29734,8 @@ type ClientWithResponsesInterface interface {
 
 	// WorkspaceBusPreferencesGetWithResponse Get bus preferences
 	//
+	// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/workspace/bus-preferences (the `WorkspaceBusPreferencesGet` operationId).
@@ -29729,12 +29743,16 @@ type ClientWithResponsesInterface interface {
 
 	// WorkspaceBusPreferencesSetWithBodyWithResponse Update bus preferences
 	//
+	// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/workspace/bus-preferences (the `WorkspaceBusPreferencesSet` operationId).
 	WorkspaceBusPreferencesSetWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WorkspaceBusPreferencesSetResponse, error)
 
 	// WorkspaceBusPreferencesSetWithResponse Update bus preferences
+	//
+	// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -36132,6 +36150,8 @@ type WorkspaceBusPreferencesGetResponse struct {
 	JSON200 *BusPreferenceResponseSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -36142,6 +36162,11 @@ func (r WorkspaceBusPreferencesGetResponse) GetJSON200() *BusPreferenceResponseS
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r WorkspaceBusPreferencesGetResponse) GetJSON401() *OpenApiErrorSchema {
 	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r WorkspaceBusPreferencesGetResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
 }
 
 // GetBody returns the raw response body bytes
@@ -36192,6 +36217,8 @@ type WorkspaceBusPreferencesSetResponse struct {
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *OpenApiErrorSchema
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -36215,6 +36242,11 @@ func (r WorkspaceBusPreferencesSetResponse) GetJSON400() *OpenApiErrorSchema {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r WorkspaceBusPreferencesSetResponse) GetJSON401() *OpenApiErrorSchema {
 	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r WorkspaceBusPreferencesSetResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -40693,6 +40725,8 @@ func (c *ClientWithResponses) GetApiSearchWithResponse(ctx context.Context, reqE
 
 // WorkspaceBusPreferencesGetWithResponse Get bus preferences
 //
+// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/workspace/bus-preferences (the `WorkspaceBusPreferencesGet` operationId).
@@ -40706,6 +40740,8 @@ func (c *ClientWithResponses) WorkspaceBusPreferencesGetWithResponse(ctx context
 
 // WorkspaceBusPreferencesSetWithBodyWithResponse Update bus preferences
 //
+// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /api/workspace/bus-preferences (the `WorkspaceBusPreferencesSet` operationId).
@@ -40718,6 +40754,8 @@ func (c *ClientWithResponses) WorkspaceBusPreferencesSetWithBodyWithResponse(ctx
 }
 
 // WorkspaceBusPreferencesSetWithResponse Update bus preferences
+//
+// The web planner sends X-Life-Expected-Viewer with the percent-encoded viewer ID. A different signed-in session owner returns 409 before preferences are read or saved. This optional check does not select the account or affect bearer requests.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -46247,6 +46285,13 @@ func ParseWorkspaceBusPreferencesGetResponse(rsp *http.Response) (*WorkspaceBusP
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	}
 
 	return response, nil
@@ -46286,6 +46331,13 @@ func ParseWorkspaceBusPreferencesSetResponse(rsp *http.Response) (*WorkspaceBusP
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest OpenApiErrorSchema
