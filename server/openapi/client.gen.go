@@ -12117,7 +12117,7 @@ type GetApiCatalogYoungEventsParams struct {
 	// ActivityLevel Exact activity-level filter, e.g. 院级 or 校级.
 	ActivityLevel *string `form:"activityLevel,omitempty" json:"activityLevel,omitempty"`
 
-	// Search Case-insensitive substring match on the event name.
+	// Search Search public event names, locations and organizing units. Separate terms with spaces to require all of them. Campus abbreviations and synonyms are included.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 
 	// OrganizerId Legacy local organizer ID or a school: identifier from the organizer directory.
@@ -12254,10 +12254,12 @@ type GetApiPublicationsParams struct {
 	Type              *GetApiPublicationsParamsType `form:"type,omitempty" json:"type,omitempty"`
 	Source            *string                       `form:"source,omitempty" json:"source,omitempty"`
 	OrganizationLevel *string                       `form:"organizationLevel,omitempty" json:"organizationLevel,omitempty"`
-	Query             *string                       `form:"query,omitempty" json:"query,omitempty"`
-	Page              *int                          `form:"page,omitempty" json:"page,omitempty"`
-	PageSize          *int                          `form:"pageSize,omitempty" json:"pageSize,omitempty"`
-	Fold              *GetApiPublicationsParamsFold `form:"fold,omitempty" json:"fold,omitempty"`
+
+	// Query Search public titles, summaries or a source URL. Space-separated terms must all match. Full phrases rank before campus abbreviations and synonyms.
+	Query    *string                       `form:"query,omitempty" json:"query,omitempty"`
+	Page     *int                          `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *int                          `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	Fold     *GetApiPublicationsParamsFold `form:"fold,omitempty" json:"fold,omitempty"`
 }
 
 // GetApiPublicationsParamsType defines parameters for GetApiPublications.
