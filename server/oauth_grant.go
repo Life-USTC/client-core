@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"golang.org/x/oauth2"
 )
@@ -70,7 +71,14 @@ func (g *OAuthPublicGrant) ExchangeCode(ctx context.Context, code, verifier stri
 
 // RequestDeviceCode starts a device grant and returns the user-facing code.
 func (g *OAuthPublicGrant) RequestDeviceCode(ctx context.Context) (*oauth2.DeviceAuthResponse, error) {
-	return g.config.DeviceAuth(g.withClient(ctx), oauth2.SetAuthURLParam("resource", g.resource))
+	device, err := g.config.DeviceAuth(g.withClient(ctx), oauth2.SetAuthURLParam("resource", g.resource))
+	if err != nil {
+		return nil, err
+	}
+	if _, err := OAuthDeviceAuthorizationLifetime(device, time.Now()); err != nil {
+		return nil, err
+	}
+	return device, nil
 }
 
 // PollDeviceToken follows the device grant polling interval and expiry until
