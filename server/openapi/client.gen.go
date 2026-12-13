@@ -10416,6 +10416,22 @@ type SemesterSchema struct {
 	StartDate *time.Time `json:"startDate"`
 }
 
+// SemesterSectionIndexSchema defines model for semesterSectionIndexSchema.
+type SemesterSectionIndexSchema struct {
+	Sections []struct {
+		Code   string `json:"code"`
+		Course struct {
+			Code   string `json:"code"`
+			NameCn string `json:"nameCn"`
+		} `json:"course"`
+		JwId     int32 `json:"jwId"`
+		Teachers []struct {
+			NameCn string `json:"nameCn"`
+		} `json:"teachers"`
+	} `json:"sections"`
+	SemesterJwId int32 `json:"semesterJwId"`
+}
+
 // SubscribedExamsResponseSchema defines model for subscribedExamsResponseSchema.
 type SubscribedExamsResponseSchema struct {
 	Data []struct {
@@ -17188,6 +17204,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/catalog/semesters/current (the `GetCurrentSemester` operationId).
 	GetCurrentSemester(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetSemesterSectionIndex Get all active sections for one semester
+	//
+	// Download the complete public index for local course matching. Use the upstream semester jwId. No filters, pagination, login or enrollment codes are needed. Entries use Chinese source names and ascending section jwId order.
+	//
+	// Corresponds with GET /api/catalog/semesters/{jwId}/section-index (the `GetSemesterSectionIndex` operationId).
+	GetSemesterSectionIndex(ctx context.Context, jwId int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListTeachers List teachers
 	//
 	// Corresponds with GET /api/catalog/teachers (the `ListTeachers` operationId).
@@ -18821,6 +18844,23 @@ func (c *Client) ListSemesters(ctx context.Context, params *ListSemestersParams,
 // Corresponds with GET /api/catalog/semesters/current (the `GetCurrentSemester` operationId).
 func (c *Client) GetCurrentSemester(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetCurrentSemesterRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSemesterSectionIndex Get all active sections for one semester
+//
+// Download the complete public index for local course matching. Use the upstream semester jwId. No filters, pagination, login or enrollment codes are needed. Entries use Chinese source names and ascending section jwId order.
+//
+// Corresponds with GET /api/catalog/semesters/{jwId}/section-index (the `GetSemesterSectionIndex` operationId).
+func (c *Client) GetSemesterSectionIndex(ctx context.Context, jwId int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSemesterSectionIndexRequest(c.Server, jwId)
 	if err != nil {
 		return nil, err
 	}
@@ -23918,6 +23958,40 @@ func NewGetCurrentSemesterRequest(server string) (*http.Request, error) {
 	}
 
 	operationPath := fmt.Sprintf("/api/catalog/semesters/current")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSemesterSectionIndexRequest constructs an http.Request for the GetSemesterSectionIndex method
+func NewGetSemesterSectionIndexRequest(server string, jwId int32) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jwId", jwId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/catalog/semesters/%s/section-index", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -29322,6 +29396,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/catalog/semesters/current (the `GetCurrentSemester` operationId).
 	GetCurrentSemesterWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetCurrentSemesterResponse, error)
 
+	// GetSemesterSectionIndexWithResponse Get all active sections for one semester
+	//
+	// Download the complete public index for local course matching. Use the upstream semester jwId. No filters, pagination, login or enrollment codes are needed. Entries use Chinese source names and ascending section jwId order.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/catalog/semesters/{jwId}/section-index (the `GetSemesterSectionIndex` operationId).
+	GetSemesterSectionIndexWithResponse(ctx context.Context, jwId int32, reqEditors ...RequestEditorFn) (*GetSemesterSectionIndexResponse, error)
+
 	// ListTeachersWithResponse List teachers
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -32811,6 +32894,68 @@ func (r GetCurrentSemesterResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetCurrentSemesterResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetSemesterSectionIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SemesterSectionIndexSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSemesterSectionIndexResponse) GetJSON200() *SemesterSectionIndexSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetSemesterSectionIndexResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetSemesterSectionIndexResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetSemesterSectionIndexResponse) GetJSON500() *OpenApiErrorSchema {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSemesterSectionIndexResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSemesterSectionIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSemesterSectionIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSemesterSectionIndexResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -39965,6 +40110,21 @@ func (c *ClientWithResponses) GetCurrentSemesterWithResponse(ctx context.Context
 	return ParseGetCurrentSemesterResponse(rsp)
 }
 
+// GetSemesterSectionIndexWithResponse Get all active sections for one semester
+//
+// Download the complete public index for local course matching. Use the upstream semester jwId. No filters, pagination, login or enrollment codes are needed. Entries use Chinese source names and ascending section jwId order.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/catalog/semesters/{jwId}/section-index (the `GetSemesterSectionIndex` operationId).
+func (c *ClientWithResponses) GetSemesterSectionIndexWithResponse(ctx context.Context, jwId int32, reqEditors ...RequestEditorFn) (*GetSemesterSectionIndexResponse, error) {
+	rsp, err := c.GetSemesterSectionIndex(ctx, jwId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSemesterSectionIndexResponse(rsp)
+}
+
 // ListTeachersWithResponse List teachers
 //
 // Returns a wrapper object for the known response body format(s).
@@ -43435,6 +43595,53 @@ func ParseGetCurrentSemesterResponse(rsp *http.Response) (*GetCurrentSemesterRes
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSemesterSectionIndexResponse parses an HTTP response from a GetSemesterSectionIndexWithResponse call
+func ParseGetSemesterSectionIndexResponse(rsp *http.Response) (*GetSemesterSectionIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSemesterSectionIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SemesterSectionIndexSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
