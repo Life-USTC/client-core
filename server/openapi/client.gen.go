@@ -10055,22 +10055,33 @@ type SectionDetailSchema struct {
 	ScheduleRemark     *string                        `json:"scheduleRemark"`
 	ScheduleState      *string                        `json:"scheduleState"`
 	Schedules          []struct {
-		CustomPlace     *string    `json:"customPlace"`
-		Date            *time.Time `json:"date"`
-		EndTime         string     `json:"endTime"`
-		EndUnit         int        `json:"endUnit"`
-		ExerciseClass   *bool      `json:"exerciseClass"`
-		Experiment      *string    `json:"experiment"`
-		Id              int        `json:"id"`
-		LessonType      *string    `json:"lessonType"`
-		Periods         float32    `json:"periods"`
-		RoomId          *int       `json:"roomId"`
-		ScheduleGroupId int        `json:"scheduleGroupId"`
-		SectionId       int        `json:"sectionId"`
-		StartTime       string     `json:"startTime"`
-		StartUnit       int        `json:"startUnit"`
-		WeekIndex       int        `json:"weekIndex"`
-		Weekday         int        `json:"weekday"`
+		CustomPlace   *string    `json:"customPlace"`
+		Date          *time.Time `json:"date"`
+		EndTime       string     `json:"endTime"`
+		EndUnit       int        `json:"endUnit"`
+		ExerciseClass *bool      `json:"exerciseClass"`
+		Experiment    *string    `json:"experiment"`
+		Id            int        `json:"id"`
+		LessonType    *string    `json:"lessonType"`
+		Periods       float32    `json:"periods"`
+
+		// Room Localized room reference for this meeting. When unassigned, the venue may still be given in customPlace.
+		Room *struct {
+			Code          string  `json:"code"`
+			Id            int     `json:"id"`
+			JwId          int     `json:"jwId"`
+			NameCn        string  `json:"nameCn"`
+			NameEn        *string `json:"nameEn"`
+			NamePrimary   string  `json:"namePrimary"`
+			NameSecondary *string `json:"nameSecondary"`
+		} `json:"room,omitempty"`
+		RoomId          *int   `json:"roomId"`
+		ScheduleGroupId int    `json:"scheduleGroupId"`
+		SectionId       int    `json:"sectionId"`
+		StartTime       string `json:"startTime"`
+		StartUnit       int    `json:"startUnit"`
+		WeekIndex       int    `json:"weekIndex"`
+		Weekday         int    `json:"weekday"`
 	} `json:"schedules"`
 	SelectedStdCount        *int            `json:"selectedStdCount"`
 	Semester                *SemesterSchema `json:"semester"`
