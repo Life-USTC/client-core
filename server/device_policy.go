@@ -7,27 +7,42 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"golang.org/x/oauth2"
 )
 
-// ValidateOAuthDeviceAuthorization checks that a device authorization
-// response can be presented to a user and polled until expiry.
+// ValidateOAuthDeviceAuthorization checks the required fields independently
+// of the caller's clock. Use OAuthDeviceAuthorizationLifetime before sign-in.
 func ValidateOAuthDeviceAuthorization(response *oauth2.DeviceAuthResponse) error {
 	switch {
 	case response == nil:
 		return errors.New("device authorization response missing")
-	case response.DeviceCode == "":
+	case strings.TrimSpace(response.DeviceCode) == "":
 		return errors.New("device authorization response missing device_code")
-	case response.UserCode == "":
+	case strings.TrimSpace(response.UserCode) == "":
 		return errors.New("device authorization response missing user_code")
-	case response.VerificationURI == "" && response.VerificationURIComplete == "":
+	case strings.TrimSpace(response.VerificationURI) == "" && strings.TrimSpace(response.VerificationURIComplete) == "":
 		return errors.New("device authorization response missing verification_uri")
 	case response.Expiry.IsZero():
 		return errors.New("device authorization response missing expires_in")
 	default:
 		return nil
 	}
+}
+
+// OAuthDeviceAuthorizationLifetime validates the instructions and returns the
+// time left on the device code. A client using its own session clock can add
+// this duration without rounding the deadline up or renewing an expired code.
+func OAuthDeviceAuthorizationLifetime(response *oauth2.DeviceAuthResponse, now time.Time) (time.Duration, error) {
+	if err := ValidateOAuthDeviceAuthorization(response); err != nil {
+		return 0, err
+	}
+	remaining := response.Expiry.Sub(now)
+	if remaining <= 0 {
+		return 0, errors.New("device authorization has expired")
+	}
+	return remaining, nil
 }
 
 // OAuthDevicePollStatus describes the protocol result of one device token poll.

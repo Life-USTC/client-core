@@ -1,13 +1,77 @@
 package server
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
+
+func TestDeviceAuthorizationDoesNotExtendDeadlineWhileReading(t *testing.T) {
+	deadline := make(chan time.Time, 1)
+	endpoint := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		deadline <- time.Now().Add(10 * time.Minute)
+		_, _ = w.Write([]byte(`{"device_code":"fixture-device","user_code":"fixture-user","verification_uri":"https://example.test/verify","expires_in":600}`))
+	}))
+	t.Cleanup(endpoint.Close)
+	device, err := OAuthDeviceAuthorization(t.Context(), endpoint.Client(), endpoint.URL, "client", "", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if latest := <-deadline; device.Expiry.After(latest) || !device.Expiry.After(time.Now()) {
+		t.Fatalf("expiry = %v, want a future deadline no later than %v", device.Expiry, latest)
+	}
+}
+
+func TestPublicGrantChecksDeviceInstructionsBeforeReturning(t *testing.T) {
+	for _, tc := range []struct {
+		name, field string
+		value       any
+	}{
+		{"blank device code", "device_code", " "},
+		{"empty user code", "user_code", ""},
+		{"blank link", "verification_uri", "  "},
+		{"missing lifetime", "expires_in", nil},
+		{"already expired", "expires_in", -1},
+		{"valid", "", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			endpoint := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPost || r.FormValue("resource") != "fixture-resource" {
+					t.Errorf("unexpected device request %s %v", r.Method, r.PostForm)
+				}
+				data := map[string]any{
+					"device_code": "fixture-device", "user_code": "fixture-user",
+					"verification_uri": "https://example.test/verify", "expires_in": 600,
+				}
+				if tc.value == nil {
+					delete(data, tc.field)
+				} else {
+					data[tc.field] = tc.value
+				}
+				_ = json.NewEncoder(w).Encode(data)
+			}))
+			t.Cleanup(endpoint.Close)
+			grant := NewOAuthPublicGrant(endpoint.Client(), OAuthPublicGrantConfig{
+				DeviceAuthorizationEndpoint: endpoint.URL, ClientID: "fixture-client", Resource: "fixture-resource",
+			})
+			device, err := grant.RequestDeviceCode(t.Context())
+			if tc.field == "" {
+				if err != nil || device == nil || device.UserCode != "fixture-user" || !device.Expiry.After(time.Now()) {
+					t.Fatalf("device grant = %v, error = %v", device, err)
+				}
+				return
+			}
+			if device != nil || err == nil || strings.Contains(err.Error(), "fixture-") {
+				t.Fatalf("unusable response accepted or sensitive fields in error: %v, %v", device, err)
+			}
+		})
+	}
+}
 
 func TestOAuthPublicGrantBrowserAuthorizationAndExchange(t *testing.T) {
 	const redirect = "http://127.0.0.1:46289/callback"

@@ -112,6 +112,7 @@ func OAuthRefreshForm(clientID, refreshToken, scope string, resources []string) 
 func OAuthDeviceAuthorization(ctx context.Context, client *http.Client, endpoint, clientID, scope string, resources []string) (*oauth2.DeviceAuthResponse, error) {
 	form := url.Values{"client_id": {clientID}, "scope": {scope}}
 	addOAuthResources(form, resources)
+	start := time.Now()
 	body, status, err := requestOAuthForm(ctx, client, endpoint, form)
 	if err != nil {
 		return nil, err
@@ -119,6 +120,11 @@ func OAuthDeviceAuthorization(ctx context.Context, client *http.Client, endpoint
 	var authorization oauth2.DeviceAuthResponse
 	if err := json.Unmarshal(body, &authorization); err != nil {
 		return nil, fmt.Errorf("device authorization returned %d with invalid JSON", status)
+	}
+	// Match oauth2.Config.DeviceAuth. The decoder anchors expires_in at
+	// decode time, so account for time spent waiting for the response.
+	if !authorization.Expiry.IsZero() {
+		authorization.Expiry = authorization.Expiry.Add(-time.Since(start))
 	}
 	return &authorization, nil
 }
