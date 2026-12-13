@@ -1,10 +1,12 @@
 overlay: 1.0.0
 x-speakeasy-jsonpath: rfc9535
 info:
-  title: Keep the existing CatalogLinkList request editor signature
+  title: Keep the existing catalog request editor signatures
   version: 1.0.0
 actions:
-  # The first optional parameter would add a required Go argument. Only
-  # these two filters are supplied through CatalogLinkListParams.Edit.
+  # A first optional query would add a required Go argument. The request
+  # editors in this package apply only the filters removed here.
   - target: "$.paths['/api/catalog/links'].get.parameters[?(@.name == 'query' || @.name == 'locale')]"
+    remove: true
+  - target: "$.paths['/api/catalog/metadata'].get.parameters[?(@.name == 'locale')]"
     remove: true

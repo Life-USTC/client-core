@@ -18,6 +18,9 @@ var (
 	_ func(openapi.ClientInterface, context.Context, ...openapi.RequestEditorFn) (*http.Response, error)                                = openapi.ClientInterface.CatalogLinkList
 	_ func(openapi.ClientWithResponsesInterface, context.Context, ...openapi.RequestEditorFn) (*openapi.CatalogLinkListResponse, error) = openapi.ClientWithResponsesInterface.CatalogLinkListWithResponse
 	_ func(string) (*http.Request, error)                                                                                               = openapi.NewCatalogLinkListRequest
+	_ func(openapi.ClientInterface, context.Context, ...openapi.RequestEditorFn) (*http.Response, error)                                = openapi.ClientInterface.GetMetadata
+	_ func(openapi.ClientWithResponsesInterface, context.Context, ...openapi.RequestEditorFn) (*openapi.GetMetadataResponse, error)     = openapi.ClientWithResponsesInterface.GetMetadataWithResponse
+	_ func(string) (*http.Request, error)                                                                                               = openapi.NewGetMetadataRequest
 )
 
 func TestCatalogLinkListEditors(t *testing.T) {
@@ -61,7 +64,30 @@ func TestCatalogLinkListEditors(t *testing.T) {
 	}
 }
 
-func TestCatalogLinkOverlayMatchesEmbeddedContract(t *testing.T) {
+func TestMetadataLocaleEditor(t *testing.T) {
+	req, err := openapi.NewGetMetadataRequest("https://example.test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := (openapi.GetMetadataParams{}).Edit(t.Context(), req); err != nil || req.URL.RawQuery != "" {
+		t.Fatalf("default query changed: %s, %v", req.URL, err)
+	}
+	for _, locale := range []openapi.GetMetadataParamsLocale{"zh-cn", "en-us", "", "fr-fr"} {
+		const before = "keep=1&keep=2&locale=previous"
+		req.URL.RawQuery = before
+		params := openapi.GetMetadataParams{Locale: &locale}
+		err := params.Edit(t.Context(), req)
+		if locale == "" || locale == "fr-fr" {
+			if err == nil || req.URL.RawQuery != before {
+				t.Errorf("invalid locale %q edited the query or returned no error: %s, %v", locale, req.URL, err)
+			}
+		} else if err != nil || req.URL.RawQuery != "keep=1&keep=2&locale="+string(locale) {
+			t.Errorf("locale %q: %s, %v", locale, req.URL, err)
+		}
+	}
+}
+
+func TestCatalogOverlayMatchesEmbeddedContract(t *testing.T) {
 	raw, _, err := openapi.Source()
 	if err != nil {
 		t.Fatal(err)
@@ -74,7 +100,10 @@ func TestCatalogLinkOverlayMatchesEmbeddedContract(t *testing.T) {
 					Name     string
 					In       string
 					Required bool
-					Schema   struct{ Enum []string }
+					Schema   struct {
+						Enum    []string
+						Default any
+					}
 				}
 			}
 		}
@@ -95,6 +124,14 @@ func TestCatalogLinkOverlayMatchesEmbeddedContract(t *testing.T) {
 	}
 	if !reflect.DeepEqual(params, map[string][]string{"query": nil, "locale": {"zh-cn", "en-us"}}) {
 		t.Fatalf("review CatalogLinkListParams and client-overlay.yaml for %v", params)
+	}
+	metadata := spec.Paths["/api/catalog/metadata"].Get
+	if metadata.OperationID != "getMetadata" || len(metadata.Parameters) != 1 {
+		t.Fatalf("review GetMetadataParams and client-overlay.yaml for %+v", metadata)
+	}
+	p := metadata.Parameters[0]
+	if p.Required || p.In != "query" || p.Name != "locale" || p.Schema.Default != "zh-cn" || !slices.Equal(p.Schema.Enum, []string{"en-us", "zh-cn"}) {
+		t.Fatalf("metadata locale query changed: %+v", p)
 	}
 	for _, category := range []openapi.CatalogLinkListResponseSchemaLinksCategory{
 		openapi.Academic, openapi.Campus, openapi.Community, openapi.Services,
