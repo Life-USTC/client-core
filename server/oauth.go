@@ -43,6 +43,9 @@ func discoverOAuthMetadata[T any](ctx context.Context, client *http.Client, base
 		"/.well-known/oauth-authorization-server",
 		"/.well-known/openid-configuration",
 	} {
+		if err := ctx.Err(); err != nil {
+			return empty, err
+		}
 		resp, err := Do(ctx, client, http.MethodGet, strings.TrimRight(baseURL, "/")+path, nil, nil)
 		if err != nil {
 			lastErr = err
@@ -60,6 +63,9 @@ func discoverOAuthMetadata[T any](ctx context.Context, client *http.Client, base
 		}
 		lastErr = fmt.Errorf("%s returned HTTP %d", path, resp.StatusCode)
 		_ = resp.Body.Close()
+	}
+	if err := ctx.Err(); err != nil {
+		return empty, err
 	}
 	return empty, fmt.Errorf("%w: %v", ErrOAuthMetadataUnavailable, lastErr)
 }

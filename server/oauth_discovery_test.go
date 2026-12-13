@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -8,6 +9,21 @@ import (
 	"strings"
 	"testing"
 )
+
+func TestCancelledDiscoveryStopsBeforeFallback(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	calls := 0
+	client := &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		calls++
+		cancel()
+		return nil, ctx.Err()
+	})}
+	_, err := DiscoverOAuthMetadataWithFallback[struct{}](ctx, client, "https://example.test")
+	if !errors.Is(err, context.Canceled) || calls != 1 {
+		t.Errorf("discovery issued %d requests and returned %v", calls, err)
+	}
+}
 
 func TestOAuthSetupErrorsReportStageAndStatusWithoutBody(t *testing.T) {
 	preview := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
