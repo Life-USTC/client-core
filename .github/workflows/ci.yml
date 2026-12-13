@@ -89,7 +89,22 @@ jobs:
         run: swift test
       - name: Test iOS consumer binding on the simulator
         working-directory: ios-binding/Packages/LifeClientCore
+        shell: bash
         run: |
+          xcrun simctl list runtimes
+          simulator=$(xcrun simctl create "LifeClientCore $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "iPhone 17")
+          if [[ ! "$simulator" =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ ]]; then
+            echo "simctl did not return a simulator UUID" >&2
+            exit 1
+          fi
+          dispose_core_simulator() {
+            # Xcode may already have shut this simulator down.
+            xcrun simctl shutdown "$simulator" || true
+            xcrun simctl delete "$simulator"
+          }
+          trap dispose_core_simulator EXIT
+
+          xcrun simctl bootstatus "$simulator" -b
           xcodebuild test -scheme LifeClientCore \
-            -destination 'platform=iOS Simulator,name=iPhone 17,arch=arm64' \
+            -destination "platform=iOS Simulator,id=$simulator,arch=arm64" \
             -resultBundlePath "$RUNNER_TEMP/apple-tests.xcresult" -quiet
