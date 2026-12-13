@@ -2,13 +2,17 @@ package server
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"reflect"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
+
+	"golang.org/x/oauth2"
 )
 
 func TestDeviceAuthorizationDoesNotExtendDeadlineWhileReading(t *testing.T) {
@@ -73,6 +77,56 @@ func TestPublicGrantChecksDeviceInstructionsBeforeReturning(t *testing.T) {
 	}
 }
 
+func TestOAuthPublicGrantPollsOncePerInterval(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		replies []string
+		want    OAuthDevicePollStatus
+	}{
+		{"denied", []string{"access_denied"}, OAuthDevicePollDenied},
+		{"pending then denied", []string{"authorization_pending", "access_denied"}, OAuthDevicePollDenied},
+		{"expired", []string{"expired_token"}, OAuthDevicePollExpired},
+		{"pending then approved", []string{"authorization_pending", ""}, OAuthDevicePollApproved},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				start := time.Now()
+				calls := 0
+				client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+					calls++
+					if calls > len(tc.replies) || time.Since(start) != time.Duration(calls)*time.Second {
+						t.Fatalf("unexpected poll %d at %v", calls, time.Since(start))
+					}
+					if r.Header.Get("Authorization") != "" || r.FormValue("client_id") != "client-1" ||
+						r.PostForm.Has("client_secret") || r.PostForm.Get("device_code") != "device-1" ||
+						r.PostForm.Get("resource") != "https://life.example/api/auth" {
+						t.Fatal("unexpected public client token request")
+					}
+					status, body := http.StatusOK, `{"access_token":"fixture-access","token_type":"Bearer"}`
+					if code := tc.replies[calls-1]; code != "" {
+						status, body = http.StatusBadRequest, `{"error":"`+code+`"}`
+					}
+					return &http.Response{
+						StatusCode: status,
+						Header:     http.Header{"Content-Type": {"application/json"}},
+						Body:       io.NopCloser(strings.NewReader(body)),
+					}, nil
+				})}
+				grant := NewOAuthPublicGrant(client, OAuthPublicGrantConfig{
+					ClientID: "client-1", TokenEndpoint: "https://life.example/oauth/token", Resource: "https://life.example/api/auth",
+				})
+				token, err := grant.PollDeviceToken(t.Context(), &oauth2.DeviceAuthResponse{
+					DeviceCode: "device-1", Interval: 1, Expiry: start.Add(time.Minute),
+				})
+				got, err := ClassifyOAuthDevicePollError(err)
+				if calls != len(tc.replies) || got != tc.want || err != nil || (token != nil) != (tc.want == OAuthDevicePollApproved) {
+					t.Fatalf("poll count %d, result %v, token present %t, error %v", calls, got, token != nil, err)
+				}
+			})
+		})
+	}
+}
+
 func TestOAuthPublicGrantBrowserAuthorizationAndExchange(t *testing.T) {
 	const redirect = "http://127.0.0.1:46289/callback"
 	const resource = "https://life.example/api/auth"
@@ -82,9 +136,8 @@ func TestOAuthPublicGrantBrowserAuthorizationAndExchange(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
-		username, password, ok := r.BasicAuth()
-		if !ok || username != "client-1" || password != "" {
-			t.Errorf("token request did not use the library's initial client authentication style")
+		if r.Header.Get("Authorization") != "" {
+			t.Error("public client must not use an Authorization header")
 		}
 		if err := r.ParseForm(); err != nil {
 			t.Errorf("parse token request: %v", err)
@@ -92,6 +145,7 @@ func TestOAuthPublicGrantBrowserAuthorizationAndExchange(t *testing.T) {
 			return
 		}
 		want := url.Values{
+			"client_id":     {"client-1"},
 			"grant_type":    {"authorization_code"},
 			"code":          {"code-1"},
 			"code_verifier": {"verifier-1"},

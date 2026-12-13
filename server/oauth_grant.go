@@ -46,6 +46,9 @@ func NewOAuthPublicGrant(client *http.Client, settings OAuthPublicGrantConfig) *
 				AuthURL:       settings.AuthorizationEndpoint,
 				DeviceAuthURL: settings.DeviceAuthorizationEndpoint,
 				TokenURL:      settings.TokenEndpoint,
+				// Public clients use client_id without a secret. Probing another
+				// style on a rejection can turn access_denied into slow_down.
+				AuthStyle: oauth2.AuthStyleInParams,
 			},
 		},
 		resource: settings.Resource,
