@@ -25,7 +25,7 @@ sessions, scheduling and SQLite snapshots. Credentials belong to the
 application or its caller-provided authenticator.
 
 Run the Go suite and verify the OpenAPI snapshot against the pinned Server
-commit:
+commit.
 
 ```sh
 go test -race -count=1 ./...
@@ -40,3 +40,21 @@ Core revision under review. Core also owns the scheduled OpenAPI sync.
 
 See the [architecture](docs/architecture.md) and the [USTC integration
 notes](docs/ustc.md) for client behavior and verification boundaries.
+
+## Review an OpenAPI sync
+
+The scheduled job checks the generated contract before it opens or updates
+`automation/openapi-contract`. Review the pinned Server revision and generated
+diff, then find CI for that exact head from a Client Core checkout.
+
+```sh
+branch=automation/openapi-contract
+sha=$(gh pr view "$branch" --json headRefOid --jq .headRefOid)
+gh run list --workflow ci.yml --commit "$sha" --json event,status,conclusion,url
+```
+
+Open the run URL if approval is pending. Review the proposed changes before
+approving the run. If no CI run exists, start one with
+`gh workflow run ci.yml --ref "$branch"`. Confirm that both **Go** and
+**Apple** pass on the latest commit. A newer sync can change the head while
+checks are running.
