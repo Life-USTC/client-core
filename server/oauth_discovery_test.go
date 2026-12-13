@@ -1,11 +1,36 @@
 package server
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
+
+func TestOAuthSetupErrorsReportStageAndStatusWithoutBody(t *testing.T) {
+	preview := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.URL.Path == "/register" {
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = io.WriteString(w, `{"error":"access_denied","error_description":"private-provider-detail"}`)
+			return
+		}
+		http.Error(w, "private-proxy-page", http.StatusServiceUnavailable)
+	}))
+	defer preview.Close()
+
+	_, err := DiscoverOAuthMetadata[struct{}](t.Context(), preview.Client(), preview.URL)
+	if !errors.Is(err, ErrOAuthMetadataUnavailable) || !strings.Contains(err.Error(), "503") ||
+		strings.Contains(err.Error(), "private") {
+		t.Fatalf("discovery error = %v", err)
+	}
+	_, err = RegisterOAuthClient[struct{}](t.Context(), preview.Client(), preview.URL+"/register", OAuthClientRegistration{})
+	if err == nil || !strings.Contains(err.Error(), "registration") || !strings.Contains(err.Error(), "403") ||
+		strings.Contains(err.Error(), "private") {
+		t.Fatalf("registration error = %v", err)
+	}
+}
 
 func TestOAuthDiscoveryCanTryALegacyEndpointAfterInvalidMetadata(t *testing.T) {
 	preview := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
