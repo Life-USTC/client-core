@@ -204,7 +204,8 @@ func (c *NativeClient) request(ctx context.Context, method, endpoint string, for
 		return nil, nil, err
 	}
 	defer res.Body.Close()
-	if res.StatusCode < http.StatusOK || res.StatusCode >= http.StatusMultipleChoices {
+	// These requests never set Range. A partial document can still parse as a complete report.
+	if res.StatusCode < http.StatusOK || res.StatusCode == http.StatusPartialContent || res.StatusCode >= http.StatusMultipleChoices {
 		return res, nil, fmt.Errorf("%s %s returned HTTP %d", method, req.URL.Path, res.StatusCode)
 	}
 	data, err := io.ReadAll(res.Body)
