@@ -12100,7 +12100,7 @@ type GetApiCatalogYoungEventsParams struct {
 	// Category Exact category filter, e.g. 单次项目 or 系列项目.
 	Category *string `form:"category,omitempty" json:"category,omitempty"`
 
-	// Module Exact second-classroom module filter, e.g. 德/智/体/美/劳.
+	// Module Second-classroom module code (d/z/t/m/l), short label (德/智/体/美/劳), or full label (德育/智育/体育/美育/劳育).
 	Module *string `form:"module,omitempty" json:"module,omitempty"`
 
 	// ActivityLevel Exact activity-level filter, e.g. 院级 or 校级.
