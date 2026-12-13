@@ -1,9 +1,17 @@
 # Shared USTC logic PRD and roadmap
 
-[Task #12](https://github.com/Life-USTC/client-core/issues/12) tracks a shared
-`ustc` Go package inside the existing client-core module. CLI imports the typed
-Go API; iOS consumes the same implementation through the existing mobile
-binding, XCFramework and `LifeClientCore` Swift package.
+For current development, see [Go version selection](../README.md#choose-a-go-version)
+and [iOS adapter checks](../README.md#check-the-ios-adapter).
+[Core #33](https://github.com/Life-USTC/client-core/pull/33) retired the
+root Swift package. [iOS #200](https://github.com/Life-USTC/Life-USTC/pull/200)
+carries the app-owned adapter and XCFramework build. See
+[graduate course matching](ustc-static.md#match-on-the-device) for the
+current public index and private enrollment boundary.
+
+The rest of this roadmap records the original scope and delivery of
+[Task #12](https://github.com/Life-USTC/client-core/issues/12). CLI imported
+the typed `ustc` Go package. iOS used the same implementation through the
+mobile binding, XCFramework and `LifeClientCore` Swift package.
 
 The outcome is one maintained implementation of the university-specific request
 and response rules used by both clients. Each slice must replace a real
@@ -143,7 +151,7 @@ These differences use explicit parser profiles and consumer tests, rather than
 schema fallbacks. Existing fixtures are synthetic contract examples, not evidence
 of a successful live university login.
 
-## Verification and completion
+## Original verification and completion criteria
 
 - Shared fixtures specify request URLs, redirect identifiers, response
   precedence, empty tables, duplicate identifiers, missing details and malformed
@@ -156,14 +164,13 @@ of a successful live university login.
 - Run the CLI's full contract suite and the iOS native checks with the shared
   implementation on the actual production paths. Verify the iOS extra-course
   import and the CLI's no-lesson semester policy at their owning adapters.
-- Consumers pin the released Go module and matching framework distribution.
-  Local replacements and an unused binary do not satisfy integration acceptance.
-- Preserve the existing two-PR release sequence: the source change tests new
-  symbols directly through the generated `LifeCore` binding while the root Swift
-  package still builds against its current release. Publish the framework from
-  the accepted source commit, then add the Swift wrapper and its tests atomically
-  with the root package's new archive URL and checksum. This keeps every commit
-  buildable and retains the released-package CI check.
+- Consumers pinned the released Go module and matching framework distribution.
+  Local replacements and unused binaries did not satisfy integration acceptance.
+- The original distribution used two PRs. The first tested new symbols through
+  the generated `LifeCore` binding while the root Swift package still built
+  against its existing release. After framework publication, the second added
+  the Swift wrapper, tests, archive URL and checksum together. This kept
+  each commit buildable and retained the released-package CI check.
 - Keep native/university-account acceptance explicit when interaction is still
   outstanding. Completion of the first slice does not complete the whole
   university extraction Task.
