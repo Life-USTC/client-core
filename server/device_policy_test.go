@@ -110,5 +110,8 @@ func TestClassifyOAuthDevicePollFailuresPreservesErrorDetails(t *testing.T) {
 		if got != OAuthDevicePollFailed || !errors.Is(err, tt.input) || !strings.HasPrefix(err.Error(), tt.prefix) {
 			t.Errorf("got %v (%v), want wrapped prefix %q", got, err, tt.prefix)
 		}
+		if strings.Contains(err.Error(), "not JSON") {
+			t.Fatal("token poll error exposed the response body")
+		}
 	}
 }

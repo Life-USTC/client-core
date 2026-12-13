@@ -82,6 +82,7 @@ func ClassifyOAuthDevicePollError(err error) (OAuthDevicePollStatus, error) {
 		case "access_denied":
 			return OAuthDevicePollDenied, nil
 		}
+		err = RedactOAuthRejection(err)
 		if response.Response != nil && response.Response.StatusCode == http.StatusBadRequest && !json.Valid(response.Body) {
 			return OAuthDevicePollFailed, fmt.Errorf("token poll returned invalid JSON (%d): %w", http.StatusBadRequest, err)
 		}

@@ -58,10 +58,10 @@ func discoverOAuthMetadata[T any](ctx context.Context, client *http.Client, base
 			lastErr = fmt.Errorf("%s: decode metadata: %w", path, err)
 			continue
 		}
-		lastErr = fmt.Errorf("%s returned %d: %s", path, resp.StatusCode, ReadResponseExcerpt(resp))
+		lastErr = fmt.Errorf("%s returned HTTP %d", path, resp.StatusCode)
 		_ = resp.Body.Close()
 	}
-	return empty, fmt.Errorf("could not discover OAuth metadata from %s: %v: %w", baseURL, lastErr, ErrOAuthMetadataUnavailable)
+	return empty, fmt.Errorf("%w: %v", ErrOAuthMetadataUnavailable, lastErr)
 }
 
 // OAuthClientRegistration describes a public dynamic client registration.
@@ -88,7 +88,7 @@ func RegisterOAuthClient[T any](ctx context.Context, client *http.Client, endpoi
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
-		return result, fmt.Errorf("client registration failed (%d): %s", resp.StatusCode, ReadResponseExcerpt(resp))
+		return result, fmt.Errorf("client registration failed (HTTP %d)", resp.StatusCode)
 	}
 	err = json.NewDecoder(resp.Body).Decode(&result)
 	return result, err
