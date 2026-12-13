@@ -83,6 +83,27 @@ func DecodeModel[T any](data []byte) (*T, error) {
 	return model, nil
 }
 
+// RequireBusPreferenceFields checks the wire values that the generated model
+// would otherwise default to nil or false. Both campuses may explicitly be
+// null. Use it alongside the generated decoder before applying partial edits.
+func RequireBusPreferenceFields(data []byte) error {
+	var fields struct {
+		Preference struct {
+			Origin       json.RawMessage `json:"preferredOriginCampusId"`
+			Destination  json.RawMessage `json:"preferredDestinationCampusId"`
+			ShowDeparted *bool           `json:"showDepartedTrips"`
+		} `json:"preference"`
+	}
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	p := fields.Preference
+	if p.Origin == nil || p.Destination == nil || p.ShowDeparted == nil {
+		return errors.New("incomplete bus preference response")
+	}
+	return nil
+}
+
 // ReadAPIResponse reads and closes a REST response, preserving the media type
 // and the API's message or error field for callers that display a failure.
 func ReadAPIResponse(resp *http.Response, err error) ([]byte, string, error) {
