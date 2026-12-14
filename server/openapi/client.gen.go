@@ -2745,6 +2745,27 @@ func (e TodoCreateRequestSchemaPriority) Valid() bool {
 	}
 }
 
+// Defines values for TodoItemSchemaPriority.
+const (
+	TodoItemSchemaPriorityHigh   TodoItemSchemaPriority = "high"
+	TodoItemSchemaPriorityLow    TodoItemSchemaPriority = "low"
+	TodoItemSchemaPriorityMedium TodoItemSchemaPriority = "medium"
+)
+
+// Valid indicates whether the value is a known member of the TodoItemSchemaPriority enum.
+func (e TodoItemSchemaPriority) Valid() bool {
+	switch e {
+	case TodoItemSchemaPriorityHigh:
+		return true
+	case TodoItemSchemaPriorityLow:
+		return true
+	case TodoItemSchemaPriorityMedium:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TodoUpdateRequestSchemaDueAt1.
 const (
 	TodoUpdateRequestSchemaDueAt1LessThannil TodoUpdateRequestSchemaDueAt1 = "<nil>"
@@ -11136,6 +11157,21 @@ type TodoCreateRequestSchema_DueAt struct {
 // TodoCreateRequestSchemaPriority defines model for TodoCreateRequestSchema.Priority.
 type TodoCreateRequestSchemaPriority string
 
+// TodoItemSchema defines model for todoItemSchema.
+type TodoItemSchema struct {
+	Completed bool                   `json:"completed"`
+	Content   *string                `json:"content"`
+	CreatedAt time.Time              `json:"createdAt"`
+	DueAt     *time.Time             `json:"dueAt"`
+	Id        string                 `json:"id"`
+	Priority  TodoItemSchemaPriority `json:"priority"`
+	Title     string                 `json:"title"`
+	UpdatedAt time.Time              `json:"updatedAt"`
+}
+
+// TodoItemSchemaPriority defines model for TodoItemSchema.Priority.
+type TodoItemSchemaPriority string
+
 // TodoUpdateRequestSchema defines model for todoUpdateRequestSchema.
 type TodoUpdateRequestSchema struct {
 	Completed *bool                            `json:"completed,omitempty"`
@@ -17798,6 +17834,11 @@ type ClientInterface interface {
 	// Corresponds with DELETE /api/workspace/todos/{id} (the `DeleteTodo` operationId).
 	DeleteTodo(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetTodo Read your todo by ID
+	//
+	// Corresponds with GET /api/workspace/todos/{id} (the `GetTodo` operationId).
+	GetTodo(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// UpdateTodoWithBody Update one todo
 	//
 	// Takes any type of body and a specified content type.
@@ -20417,6 +20458,21 @@ func (c *Client) PatchApiTodosBatch(ctx context.Context, body PatchApiTodosBatch
 // Corresponds with DELETE /api/workspace/todos/{id} (the `DeleteTodo` operationId).
 func (c *Client) DeleteTodo(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteTodoRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetTodo Read your todo by ID
+//
+// Corresponds with GET /api/workspace/todos/{id} (the `GetTodo` operationId).
+func (c *Client) GetTodo(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTodoRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -28147,6 +28203,40 @@ func NewDeleteTodoRequest(server string, id string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetTodoRequest constructs an http.Request for the GetTodo method
+func NewGetTodoRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/todos/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewUpdateTodoRequest calls the generic UpdateTodo builder with application/json body
 func NewUpdateTodoRequest(server string, id string, body UpdateTodoJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -30093,6 +30183,13 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /api/workspace/todos/{id} (the `DeleteTodo` operationId).
 	DeleteTodoWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteTodoResponse, error)
+
+	// GetTodoWithResponse Read your todo by ID
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/todos/{id} (the `GetTodo` operationId).
+	GetTodoWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTodoResponse, error)
 
 	// UpdateTodoWithBodyWithResponse Update one todo
 	//
@@ -38139,6 +38236,68 @@ func (r DeleteTodoResponse) ContentType() string {
 	return ""
 }
 
+type GetTodoResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *TodoItemSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTodoResponse) GetJSON200() *TodoItemSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTodoResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetTodoResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetTodoResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTodoResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTodoResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTodoResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTodoResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // UpdateTodoResponse429Headers the declared response headers of an HTTP 429 response for UpdateTodo
 type UpdateTodoResponse429Headers struct {
 	RetryAfter *int
@@ -41394,6 +41553,19 @@ func (c *ClientWithResponses) DeleteTodoWithResponse(ctx context.Context, id str
 		return nil, err
 	}
 	return ParseDeleteTodoResponse(rsp)
+}
+
+// GetTodoWithResponse Read your todo by ID
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/todos/{id} (the `GetTodo` operationId).
+func (c *ClientWithResponses) GetTodoWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTodoResponse, error) {
+	rsp, err := c.GetTodo(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTodoResponse(rsp)
 }
 
 // UpdateTodoWithBodyWithResponse Update one todo
@@ -48070,6 +48242,53 @@ func ParseDeleteTodoResponse(rsp *http.Response) (*DeleteTodoResponse, error) {
 			headers.RetryAfter = &value
 		}
 		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetTodoResponse parses an HTTP response from a GetTodoWithResponse call
+func ParseGetTodoResponse(rsp *http.Response) (*GetTodoResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTodoResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TodoItemSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
 	}
 
 	return response, nil
