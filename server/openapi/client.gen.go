@@ -2093,6 +2093,7 @@ const (
 	PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevelStudent    PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevel = "student"
 	PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevelUniversity PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevel = "university"
 	PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevelUnknown    PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevel = "unknown"
+	PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevelWechat     PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevel = "wechat"
 )
 
 // Valid indicates whether the value is a known member of the PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevel enum.
@@ -2122,6 +2123,8 @@ func (e PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevel) V
 		return true
 	case PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevelUnknown:
 		return true
+	case PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevelWechat:
+		return true
 	default:
 		return false
 	}
@@ -2141,6 +2144,7 @@ const (
 	PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevelStudent    PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevel = "student"
 	PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevelUniversity PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevel = "university"
 	PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevelUnknown    PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevel = "unknown"
+	PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevelWechat     PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevel = "wechat"
 )
 
 // Valid indicates whether the value is a known member of the PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevel enum.
@@ -2169,6 +2173,8 @@ func (e PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationL
 	case PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevelUniversity:
 		return true
 	case PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevelUnknown:
+		return true
+	case PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevelWechat:
 		return true
 	default:
 		return false
@@ -9463,7 +9469,7 @@ type PublicPublicationDetailSchema struct {
 			Id   string `json:"id"`
 			Name string `json:"name"`
 
-			// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, unknown. Treat an unrecognized value as unknown rather than an error.
+			// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error.
 			OrganizationLevel string `json:"organizationLevel"`
 		} `json:"source"`
 	} `json:"alsoPublishedIn"`
@@ -9515,7 +9521,7 @@ type PublicPublicationDetailSchema struct {
 		Id   string `json:"id"`
 		Name string `json:"name"`
 
-		// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, unknown. Treat an unrecognized value as unknown rather than an error.
+		// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error.
 		OrganizationLevel string `json:"organizationLevel"`
 	} `json:"source"`
 }
@@ -9596,7 +9602,7 @@ type PublicPublicationsResponseSchema struct {
 			Id   string `json:"id"`
 			Name string `json:"name"`
 
-			// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, unknown. Treat an unrecognized value as unknown rather than an error.
+			// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error.
 			OrganizationLevel string `json:"organizationLevel"`
 		} `json:"source"`
 	} `json:"data"`
