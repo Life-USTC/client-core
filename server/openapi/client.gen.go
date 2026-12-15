@@ -17987,19 +17987,19 @@ type ClientInterface interface {
 	// Corresponds with GET /api/workspace/young-organizer-subscriptions (the `GetApiWorkspaceYoungOrganizerSubscriptions` operationId).
 	GetApiWorkspaceYoungOrganizerSubscriptions(ctx context.Context, params *GetApiWorkspaceYoungOrganizerSubscriptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Read personal organizer follow state
+	// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Read a personal organizer favorite
 	//
 	// Corresponds with GET /api/workspace/young-organizer-subscriptions/{organizerId} (the `GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId` operationId).
 	GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId(ctx context.Context, organizerId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBody Set personal organizers subscription state. This does not register attendance
+	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBody Set a personal organizer favorite
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /api/workspace/young-organizer-subscriptions/{organizerId} (the `PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerId` operationId).
 	PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBody(ctx context.Context, organizerId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Set personal organizers subscription state. This does not register attendance
+	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Set a personal organizer favorite
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -20841,7 +20841,7 @@ func (c *Client) GetApiWorkspaceYoungOrganizerSubscriptions(ctx context.Context,
 	return c.Client.Do(req)
 }
 
-// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Read personal organizer follow state
+// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Read a personal organizer favorite
 //
 // Corresponds with GET /api/workspace/young-organizer-subscriptions/{organizerId} (the `GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId` operationId).
 func (c *Client) GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId(ctx context.Context, organizerId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -20856,7 +20856,7 @@ func (c *Client) GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId(ctx conte
 	return c.Client.Do(req)
 }
 
-// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBody Set personal organizers subscription state. This does not register attendance
+// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBody Set a personal organizer favorite
 //
 // Takes any type of body and a specified content type.
 //
@@ -20873,7 +20873,7 @@ func (c *Client) PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBody(c
 	return c.Client.Do(req)
 }
 
-// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Set personal organizers subscription state. This does not register attendance
+// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerId Set a personal organizer favorite
 //
 // Takes a body of the `application/json` content type.
 //
@@ -30415,21 +30415,21 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/workspace/young-organizer-subscriptions (the `GetApiWorkspaceYoungOrganizerSubscriptions` operationId).
 	GetApiWorkspaceYoungOrganizerSubscriptionsWithResponse(ctx context.Context, params *GetApiWorkspaceYoungOrganizerSubscriptionsParams, reqEditors ...RequestEditorFn) (*GetApiWorkspaceYoungOrganizerSubscriptionsResponse, error)
 
-	// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Read personal organizer follow state
+	// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Read a personal organizer favorite
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/workspace/young-organizer-subscriptions/{organizerId} (the `GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId` operationId).
 	GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse(ctx context.Context, organizerId string, reqEditors ...RequestEditorFn) (*GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse, error)
 
-	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBodyWithResponse Set personal organizers subscription state. This does not register attendance
+	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBodyWithResponse Set a personal organizer favorite
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/workspace/young-organizer-subscriptions/{organizerId} (the `PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerId` operationId).
 	PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBodyWithResponse(ctx context.Context, organizerId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse, error)
 
-	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Set personal organizers subscription state. This does not register attendance
+	// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Set a personal organizer favorite
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39508,6 +39508,11 @@ func (r GetApiWorkspaceYoungOrganizerSubscriptionsResponse) ContentType() string
 	return ""
 }
 
+// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse200Headers the declared response headers of an HTTP 200 response for GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerId
+type GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse200Headers struct {
+	XLifeUSTCSchoolOrganizerFavorites *string
+}
+
 type GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -39515,6 +39520,8 @@ type GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse struct {
 	JSON200 *YoungOrganizerSubscriptionStateSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *OpenApiErrorSchema
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse200Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -41980,7 +41987,7 @@ func (c *ClientWithResponses) GetApiWorkspaceYoungOrganizerSubscriptionsWithResp
 	return ParseGetApiWorkspaceYoungOrganizerSubscriptionsResponse(rsp)
 }
 
-// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Read personal organizer follow state
+// GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Read a personal organizer favorite
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -41993,7 +42000,7 @@ func (c *ClientWithResponses) GetApiWorkspaceYoungOrganizerSubscriptionsOrganize
 	return ParseGetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse(rsp)
 }
 
-// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBodyWithResponse Set personal organizers subscription state. This does not register attendance
+// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithBodyWithResponse Set a personal organizer favorite
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -42006,7 +42013,7 @@ func (c *ClientWithResponses) PutApiWorkspaceYoungOrganizerSubscriptionsOrganize
 	return ParsePutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse(rsp)
 }
 
-// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Set personal organizers subscription state. This does not register attendance
+// PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdWithResponse Set a personal organizer favorite
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -49453,6 +49460,19 @@ func ParseGetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse(rsp *htt
 		}
 		response.JSON401 = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse200Headers
+		if values := rsp.Header.Values("X-Life-USTC-School-Organizer-Favorites"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Life-USTC-School-Organizer-Favorites", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XLifeUSTCSchoolOrganizerFavorites = &value
+		}
+		response.Headers200 = &headers
 	}
 
 	return response, nil
