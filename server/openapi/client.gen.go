@@ -1845,6 +1845,60 @@ func (e LocaleUpdateRequestSchemaLocale) Valid() bool {
 	}
 }
 
+// Defines values for NotificationCategory.
+const (
+	NotificationCategoryChanges   NotificationCategory = "changes"
+	NotificationCategoryClass     NotificationCategory = "class"
+	NotificationCategoryExam      NotificationCategory = "exam"
+	NotificationCategoryHomework  NotificationCategory = "homework"
+	NotificationCategoryRecurring NotificationCategory = "recurring"
+	NotificationCategoryTodo      NotificationCategory = "todo"
+	NotificationCategoryYoung     NotificationCategory = "young"
+)
+
+// Valid indicates whether the value is a known member of the NotificationCategory enum.
+func (e NotificationCategory) Valid() bool {
+	switch e {
+	case NotificationCategoryChanges:
+		return true
+	case NotificationCategoryClass:
+		return true
+	case NotificationCategoryExam:
+		return true
+	case NotificationCategoryHomework:
+		return true
+	case NotificationCategoryRecurring:
+		return true
+	case NotificationCategoryTodo:
+		return true
+	case NotificationCategoryYoung:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NotificationChannel.
+const (
+	Inbox NotificationChannel = "inbox"
+	Ios   NotificationChannel = "ios"
+	Qq    NotificationChannel = "qq"
+)
+
+// Valid indicates whether the value is a known member of the NotificationChannel enum.
+func (e NotificationChannel) Valid() bool {
+	switch e {
+	case Inbox:
+		return true
+	case Ios:
+		return true
+	case Qq:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for NullableBusNextDepartureSchemaDayType.
 const (
 	NullableBusNextDepartureSchemaDayTypeSaturday NullableBusNextDepartureSchemaDayType = "saturday"
@@ -2529,6 +2583,24 @@ const (
 func (e PublicationObjectUploadResponseSchemaStatus) Valid() bool {
 	switch e {
 	case PublicationObjectUploadResponseSchemaStatusLinked:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReminderFrequency.
+const (
+	Daily  ReminderFrequency = "daily"
+	Weekly ReminderFrequency = "weekly"
+)
+
+// Valid indicates whether the value is a known member of the ReminderFrequency enum.
+func (e ReminderFrequency) Valid() bool {
+	switch e {
+	case Daily:
+		return true
+	case Weekly:
 		return true
 	default:
 		return false
@@ -8777,6 +8849,39 @@ type MetadataResponseSchema struct {
 	} `json:"teachLanguages"`
 }
 
+// NotificationCategory defines model for notificationCategory.
+type NotificationCategory string
+
+// NotificationChannel defines model for notificationChannel.
+type NotificationChannel string
+
+// NotificationPreferenceInput defines model for notificationPreferenceInput.
+type NotificationPreferenceInput struct {
+	Categories []NotificationCategory `json:"categories"`
+	Channel    NotificationChannel    `json:"channel"`
+
+	// LegacyChangesSince Import the previous change consent only on the first save of a QQ binding with changes enabled (version 0).
+	LegacyChangesSince *time.Time `json:"legacyChangesSince,omitempty"`
+
+	// Version Use the returned channel version. Zero is an unconfigured channel.
+	Version int32 `json:"version"`
+}
+
+// NotificationPreferenceSchema defines model for notificationPreferenceSchema.
+type NotificationPreferenceSchema struct {
+	Categories   []NotificationCategory `json:"categories"`
+	ChangesSince *time.Time             `json:"changesSince"`
+	Channel      NotificationChannel    `json:"channel"`
+
+	// Version Use the returned channel version. Zero is an unconfigured channel.
+	Version int32 `json:"version"`
+}
+
+// NotificationPreferencesSchema defines model for notificationPreferencesSchema.
+type NotificationPreferencesSchema struct {
+	Channels []NotificationPreferenceSchema `json:"channels"`
+}
+
 // NullableBusNextDepartureSchema defines model for nullableBusNextDepartureSchema.
 type NullableBusNextDepartureSchema struct {
 	// ArrivalAtMs Arrival as Unix milliseconds.
@@ -9871,6 +9976,52 @@ type PublicationObjectUploadResponseSchemaKind string
 
 // PublicationObjectUploadResponseSchemaStatus defines model for PublicationObjectUploadResponseSchema.Status.
 type PublicationObjectUploadResponseSchemaStatus string
+
+// QqNotificationDeliveryPage defines model for qqNotificationDeliveryPage.
+type QqNotificationDeliveryPage struct {
+	Data []struct {
+		Body      string     `json:"body"`
+		BodyEn    *string    `json:"bodyEn"`
+		CoveredAt *time.Time `json:"coveredAt"`
+		CreatedAt time.Time  `json:"createdAt"`
+		EndsAt    *time.Time `json:"endsAt"`
+
+		// ExamJwId Exact school exam ID for matching older delivery receipts when an exam row is rebuilt. Only set for exam_start.
+		ExamJwId    *string    `json:"examJwId"`
+		ExpiresAt   *time.Time `json:"expiresAt"`
+		Href        *string    `json:"href"`
+		Id          string     `json:"id"`
+		Kind        string     `json:"kind"`
+		Location    *string    `json:"location"`
+		OrganizerId *string    `json:"organizerId"`
+		ReadAt      *time.Time `json:"readAt"`
+		RoomCode    *string    `json:"roomCode"`
+		SourceId    *string    `json:"sourceId"`
+		StartsAt    *time.Time `json:"startsAt"`
+		Title       string     `json:"title"`
+		YoungId     *string    `json:"youngId"`
+	} `json:"data"`
+	NextReminderAt *time.Time `json:"nextReminderAt"`
+	Pagination     struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+
+	// Preference QQ preference when authorized. A null value preserves local switches for older grants.
+	Preference *struct {
+		Categories   []NotificationCategory `json:"categories"`
+		ChangesSince *time.Time             `json:"changesSince"`
+		Channel      NotificationChannel    `json:"channel"`
+
+		// Version Use the returned channel version. Zero is an unconfigured channel.
+		Version int32 `json:"version"`
+	} `json:"preference"`
+}
+
+// ReminderFrequency defines model for reminderFrequency.
+type ReminderFrequency string
 
 // RoomMapResponseSchema defines model for roomMapResponseSchema.
 type RoomMapResponseSchema struct {
@@ -11544,6 +11695,78 @@ type WorkspaceNotificationReadSchema struct {
 	Success bool   `json:"success"`
 }
 
+// WorkspaceReminderCreateInput defines model for workspaceReminderCreateInput.
+type WorkspaceReminderCreateInput struct {
+	// EndDate Inclusive local date. Null means no end date.
+	EndDate   *openapi_types.Date `json:"endDate"`
+	Frequency ReminderFrequency   `json:"frequency"`
+	Paused    bool                `json:"paused"`
+
+	// RequestId A client UUID. Reuse for the same creation request on retry.
+	RequestId openapi_types.UUID `json:"requestId"`
+	Text      string             `json:"text"`
+	TimeOfDay string             `json:"timeOfDay"`
+
+	// Timezone IANA time zone, for example Asia/Shanghai.
+	Timezone string `json:"timezone"`
+
+	// Weekday Sunday is 0. Required for weekly rules, null for daily rules.
+	Weekday *int32 `json:"weekday"`
+}
+
+// WorkspaceReminderDeleted defines model for workspaceReminderDeleted.
+type WorkspaceReminderDeleted struct {
+	Id      int32 `json:"id"`
+	Success bool  `json:"success"`
+}
+
+// WorkspaceReminderPage defines model for workspaceReminderPage.
+type WorkspaceReminderPage struct {
+	Data       []WorkspaceReminderSchema `json:"data"`
+	Pagination struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+}
+
+// WorkspaceReminderSchema defines model for workspaceReminderSchema.
+type WorkspaceReminderSchema struct {
+	// EndDate Inclusive local date. Null means no end date.
+	EndDate   *openapi_types.Date `json:"endDate"`
+	Frequency ReminderFrequency   `json:"frequency"`
+	Id        int32               `json:"id"`
+	NextAt    *time.Time          `json:"nextAt"`
+	Paused    bool                `json:"paused"`
+	Text      string              `json:"text"`
+	TimeOfDay string              `json:"timeOfDay"`
+
+	// Timezone IANA time zone, for example Asia/Shanghai.
+	Timezone string `json:"timezone"`
+	Version  int32  `json:"version"`
+
+	// Weekday Sunday is 0. Required for weekly rules, null for daily rules.
+	Weekday *int32 `json:"weekday"`
+}
+
+// WorkspaceReminderUpdateInput defines model for workspaceReminderUpdateInput.
+type WorkspaceReminderUpdateInput struct {
+	// EndDate Inclusive local date. Null means no end date.
+	EndDate   *openapi_types.Date `json:"endDate"`
+	Frequency ReminderFrequency   `json:"frequency"`
+	Paused    bool                `json:"paused"`
+	Text      string              `json:"text"`
+	TimeOfDay string              `json:"timeOfDay"`
+
+	// Timezone IANA time zone, for example Asia/Shanghai.
+	Timezone string `json:"timezone"`
+	Version  int32  `json:"version"`
+
+	// Weekday Sunday is 0. Required for weekly rules, null for daily rules.
+	Weekday *int32 `json:"weekday"`
+}
+
 // YoungEventDetailSchema defines model for youngEventDetailSchema.
 type YoungEventDetailSchema struct {
 	ActivityLevel          *string    `json:"activityLevel"`
@@ -12465,6 +12688,15 @@ type GetApiWorkspaceNotificationsParamsUnread string
 // GetApiWorkspaceNotificationsParamsDelivery defines parameters for GetApiWorkspaceNotifications.
 type GetApiWorkspaceNotificationsParamsDelivery string
 
+// GetQQNotificationDeliveriesParams defines parameters for GetQQNotificationDeliveries.
+type GetQQNotificationDeliveriesParams struct {
+	Page     *int64 `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *int64 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// LegacyChangesSince Original academic-change consent time of an existing QQ binding. Ignored after the first channel save. Omitting this excludes change notices by default.
+	LegacyChangesSince *time.Time `form:"legacyChangesSince,omitempty" json:"legacyChangesSince,omitempty"`
+}
+
 // WorkspaceOverviewGetParams defines parameters for WorkspaceOverviewGet.
 type WorkspaceOverviewGetParams struct {
 	AtTime             *string                           `form:"atTime,omitempty" json:"atTime,omitempty"`
@@ -12484,6 +12716,17 @@ type GetApiWorkspaceOverviewActionableParams struct {
 
 // GetApiWorkspaceOverviewActionableParamsLocale defines parameters for GetApiWorkspaceOverviewActionable.
 type GetApiWorkspaceOverviewActionableParamsLocale string
+
+// ListWorkspaceRemindersParams defines parameters for ListWorkspaceReminders.
+type ListWorkspaceRemindersParams struct {
+	Page     *int64 `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *int64 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+}
+
+// DeleteWorkspaceReminderParams defines parameters for DeleteWorkspaceReminder.
+type DeleteWorkspaceReminderParams struct {
+	Version int32 `form:"version" json:"version"`
+}
 
 // WorkspaceScheduleListParams defines parameters for WorkspaceScheduleList.
 type WorkspaceScheduleListParams struct {
@@ -12624,6 +12867,15 @@ type WorkspaceLinkPinSetFormdataRequestBody = WorkspaceLinkPinRequestSchema
 
 // WorkspaceLinkPinBatchSetJSONRequestBody defines body for WorkspaceLinkPinBatchSet for application/json ContentType.
 type WorkspaceLinkPinBatchSetJSONRequestBody = WorkspaceLinkPinBatchRequestSchema
+
+// SetNotificationPreferenceJSONRequestBody defines body for SetNotificationPreference for application/json ContentType.
+type SetNotificationPreferenceJSONRequestBody = NotificationPreferenceInput
+
+// CreateWorkspaceReminderJSONRequestBody defines body for CreateWorkspaceReminder for application/json ContentType.
+type CreateWorkspaceReminderJSONRequestBody = WorkspaceReminderCreateInput
+
+// UpdateWorkspaceReminderJSONRequestBody defines body for UpdateWorkspaceReminder for application/json ContentType.
+type UpdateWorkspaceReminderJSONRequestBody = WorkspaceReminderUpdateInput
 
 // DeleteApiWorkspaceSubscriptionsJSONRequestBody defines body for DeleteApiWorkspaceSubscriptions for application/json ContentType.
 type DeleteApiWorkspaceSubscriptionsJSONRequestBody = CalendarSubscriptionRemoveRequestSchema
@@ -17796,10 +18048,42 @@ type ClientInterface interface {
 	// Corresponds with POST /api/workspace/link-pins/batch (the `WorkspaceLinkPinBatchSet` operationId).
 	WorkspaceLinkPinBatchSet(ctx context.Context, body WorkspaceLinkPinBatchSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetNotificationPreferences Read notification preferences
+	//
+	// Corresponds with GET /api/workspace/notification-preferences (the `GetNotificationPreferences` operationId).
+	GetNotificationPreferences(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetNotificationPreferenceWithBody Replace categories on one channel
+	//
+	// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+	SetNotificationPreferenceWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetNotificationPreference Replace categories on one channel
+	//
+	// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+	SetNotificationPreference(ctx context.Context, body SetNotificationPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetApiWorkspaceNotifications List personal campus notifications
+	//
+	// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
 	//
 	// Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
 	GetApiWorkspaceNotifications(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetQQNotificationDeliveries List pending QQ deliveries
+	//
+	// For a linked private QQ channel. Filters unread actionable notices before pagination. Also accepts legacy workspace.schedule, workspace.exam, workspace.homework, workspace.todo or workspace.young-notification read grants, limited to those sources. Only unified inbox readers can receive academic changes. Reading recurring content additionally requires workspace.reminder:read. Channel preferences require workspace.notification-preference:read.
+	//
+	// Corresponds with GET /api/workspace/notifications/qq (the `GetQQNotificationDeliveries` operationId).
+	GetQQNotificationDeliveries(ctx context.Context, params *GetQQNotificationDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostApiWorkspaceNotificationsIdRead Mark one campus notification read
 	//
@@ -17815,6 +18099,44 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/workspace/overview/actionable (the `GetApiWorkspaceOverviewActionable` operationId).
 	GetApiWorkspaceOverviewActionable(ctx context.Context, params *GetApiWorkspaceOverviewActionableParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListWorkspaceReminders List personal recurring reminders
+	//
+	// Corresponds with GET /api/workspace/reminders (the `ListWorkspaceReminders` operationId).
+	ListWorkspaceReminders(ctx context.Context, params *ListWorkspaceRemindersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateWorkspaceReminderWithBody Create a personal recurring reminder
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+	CreateWorkspaceReminderWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateWorkspaceReminder Create a personal recurring reminder
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+	CreateWorkspaceReminder(ctx context.Context, body CreateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteWorkspaceReminder Delete a recurring reminder and its inbox history
+	//
+	// Corresponds with DELETE /api/workspace/reminders/{id} (the `DeleteWorkspaceReminder` operationId).
+	DeleteWorkspaceReminder(ctx context.Context, id int32, params *DeleteWorkspaceReminderParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateWorkspaceReminderWithBody Replace or pause a recurring reminder
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+	UpdateWorkspaceReminderWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateWorkspaceReminder Replace or pause a recurring reminder
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+	UpdateWorkspaceReminder(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WorkspaceScheduleList List schedules across the current user's subscribed sections
 	//
@@ -20220,11 +20542,83 @@ func (c *Client) WorkspaceLinkPinBatchSet(ctx context.Context, body WorkspaceLin
 	return c.Client.Do(req)
 }
 
+// GetNotificationPreferences Read notification preferences
+//
+// Corresponds with GET /api/workspace/notification-preferences (the `GetNotificationPreferences` operationId).
+func (c *Client) GetNotificationPreferences(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetNotificationPreferencesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetNotificationPreferenceWithBody Replace categories on one channel
+//
+// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+func (c *Client) SetNotificationPreferenceWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetNotificationPreferenceRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetNotificationPreference Replace categories on one channel
+//
+// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+func (c *Client) SetNotificationPreference(ctx context.Context, body SetNotificationPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetNotificationPreferenceRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetApiWorkspaceNotifications List personal campus notifications
+//
+// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
 //
 // Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
 func (c *Client) GetApiWorkspaceNotifications(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetApiWorkspaceNotificationsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetQQNotificationDeliveries List pending QQ deliveries
+//
+// For a linked private QQ channel. Filters unread actionable notices before pagination. Also accepts legacy workspace.schedule, workspace.exam, workspace.homework, workspace.todo or workspace.young-notification read grants, limited to those sources. Only unified inbox readers can receive academic changes. Reading recurring content additionally requires workspace.reminder:read. Channel preferences require workspace.notification-preference:read.
+//
+// Corresponds with GET /api/workspace/notifications/qq (the `GetQQNotificationDeliveries` operationId).
+func (c *Client) GetQQNotificationDeliveries(ctx context.Context, params *GetQQNotificationDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetQQNotificationDeliveriesRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -20270,6 +20664,104 @@ func (c *Client) WorkspaceOverviewGet(ctx context.Context, params *WorkspaceOver
 // Corresponds with GET /api/workspace/overview/actionable (the `GetApiWorkspaceOverviewActionable` operationId).
 func (c *Client) GetApiWorkspaceOverviewActionable(ctx context.Context, params *GetApiWorkspaceOverviewActionableParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetApiWorkspaceOverviewActionableRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListWorkspaceReminders List personal recurring reminders
+//
+// Corresponds with GET /api/workspace/reminders (the `ListWorkspaceReminders` operationId).
+func (c *Client) ListWorkspaceReminders(ctx context.Context, params *ListWorkspaceRemindersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListWorkspaceRemindersRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateWorkspaceReminderWithBody Create a personal recurring reminder
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+func (c *Client) CreateWorkspaceReminderWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateWorkspaceReminderRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateWorkspaceReminder Create a personal recurring reminder
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+func (c *Client) CreateWorkspaceReminder(ctx context.Context, body CreateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateWorkspaceReminderRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteWorkspaceReminder Delete a recurring reminder and its inbox history
+//
+// Corresponds with DELETE /api/workspace/reminders/{id} (the `DeleteWorkspaceReminder` operationId).
+func (c *Client) DeleteWorkspaceReminder(ctx context.Context, id int32, params *DeleteWorkspaceReminderParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteWorkspaceReminderRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateWorkspaceReminderWithBody Replace or pause a recurring reminder
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+func (c *Client) UpdateWorkspaceReminderWithBody(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateWorkspaceReminderRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateWorkspaceReminder Replace or pause a recurring reminder
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+func (c *Client) UpdateWorkspaceReminder(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateWorkspaceReminderRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -27572,6 +28064,73 @@ func NewWorkspaceLinkPinBatchSetRequestWithBody(server string, contentType strin
 	return req, nil
 }
 
+// NewGetNotificationPreferencesRequest constructs an http.Request for the GetNotificationPreferences method
+func NewGetNotificationPreferencesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/notification-preferences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetNotificationPreferenceRequest calls the generic SetNotificationPreference builder with application/json body
+func NewSetNotificationPreferenceRequest(server string, body SetNotificationPreferenceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetNotificationPreferenceRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetNotificationPreferenceRequestWithBody constructs an http.Request for the SetNotificationPreference method, with any body, and a specified content type
+func NewSetNotificationPreferenceRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/notification-preferences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetApiWorkspaceNotificationsRequest constructs an http.Request for the GetApiWorkspaceNotifications method
 func NewGetApiWorkspaceNotificationsRequest(server string, params *GetApiWorkspaceNotificationsParams) (*http.Request, error) {
 	var err error
@@ -27639,6 +28198,84 @@ func NewGetApiWorkspaceNotificationsRequest(server string, params *GetApiWorkspa
 		if params.Delivery != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "delivery", *params.Delivery, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetQQNotificationDeliveriesRequest constructs an http.Request for the GetQQNotificationDeliveries method
+func NewGetQQNotificationDeliveriesRequest(server string, params *GetQQNotificationDeliveriesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/notifications/qq")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.LegacyChangesSince != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "legacyChangesSince", *params.LegacyChangesSince, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -27848,6 +28485,216 @@ func NewGetApiWorkspaceOverviewActionableRequest(server string, params *GetApiWo
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListWorkspaceRemindersRequest constructs an http.Request for the ListWorkspaceReminders method
+func NewListWorkspaceRemindersRequest(server string, params *ListWorkspaceRemindersParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/reminders")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateWorkspaceReminderRequest calls the generic CreateWorkspaceReminder builder with application/json body
+func NewCreateWorkspaceReminderRequest(server string, body CreateWorkspaceReminderJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateWorkspaceReminderRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateWorkspaceReminderRequestWithBody constructs an http.Request for the CreateWorkspaceReminder method, with any body, and a specified content type
+func NewCreateWorkspaceReminderRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/reminders")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteWorkspaceReminderRequest constructs an http.Request for the DeleteWorkspaceReminder method
+func NewDeleteWorkspaceReminderRequest(server string, id int32, params *DeleteWorkspaceReminderParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/reminders/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "version", params.Version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateWorkspaceReminderRequest calls the generic UpdateWorkspaceReminder builder with application/json body
+func NewUpdateWorkspaceReminderRequest(server string, id int32, body UpdateWorkspaceReminderJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateWorkspaceReminderRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateWorkspaceReminderRequestWithBody constructs an http.Request for the UpdateWorkspaceReminder method, with any body, and a specified content type
+func NewUpdateWorkspaceReminderRequestWithBody(server string, id int32, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/reminders/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -30358,12 +31205,48 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/workspace/link-pins/batch (the `WorkspaceLinkPinBatchSet` operationId).
 	WorkspaceLinkPinBatchSetWithResponse(ctx context.Context, body WorkspaceLinkPinBatchSetJSONRequestBody, reqEditors ...RequestEditorFn) (*WorkspaceLinkPinBatchSetResponse, error)
 
+	// GetNotificationPreferencesWithResponse Read notification preferences
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/notification-preferences (the `GetNotificationPreferences` operationId).
+	GetNotificationPreferencesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetNotificationPreferencesResponse, error)
+
+	// SetNotificationPreferenceWithBodyWithResponse Replace categories on one channel
+	//
+	// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+	SetNotificationPreferenceWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetNotificationPreferenceResponse, error)
+
+	// SetNotificationPreferenceWithResponse Replace categories on one channel
+	//
+	// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+	SetNotificationPreferenceWithResponse(ctx context.Context, body SetNotificationPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*SetNotificationPreferenceResponse, error)
+
 	// GetApiWorkspaceNotificationsWithResponse List personal campus notifications
+	//
+	// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
 	GetApiWorkspaceNotificationsWithResponse(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*GetApiWorkspaceNotificationsResponse, error)
+
+	// GetQQNotificationDeliveriesWithResponse List pending QQ deliveries
+	//
+	// For a linked private QQ channel. Filters unread actionable notices before pagination. Also accepts legacy workspace.schedule, workspace.exam, workspace.homework, workspace.todo or workspace.young-notification read grants, limited to those sources. Only unified inbox readers can receive academic changes. Reading recurring content additionally requires workspace.reminder:read. Channel preferences require workspace.notification-preference:read.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/notifications/qq (the `GetQQNotificationDeliveries` operationId).
+	GetQQNotificationDeliveriesWithResponse(ctx context.Context, params *GetQQNotificationDeliveriesParams, reqEditors ...RequestEditorFn) (*GetQQNotificationDeliveriesResponse, error)
 
 	// PostApiWorkspaceNotificationsIdReadWithResponse Mark one campus notification read
 	//
@@ -30385,6 +31268,48 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/workspace/overview/actionable (the `GetApiWorkspaceOverviewActionable` operationId).
 	GetApiWorkspaceOverviewActionableWithResponse(ctx context.Context, params *GetApiWorkspaceOverviewActionableParams, reqEditors ...RequestEditorFn) (*GetApiWorkspaceOverviewActionableResponse, error)
+
+	// ListWorkspaceRemindersWithResponse List personal recurring reminders
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/reminders (the `ListWorkspaceReminders` operationId).
+	ListWorkspaceRemindersWithResponse(ctx context.Context, params *ListWorkspaceRemindersParams, reqEditors ...RequestEditorFn) (*ListWorkspaceRemindersResponse, error)
+
+	// CreateWorkspaceReminderWithBodyWithResponse Create a personal recurring reminder
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+	CreateWorkspaceReminderWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateWorkspaceReminderResponse, error)
+
+	// CreateWorkspaceReminderWithResponse Create a personal recurring reminder
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+	CreateWorkspaceReminderWithResponse(ctx context.Context, body CreateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateWorkspaceReminderResponse, error)
+
+	// DeleteWorkspaceReminderWithResponse Delete a recurring reminder and its inbox history
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/workspace/reminders/{id} (the `DeleteWorkspaceReminder` operationId).
+	DeleteWorkspaceReminderWithResponse(ctx context.Context, id int32, params *DeleteWorkspaceReminderParams, reqEditors ...RequestEditorFn) (*DeleteWorkspaceReminderResponse, error)
+
+	// UpdateWorkspaceReminderWithBodyWithResponse Replace or pause a recurring reminder
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+	UpdateWorkspaceReminderWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error)
+
+	// UpdateWorkspaceReminderWithResponse Replace or pause a recurring reminder
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+	UpdateWorkspaceReminderWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error)
 
 	// WorkspaceScheduleListWithResponse List schedules across the current user's subscribed sections
 	//
@@ -37521,6 +38446,137 @@ func (r WorkspaceLinkPinBatchSetResponse) ContentType() string {
 	return ""
 }
 
+type GetNotificationPreferencesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NotificationPreferencesSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetNotificationPreferencesResponse) GetJSON200() *NotificationPreferencesSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetNotificationPreferencesResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetNotificationPreferencesResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r GetNotificationPreferencesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetNotificationPreferencesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetNotificationPreferencesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetNotificationPreferencesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SetNotificationPreferenceResponse429Headers the declared response headers of an HTTP 429 response for SetNotificationPreference
+type SetNotificationPreferenceResponse429Headers struct {
+	RetryAfter *int
+}
+
+type SetNotificationPreferenceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NotificationPreferenceSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SetNotificationPreferenceResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetNotificationPreferenceResponse) GetJSON200() *NotificationPreferenceSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SetNotificationPreferenceResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SetNotificationPreferenceResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SetNotificationPreferenceResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SetNotificationPreferenceResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r SetNotificationPreferenceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetNotificationPreferenceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetNotificationPreferenceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetNotificationPreferenceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetApiWorkspaceNotificationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -37570,6 +38626,61 @@ func (r GetApiWorkspaceNotificationsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetApiWorkspaceNotificationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetQQNotificationDeliveriesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *QqNotificationDeliveryPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetQQNotificationDeliveriesResponse) GetJSON200() *QqNotificationDeliveryPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetQQNotificationDeliveriesResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetQQNotificationDeliveriesResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r GetQQNotificationDeliveriesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetQQNotificationDeliveriesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetQQNotificationDeliveriesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetQQNotificationDeliveriesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -37763,6 +38874,303 @@ func (r GetApiWorkspaceOverviewActionableResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetApiWorkspaceOverviewActionableResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListWorkspaceRemindersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceReminderPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListWorkspaceRemindersResponse) GetJSON200() *WorkspaceReminderPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListWorkspaceRemindersResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListWorkspaceRemindersResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r ListWorkspaceRemindersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListWorkspaceRemindersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListWorkspaceRemindersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListWorkspaceRemindersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// CreateWorkspaceReminderResponse429Headers the declared response headers of an HTTP 429 response for CreateWorkspaceReminder
+type CreateWorkspaceReminderResponse429Headers struct {
+	RetryAfter *int
+}
+
+type CreateWorkspaceReminderResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceReminderSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *CreateWorkspaceReminderResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateWorkspaceReminderResponse) GetJSON200() *WorkspaceReminderSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateWorkspaceReminderResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateWorkspaceReminderResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateWorkspaceReminderResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateWorkspaceReminderResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateWorkspaceReminderResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateWorkspaceReminderResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateWorkspaceReminderResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateWorkspaceReminderResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// DeleteWorkspaceReminderResponse429Headers the declared response headers of an HTTP 429 response for DeleteWorkspaceReminder
+type DeleteWorkspaceReminderResponse429Headers struct {
+	RetryAfter *int
+}
+
+type DeleteWorkspaceReminderResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceReminderDeleted
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *DeleteWorkspaceReminderResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteWorkspaceReminderResponse) GetJSON200() *WorkspaceReminderDeleted {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteWorkspaceReminderResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteWorkspaceReminderResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteWorkspaceReminderResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteWorkspaceReminderResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteWorkspaceReminderResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteWorkspaceReminderResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteWorkspaceReminderResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteWorkspaceReminderResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteWorkspaceReminderResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// UpdateWorkspaceReminderResponse429Headers the declared response headers of an HTTP 429 response for UpdateWorkspaceReminder
+type UpdateWorkspaceReminderResponse429Headers struct {
+	RetryAfter *int
+}
+
+type UpdateWorkspaceReminderResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceReminderSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *UpdateWorkspaceReminderResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateWorkspaceReminderResponse) GetJSON200() *WorkspaceReminderSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateWorkspaceReminderResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateWorkspaceReminderResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateWorkspaceReminderResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateWorkspaceReminderResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateWorkspaceReminderResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateWorkspaceReminderResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateWorkspaceReminderResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateWorkspaceReminderResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateWorkspaceReminderResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -41818,7 +43226,52 @@ func (c *ClientWithResponses) WorkspaceLinkPinBatchSetWithResponse(ctx context.C
 	return ParseWorkspaceLinkPinBatchSetResponse(rsp)
 }
 
+// GetNotificationPreferencesWithResponse Read notification preferences
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/notification-preferences (the `GetNotificationPreferences` operationId).
+func (c *ClientWithResponses) GetNotificationPreferencesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetNotificationPreferencesResponse, error) {
+	rsp, err := c.GetNotificationPreferences(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetNotificationPreferencesResponse(rsp)
+}
+
+// SetNotificationPreferenceWithBodyWithResponse Replace categories on one channel
+//
+// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+func (c *ClientWithResponses) SetNotificationPreferenceWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetNotificationPreferenceResponse, error) {
+	rsp, err := c.SetNotificationPreferenceWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetNotificationPreferenceResponse(rsp)
+}
+
+// SetNotificationPreferenceWithResponse Replace categories on one channel
+//
+// An empty array silences that channel. QQ changes start when explicitly enabled. iOS choices are stored for future delivery only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/notification-preferences (the `SetNotificationPreference` operationId).
+func (c *ClientWithResponses) SetNotificationPreferenceWithResponse(ctx context.Context, body SetNotificationPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*SetNotificationPreferenceResponse, error) {
+	rsp, err := c.SetNotificationPreference(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetNotificationPreferenceResponse(rsp)
+}
+
 // GetApiWorkspaceNotificationsWithResponse List personal campus notifications
+//
+// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -41829,6 +43282,21 @@ func (c *ClientWithResponses) GetApiWorkspaceNotificationsWithResponse(ctx conte
 		return nil, err
 	}
 	return ParseGetApiWorkspaceNotificationsResponse(rsp)
+}
+
+// GetQQNotificationDeliveriesWithResponse List pending QQ deliveries
+//
+// For a linked private QQ channel. Filters unread actionable notices before pagination. Also accepts legacy workspace.schedule, workspace.exam, workspace.homework, workspace.todo or workspace.young-notification read grants, limited to those sources. Only unified inbox readers can receive academic changes. Reading recurring content additionally requires workspace.reminder:read. Channel preferences require workspace.notification-preference:read.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/notifications/qq (the `GetQQNotificationDeliveries` operationId).
+func (c *ClientWithResponses) GetQQNotificationDeliveriesWithResponse(ctx context.Context, params *GetQQNotificationDeliveriesParams, reqEditors ...RequestEditorFn) (*GetQQNotificationDeliveriesResponse, error) {
+	rsp, err := c.GetQQNotificationDeliveries(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetQQNotificationDeliveriesResponse(rsp)
 }
 
 // PostApiWorkspaceNotificationsIdReadWithResponse Mark one campus notification read
@@ -41868,6 +43336,84 @@ func (c *ClientWithResponses) GetApiWorkspaceOverviewActionableWithResponse(ctx 
 		return nil, err
 	}
 	return ParseGetApiWorkspaceOverviewActionableResponse(rsp)
+}
+
+// ListWorkspaceRemindersWithResponse List personal recurring reminders
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/reminders (the `ListWorkspaceReminders` operationId).
+func (c *ClientWithResponses) ListWorkspaceRemindersWithResponse(ctx context.Context, params *ListWorkspaceRemindersParams, reqEditors ...RequestEditorFn) (*ListWorkspaceRemindersResponse, error) {
+	rsp, err := c.ListWorkspaceReminders(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListWorkspaceRemindersResponse(rsp)
+}
+
+// CreateWorkspaceReminderWithBodyWithResponse Create a personal recurring reminder
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+func (c *ClientWithResponses) CreateWorkspaceReminderWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateWorkspaceReminderResponse, error) {
+	rsp, err := c.CreateWorkspaceReminderWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateWorkspaceReminderResponse(rsp)
+}
+
+// CreateWorkspaceReminderWithResponse Create a personal recurring reminder
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+func (c *ClientWithResponses) CreateWorkspaceReminderWithResponse(ctx context.Context, body CreateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateWorkspaceReminderResponse, error) {
+	rsp, err := c.CreateWorkspaceReminder(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateWorkspaceReminderResponse(rsp)
+}
+
+// DeleteWorkspaceReminderWithResponse Delete a recurring reminder and its inbox history
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/workspace/reminders/{id} (the `DeleteWorkspaceReminder` operationId).
+func (c *ClientWithResponses) DeleteWorkspaceReminderWithResponse(ctx context.Context, id int32, params *DeleteWorkspaceReminderParams, reqEditors ...RequestEditorFn) (*DeleteWorkspaceReminderResponse, error) {
+	rsp, err := c.DeleteWorkspaceReminder(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteWorkspaceReminderResponse(rsp)
+}
+
+// UpdateWorkspaceReminderWithBodyWithResponse Replace or pause a recurring reminder
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+func (c *ClientWithResponses) UpdateWorkspaceReminderWithBodyWithResponse(ctx context.Context, id int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error) {
+	rsp, err := c.UpdateWorkspaceReminderWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateWorkspaceReminderResponse(rsp)
+}
+
+// UpdateWorkspaceReminderWithResponse Replace or pause a recurring reminder
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+func (c *ClientWithResponses) UpdateWorkspaceReminderWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error) {
+	rsp, err := c.UpdateWorkspaceReminder(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateWorkspaceReminderResponse(rsp)
 }
 
 // WorkspaceScheduleListWithResponse List schedules across the current user's subscribed sections
@@ -47903,6 +49449,113 @@ func ParseWorkspaceLinkPinBatchSetResponse(rsp *http.Response) (*WorkspaceLinkPi
 	return response, nil
 }
 
+// ParseGetNotificationPreferencesResponse parses an HTTP response from a GetNotificationPreferencesWithResponse call
+func ParseGetNotificationPreferencesResponse(rsp *http.Response) (*GetNotificationPreferencesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetNotificationPreferencesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NotificationPreferencesSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetNotificationPreferenceResponse parses an HTTP response from a SetNotificationPreferenceWithResponse call
+func ParseSetNotificationPreferenceResponse(rsp *http.Response) (*SetNotificationPreferenceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetNotificationPreferenceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NotificationPreferenceSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers SetNotificationPreferenceResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseGetApiWorkspaceNotificationsResponse parses an HTTP response from a GetApiWorkspaceNotificationsWithResponse call
 func ParseGetApiWorkspaceNotificationsResponse(rsp *http.Response) (*GetApiWorkspaceNotificationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -47919,6 +49572,46 @@ func ParseGetApiWorkspaceNotificationsResponse(rsp *http.Response) (*GetApiWorks
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest WorkspaceNotificationListSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetQQNotificationDeliveriesResponse parses an HTTP response from a GetQQNotificationDeliveriesWithResponse call
+func ParseGetQQNotificationDeliveriesResponse(rsp *http.Response) (*GetQQNotificationDeliveriesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetQQNotificationDeliveriesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest QqNotificationDeliveryPage
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48095,6 +49788,261 @@ func ParseGetApiWorkspaceOverviewActionableResponse(rsp *http.Response) (*GetApi
 		}
 		response.JSON401 = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParseListWorkspaceRemindersResponse parses an HTTP response from a ListWorkspaceRemindersWithResponse call
+func ParseListWorkspaceRemindersResponse(rsp *http.Response) (*ListWorkspaceRemindersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListWorkspaceRemindersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceReminderPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateWorkspaceReminderResponse parses an HTTP response from a CreateWorkspaceReminderWithResponse call
+func ParseCreateWorkspaceReminderResponse(rsp *http.Response) (*CreateWorkspaceReminderResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateWorkspaceReminderResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceReminderSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers CreateWorkspaceReminderResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseDeleteWorkspaceReminderResponse parses an HTTP response from a DeleteWorkspaceReminderWithResponse call
+func ParseDeleteWorkspaceReminderResponse(rsp *http.Response) (*DeleteWorkspaceReminderResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteWorkspaceReminderResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceReminderDeleted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers DeleteWorkspaceReminderResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseUpdateWorkspaceReminderResponse parses an HTTP response from a UpdateWorkspaceReminderWithResponse call
+func ParseUpdateWorkspaceReminderResponse(rsp *http.Response) (*UpdateWorkspaceReminderResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateWorkspaceReminderResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceReminderSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers UpdateWorkspaceReminderResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
 	}
 
 	return response, nil
