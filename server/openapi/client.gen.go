@@ -3921,6 +3921,42 @@ func (e WorkspaceExamListParamsLocale) Valid() bool {
 	}
 }
 
+// Defines values for GetApiWorkspaceNotificationsParamsUnread.
+const (
+	GetApiWorkspaceNotificationsParamsUnreadFalse GetApiWorkspaceNotificationsParamsUnread = "false"
+	GetApiWorkspaceNotificationsParamsUnreadTrue  GetApiWorkspaceNotificationsParamsUnread = "true"
+)
+
+// Valid indicates whether the value is a known member of the GetApiWorkspaceNotificationsParamsUnread enum.
+func (e GetApiWorkspaceNotificationsParamsUnread) Valid() bool {
+	switch e {
+	case GetApiWorkspaceNotificationsParamsUnreadFalse:
+		return true
+	case GetApiWorkspaceNotificationsParamsUnreadTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetApiWorkspaceNotificationsParamsDelivery.
+const (
+	GetApiWorkspaceNotificationsParamsDeliveryFalse GetApiWorkspaceNotificationsParamsDelivery = "false"
+	GetApiWorkspaceNotificationsParamsDeliveryTrue  GetApiWorkspaceNotificationsParamsDelivery = "true"
+)
+
+// Valid indicates whether the value is a known member of the GetApiWorkspaceNotificationsParamsDelivery enum.
+func (e GetApiWorkspaceNotificationsParamsDelivery) Valid() bool {
+	switch e {
+	case GetApiWorkspaceNotificationsParamsDeliveryFalse:
+		return true
+	case GetApiWorkspaceNotificationsParamsDeliveryTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkspaceOverviewGetParamsLocale.
 const (
 	WorkspaceOverviewGetParamsLocaleEnUs WorkspaceOverviewGetParamsLocale = "en-us"
@@ -11473,6 +11509,41 @@ type WorkspaceLinkPinResponseSchema struct {
 	PinnedSlugs    []string `json:"pinnedSlugs"`
 }
 
+// WorkspaceNotificationListSchema defines model for workspaceNotificationListSchema.
+type WorkspaceNotificationListSchema struct {
+	Data []struct {
+		Body        string     `json:"body"`
+		BodyEn      *string    `json:"bodyEn"`
+		CoveredAt   *time.Time `json:"coveredAt"`
+		CreatedAt   time.Time  `json:"createdAt"`
+		EndsAt      *time.Time `json:"endsAt"`
+		ExpiresAt   *time.Time `json:"expiresAt"`
+		Href        *string    `json:"href"`
+		Id          string     `json:"id"`
+		Kind        string     `json:"kind"`
+		Location    *string    `json:"location"`
+		OrganizerId *string    `json:"organizerId"`
+		ReadAt      *time.Time `json:"readAt"`
+		RoomCode    *string    `json:"roomCode"`
+		SourceId    *string    `json:"sourceId"`
+		StartsAt    *time.Time `json:"startsAt"`
+		Title       string     `json:"title"`
+		YoungId     *string    `json:"youngId"`
+	} `json:"data"`
+	Pagination struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+}
+
+// WorkspaceNotificationReadSchema defines model for workspaceNotificationReadSchema.
+type WorkspaceNotificationReadSchema struct {
+	Id      string `json:"id"`
+	Success bool   `json:"success"`
+}
+
 // YoungEventDetailSchema defines model for youngEventDetailSchema.
 type YoungEventDetailSchema struct {
 	ActivityLevel          *string    `json:"activityLevel"`
@@ -12377,6 +12448,22 @@ type GetSubscribedHomeworksParams struct {
 	// PageSize Number of items per page.
 	PageSize *int64 `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 }
+
+// GetApiWorkspaceNotificationsParams defines parameters for GetApiWorkspaceNotifications.
+type GetApiWorkspaceNotificationsParams struct {
+	Page     *int64                                    `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *int64                                    `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+	Unread   *GetApiWorkspaceNotificationsParamsUnread `form:"unread,omitempty" json:"unread,omitempty"`
+
+	// Delivery Return only actionable unread items for a linked channel. Changes expire from this selection after 24 hours. A non-null coveredAt identifies a countdown already included in a change at that time.
+	Delivery *GetApiWorkspaceNotificationsParamsDelivery `form:"delivery,omitempty" json:"delivery,omitempty"`
+}
+
+// GetApiWorkspaceNotificationsParamsUnread defines parameters for GetApiWorkspaceNotifications.
+type GetApiWorkspaceNotificationsParamsUnread string
+
+// GetApiWorkspaceNotificationsParamsDelivery defines parameters for GetApiWorkspaceNotifications.
+type GetApiWorkspaceNotificationsParamsDelivery string
 
 // WorkspaceOverviewGetParams defines parameters for WorkspaceOverviewGet.
 type WorkspaceOverviewGetParams struct {
@@ -17709,6 +17796,16 @@ type ClientInterface interface {
 	// Corresponds with POST /api/workspace/link-pins/batch (the `WorkspaceLinkPinBatchSet` operationId).
 	WorkspaceLinkPinBatchSet(ctx context.Context, body WorkspaceLinkPinBatchSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetApiWorkspaceNotifications List personal campus notifications
+	//
+	// Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
+	GetApiWorkspaceNotifications(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostApiWorkspaceNotificationsIdRead Mark one campus notification read
+	//
+	// Corresponds with POST /api/workspace/notifications/{id}/read (the `PostApiWorkspaceNotificationsIdRead` operationId).
+	PostApiWorkspaceNotificationsIdRead(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// WorkspaceOverviewGet Get a compact current-user overview for lightweight clients
 	//
 	// Corresponds with GET /api/workspace/overview (the `WorkspaceOverviewGet` operationId).
@@ -20113,6 +20210,36 @@ func (c *Client) WorkspaceLinkPinBatchSetWithBody(ctx context.Context, contentTy
 // Corresponds with POST /api/workspace/link-pins/batch (the `WorkspaceLinkPinBatchSet` operationId).
 func (c *Client) WorkspaceLinkPinBatchSet(ctx context.Context, body WorkspaceLinkPinBatchSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewWorkspaceLinkPinBatchSetRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetApiWorkspaceNotifications List personal campus notifications
+//
+// Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
+func (c *Client) GetApiWorkspaceNotifications(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetApiWorkspaceNotificationsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostApiWorkspaceNotificationsIdRead Mark one campus notification read
+//
+// Corresponds with POST /api/workspace/notifications/{id}/read (the `PostApiWorkspaceNotificationsIdRead` operationId).
+func (c *Client) PostApiWorkspaceNotificationsIdRead(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostApiWorkspaceNotificationsIdReadRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -27445,6 +27572,130 @@ func NewWorkspaceLinkPinBatchSetRequestWithBody(server string, contentType strin
 	return req, nil
 }
 
+// NewGetApiWorkspaceNotificationsRequest constructs an http.Request for the GetApiWorkspaceNotifications method
+func NewGetApiWorkspaceNotificationsRequest(server string, params *GetApiWorkspaceNotificationsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/notifications")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Unread != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "unread", *params.Unread, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Delivery != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "delivery", *params.Delivery, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostApiWorkspaceNotificationsIdReadRequest constructs an http.Request for the PostApiWorkspaceNotificationsIdRead method
+func NewPostApiWorkspaceNotificationsIdReadRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/notifications/%s/read", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewWorkspaceOverviewGetRequest constructs an http.Request for the WorkspaceOverviewGet method
 func NewWorkspaceOverviewGetRequest(server string, params *WorkspaceOverviewGetParams) (*http.Request, error) {
 	var err error
@@ -30106,6 +30357,20 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/workspace/link-pins/batch (the `WorkspaceLinkPinBatchSet` operationId).
 	WorkspaceLinkPinBatchSetWithResponse(ctx context.Context, body WorkspaceLinkPinBatchSetJSONRequestBody, reqEditors ...RequestEditorFn) (*WorkspaceLinkPinBatchSetResponse, error)
+
+	// GetApiWorkspaceNotificationsWithResponse List personal campus notifications
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
+	GetApiWorkspaceNotificationsWithResponse(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*GetApiWorkspaceNotificationsResponse, error)
+
+	// PostApiWorkspaceNotificationsIdReadWithResponse Mark one campus notification read
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/workspace/notifications/{id}/read (the `PostApiWorkspaceNotificationsIdRead` operationId).
+	PostApiWorkspaceNotificationsIdReadWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PostApiWorkspaceNotificationsIdReadResponse, error)
 
 	// WorkspaceOverviewGetWithResponse Get a compact current-user overview for lightweight clients
 	//
@@ -37256,6 +37521,144 @@ func (r WorkspaceLinkPinBatchSetResponse) ContentType() string {
 	return ""
 }
 
+type GetApiWorkspaceNotificationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceNotificationListSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetApiWorkspaceNotificationsResponse) GetJSON200() *WorkspaceNotificationListSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetApiWorkspaceNotificationsResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetApiWorkspaceNotificationsResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r GetApiWorkspaceNotificationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetApiWorkspaceNotificationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetApiWorkspaceNotificationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetApiWorkspaceNotificationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PostApiWorkspaceNotificationsIdReadResponse429Headers the declared response headers of an HTTP 429 response for PostApiWorkspaceNotificationsIdRead
+type PostApiWorkspaceNotificationsIdReadResponse429Headers struct {
+	RetryAfter *int
+}
+
+// PostApiWorkspaceNotificationsIdReadResponse503Headers the declared response headers of an HTTP 503 response for PostApiWorkspaceNotificationsIdRead
+type PostApiWorkspaceNotificationsIdReadResponse503Headers struct {
+	RetryAfter *int
+}
+
+type PostApiWorkspaceNotificationsIdReadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkspaceNotificationReadSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PostApiWorkspaceNotificationsIdReadResponse429Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *PostApiWorkspaceNotificationsIdReadResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostApiWorkspaceNotificationsIdReadResponse) GetJSON200() *WorkspaceNotificationReadSchema {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostApiWorkspaceNotificationsIdReadResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostApiWorkspaceNotificationsIdReadResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostApiWorkspaceNotificationsIdReadResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostApiWorkspaceNotificationsIdReadResponse) GetJSON503() *OpenApiErrorSchema {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostApiWorkspaceNotificationsIdReadResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostApiWorkspaceNotificationsIdReadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostApiWorkspaceNotificationsIdReadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostApiWorkspaceNotificationsIdReadResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type WorkspaceOverviewGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -41413,6 +41816,32 @@ func (c *ClientWithResponses) WorkspaceLinkPinBatchSetWithResponse(ctx context.C
 		return nil, err
 	}
 	return ParseWorkspaceLinkPinBatchSetResponse(rsp)
+}
+
+// GetApiWorkspaceNotificationsWithResponse List personal campus notifications
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
+func (c *ClientWithResponses) GetApiWorkspaceNotificationsWithResponse(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*GetApiWorkspaceNotificationsResponse, error) {
+	rsp, err := c.GetApiWorkspaceNotifications(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetApiWorkspaceNotificationsResponse(rsp)
+}
+
+// PostApiWorkspaceNotificationsIdReadWithResponse Mark one campus notification read
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/workspace/notifications/{id}/read (the `PostApiWorkspaceNotificationsIdRead` operationId).
+func (c *ClientWithResponses) PostApiWorkspaceNotificationsIdReadWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PostApiWorkspaceNotificationsIdReadResponse, error) {
+	rsp, err := c.PostApiWorkspaceNotificationsIdRead(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostApiWorkspaceNotificationsIdReadResponse(rsp)
 }
 
 // WorkspaceOverviewGetWithResponse Get a compact current-user overview for lightweight clients
@@ -47461,6 +47890,123 @@ func ParseWorkspaceLinkPinBatchSetResponse(rsp *http.Response) (*WorkspaceLinkPi
 		response.Headers429 = &headers
 	case rsp.StatusCode == 503:
 		var headers WorkspaceLinkPinBatchSetResponse503Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetApiWorkspaceNotificationsResponse parses an HTTP response from a GetApiWorkspaceNotificationsWithResponse call
+func ParseGetApiWorkspaceNotificationsResponse(rsp *http.Response) (*GetApiWorkspaceNotificationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetApiWorkspaceNotificationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceNotificationListSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostApiWorkspaceNotificationsIdReadResponse parses an HTTP response from a PostApiWorkspaceNotificationsIdReadWithResponse call
+func ParsePostApiWorkspaceNotificationsIdReadResponse(rsp *http.Response) (*PostApiWorkspaceNotificationsIdReadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostApiWorkspaceNotificationsIdReadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkspaceNotificationReadSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PostApiWorkspaceNotificationsIdReadResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	case rsp.StatusCode == 503:
+		var headers PostApiWorkspaceNotificationsIdReadResponse503Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
 			var value int
 			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
