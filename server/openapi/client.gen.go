@@ -3390,6 +3390,45 @@ func (e TodosListResponseSchema1DataPriority) Valid() bool {
 	}
 }
 
+// Defines values for WeatherReminderSchemaDailyCampus.
+const (
+	WeatherReminderSchemaDailyCampusBoth       WeatherReminderSchemaDailyCampus = "both"
+	WeatherReminderSchemaDailyCampusUstcGaoxin WeatherReminderSchemaDailyCampus = "ustc-gaoxin"
+	WeatherReminderSchemaDailyCampusUstcMain   WeatherReminderSchemaDailyCampus = "ustc-main"
+)
+
+// Valid indicates whether the value is a known member of the WeatherReminderSchemaDailyCampus enum.
+func (e WeatherReminderSchemaDailyCampus) Valid() bool {
+	switch e {
+	case WeatherReminderSchemaDailyCampusBoth:
+		return true
+	case WeatherReminderSchemaDailyCampusUstcGaoxin:
+		return true
+	case WeatherReminderSchemaDailyCampusUstcMain:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WeatherReminderSchemaRainCampus.
+const (
+	WeatherReminderSchemaRainCampusUstcGaoxin WeatherReminderSchemaRainCampus = "ustc-gaoxin"
+	WeatherReminderSchemaRainCampusUstcMain   WeatherReminderSchemaRainCampus = "ustc-main"
+)
+
+// Valid indicates whether the value is a known member of the WeatherReminderSchemaRainCampus enum.
+func (e WeatherReminderSchemaRainCampus) Valid() bool {
+	switch e {
+	case WeatherReminderSchemaRainCampusUstcGaoxin:
+		return true
+	case WeatherReminderSchemaRainCampusUstcMain:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WeatherSnapshotResponseSchemaCurrentSource.
 const (
 	WeatherSnapshotResponseSchemaCurrentSourceAmap      WeatherSnapshotResponseSchemaCurrentSource = "amap"
@@ -10534,7 +10573,7 @@ type PublicPublicationDetailSchema struct {
 	Id              string                                       `json:"id"`
 	PublicationType PublicPublicationDetailSchemaPublicationType `json:"publicationType"`
 
-	// RenderedBodyHtml Sanitized Markdown HTML with revision image metadata and plain-text captions in source order. Empty when bodyMarkdown is unavailable.
+	// RenderedBodyHtml Sanitized Markdown HTML with image metadata, plain-text captions, table layout and links to verified attachments in source order. Empty when bodyMarkdown is unavailable.
 	RenderedBodyHtml string `json:"renderedBodyHtml"`
 	Revision         struct {
 		Author            *string `json:"author"`
@@ -10637,7 +10676,7 @@ type PublicPublicationWithTopicsSchema struct {
 	Id              string                                           `json:"id"`
 	PublicationType PublicPublicationWithTopicsSchemaPublicationType `json:"publicationType"`
 
-	// RenderedBodyHtml Sanitized Markdown HTML with revision image metadata and plain-text captions in source order. Empty when bodyMarkdown is unavailable.
+	// RenderedBodyHtml Sanitized Markdown HTML with image metadata, plain-text captions, table layout and links to verified attachments in source order. Empty when bodyMarkdown is unavailable.
 	RenderedBodyHtml string `json:"renderedBodyHtml"`
 	Revision         struct {
 		Author            *string `json:"author"`
@@ -11059,6 +11098,52 @@ type QqNotificationDeliveryPage struct {
 		StartsAt    *time.Time `json:"startsAt"`
 		Title       string     `json:"title"`
 		YoungId     *string    `json:"youngId"`
+	} `json:"data"`
+	NextReminderAt *time.Time `json:"nextReminderAt"`
+	Pagination     struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+
+	// Preference QQ preference when authorized. A null value preserves local switches for older grants.
+	Preference *struct {
+		Categories   []NotificationCategory `json:"categories"`
+		ChangesSince *time.Time             `json:"changesSince"`
+		Channel      NotificationChannel    `json:"channel"`
+
+		// Version Use the returned channel version. Zero is an unconfigured channel.
+		Version int32 `json:"version"`
+	} `json:"preference"`
+}
+
+// QqWeatherDeliveryPage defines model for qqWeatherDeliveryPage.
+type QqWeatherDeliveryPage struct {
+	Data []struct {
+		Body      string     `json:"body"`
+		BodyEn    *string    `json:"bodyEn"`
+		CoveredAt *time.Time `json:"coveredAt"`
+		CreatedAt time.Time  `json:"createdAt"`
+		EndsAt    *time.Time `json:"endsAt"`
+
+		// ExamJwId Exact school exam ID for matching older delivery receipts when an exam row is rebuilt. Only set for exam_start.
+		ExamJwId    *string    `json:"examJwId"`
+		ExpiresAt   *time.Time `json:"expiresAt"`
+		Href        *string    `json:"href"`
+		Id          string     `json:"id"`
+		Kind        string     `json:"kind"`
+		Location    *string    `json:"location"`
+		OrganizerId *string    `json:"organizerId"`
+		ReadAt      *time.Time `json:"readAt"`
+		RoomCode    *string    `json:"roomCode"`
+		SourceId    *string    `json:"sourceId"`
+		StartsAt    *time.Time `json:"startsAt"`
+		Title       string     `json:"title"`
+
+		// Weather Normalized daily forecast snapshots used to render this notification. No raw provider data.
+		Weather *[]WeatherSnapshotResponseSchema `json:"weather,omitempty"`
+		YoungId *string                          `json:"youngId"`
 	} `json:"data"`
 	NextReminderAt *time.Time `json:"nextReminderAt"`
 	Pagination     struct {
@@ -12665,6 +12750,24 @@ type UploadsListResponseSchema struct {
 	} `json:"pagination"`
 }
 
+// WeatherReminderSchema defines model for weatherReminderSchema.
+type WeatherReminderSchema struct {
+	DailyCampus  WeatherReminderSchemaDailyCampus `json:"dailyCampus"`
+	DailyEnabled bool                             `json:"dailyEnabled"`
+	DailyQQ      bool                             `json:"dailyQQ"`
+	DailyTime    string                           `json:"dailyTime"`
+	RainCampus   WeatherReminderSchemaRainCampus  `json:"rainCampus"`
+	RainEnabled  bool                             `json:"rainEnabled"`
+	RainQQ       bool                             `json:"rainQQ"`
+	Version      int32                            `json:"version"`
+}
+
+// WeatherReminderSchemaDailyCampus defines model for WeatherReminderSchema.DailyCampus.
+type WeatherReminderSchemaDailyCampus string
+
+// WeatherReminderSchemaRainCampus defines model for WeatherReminderSchema.RainCampus.
+type WeatherReminderSchemaRainCampus string
+
 // WeatherSnapshotResponseSchema defines model for weatherSnapshotResponseSchema.
 type WeatherSnapshotResponseSchema struct {
 	Alerts []struct {
@@ -13767,6 +13870,12 @@ type GetApiPublicationsParamsType string
 // GetApiPublicationsParamsFold defines parameters for GetApiPublications.
 type GetApiPublicationsParamsFold string
 
+// GetApiPublicationsObjectsKindSha256Params defines parameters for GetApiPublicationsObjectsKindSha256.
+type GetApiPublicationsObjectsKindSha256Params struct {
+	// Publication For assets, require this public article to reference the file on its current revision and use its download name.
+	Publication *string `form:"publication,omitempty" json:"publication,omitempty"`
+}
+
 // GetApiPublicationsObjectsKindSha256ParamsKind defines parameters for GetApiPublicationsObjectsKindSha256.
 type GetApiPublicationsObjectsKindSha256ParamsKind string
 
@@ -14091,6 +14200,9 @@ type CompleteUploadJSONRequestBody = UploadCompleteRequestSchema
 
 // UpdateUploadJSONRequestBody defines body for UpdateUpload for application/json ContentType.
 type UpdateUploadJSONRequestBody = UploadRenameRequestSchema
+
+// SetWeatherRemindersJSONRequestBody defines body for SetWeatherReminders for application/json ContentType.
+type SetWeatherRemindersJSONRequestBody = WeatherReminderSchema
 
 // PutApiWorkspaceYoungEventSubscriptionsYoungIdJSONRequestBody defines body for PutApiWorkspaceYoungEventSubscriptionsYoungId for application/json ContentType.
 type PutApiWorkspaceYoungEventSubscriptionsYoungIdJSONRequestBody = YoungEventSubscriptionRequestSchema
@@ -18746,6 +18858,8 @@ type ClientInterface interface {
 
 	// GetSectionsCalendar Generate sections calendar
 	//
+	// Combines classes, dated exams and shared homework deadlines for the selected sections. Personal completion status does not affect the public calendar.
+	//
 	// Corresponds with GET /api/catalog/sections/calendar.ics (the `GetSectionsCalendar` operationId).
 	GetSectionsCalendar(ctx context.Context, params *GetSectionsCalendarParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -18769,6 +18883,8 @@ type ClientInterface interface {
 	GetSection(ctx context.Context, jwId int64, params *GetSectionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSectionCalendar Generate section calendar
+	//
+	// Includes classes, dated exams and shared homework deadlines for this section. Personal completion status does not affect the public calendar.
 	//
 	// Corresponds with GET /api/catalog/sections/{jwId}/calendar.ics (the `GetSectionCalendar` operationId).
 	GetSectionCalendar(ctx context.Context, jwId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -19120,7 +19236,7 @@ type ClientInterface interface {
 	// GetApiPublicationsObjectsKindSha256 Read a verified object linked to a public publication revision
 	//
 	// Corresponds with GET /api/publications/objects/{kind}/{sha256} (the `GetApiPublicationsObjectsKindSha256` operationId).
-	GetApiPublicationsObjectsKindSha256(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetApiPublicationsObjectsKindSha256(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, params *GetApiPublicationsObjectsKindSha256Params, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetApiPublicationsSources List registered publication sources grouped by organization level
 	//
@@ -19605,6 +19721,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/workspace/uploads/{id}/download (the `DownloadUpload` operationId).
 	DownloadUpload(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetWeatherReminders Get weather reminders
+	//
+	// Read daily forecast and rain settings for the current account.
+	//
+	// Corresponds with GET /api/workspace/weather-reminders (the `GetWeatherReminders` operationId).
+	GetWeatherReminders(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetWeatherRemindersWithBody Set weather reminders
+	//
+	// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+	SetWeatherRemindersWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetWeatherReminders Set weather reminders
+	//
+	// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+	SetWeatherReminders(ctx context.Context, body SetWeatherRemindersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetApiWorkspaceYoungEventSubscriptions List personal young-event-subscriptions
 	//
@@ -20484,6 +20625,8 @@ func (c *Client) ListSections(ctx context.Context, params *ListSectionsParams, r
 
 // GetSectionsCalendar Generate sections calendar
 //
+// Combines classes, dated exams and shared homework deadlines for the selected sections. Personal completion status does not affect the public calendar.
+//
 // Corresponds with GET /api/catalog/sections/calendar.ics (the `GetSectionsCalendar` operationId).
 func (c *Client) GetSectionsCalendar(ctx context.Context, params *GetSectionsCalendarParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSectionsCalendarRequest(c.Server, params)
@@ -20547,6 +20690,8 @@ func (c *Client) GetSection(ctx context.Context, jwId int64, params *GetSectionP
 }
 
 // GetSectionCalendar Generate section calendar
+//
+// Includes classes, dated exams and shared homework deadlines for this section. Personal completion status does not affect the public calendar.
 //
 // Corresponds with GET /api/catalog/sections/{jwId}/calendar.ics (the `GetSectionCalendar` operationId).
 func (c *Client) GetSectionCalendar(ctx context.Context, jwId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -21507,8 +21652,8 @@ func (c *Client) GetApiPublicationsImagesHash(ctx context.Context, hash string, 
 // GetApiPublicationsObjectsKindSha256 Read a verified object linked to a public publication revision
 //
 // Corresponds with GET /api/publications/objects/{kind}/{sha256} (the `GetApiPublicationsObjectsKindSha256` operationId).
-func (c *Client) GetApiPublicationsObjectsKindSha256(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetApiPublicationsObjectsKindSha256Request(c.Server, kind, sha256)
+func (c *Client) GetApiPublicationsObjectsKindSha256(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, params *GetApiPublicationsObjectsKindSha256Params, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetApiPublicationsObjectsKindSha256Request(c.Server, kind, sha256, params)
 	if err != nil {
 		return nil, err
 	}
@@ -22733,6 +22878,61 @@ func (c *Client) UpdateUpload(ctx context.Context, id string, body UpdateUploadJ
 // Corresponds with GET /api/workspace/uploads/{id}/download (the `DownloadUpload` operationId).
 func (c *Client) DownloadUpload(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDownloadUploadRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetWeatherReminders Get weather reminders
+//
+// Read daily forecast and rain settings for the current account.
+//
+// Corresponds with GET /api/workspace/weather-reminders (the `GetWeatherReminders` operationId).
+func (c *Client) GetWeatherReminders(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetWeatherRemindersRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetWeatherRemindersWithBody Set weather reminders
+//
+// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+func (c *Client) SetWeatherRemindersWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetWeatherRemindersRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetWeatherReminders Set weather reminders
+//
+// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+func (c *Client) SetWeatherReminders(ctx context.Context, body SetWeatherRemindersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetWeatherRemindersRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -28993,7 +29193,7 @@ func NewGetApiPublicationsImagesHashRequest(server string, hash string) (*http.R
 }
 
 // NewGetApiPublicationsObjectsKindSha256Request constructs an http.Request for the GetApiPublicationsObjectsKindSha256 method
-func NewGetApiPublicationsObjectsKindSha256Request(server string, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string) (*http.Request, error) {
+func NewGetApiPublicationsObjectsKindSha256Request(server string, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, params *GetApiPublicationsObjectsKindSha256Params) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -29023,6 +29223,33 @@ func NewGetApiPublicationsObjectsKindSha256Request(server string, kind GetApiPub
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Publication != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "publication", *params.Publication, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -31752,6 +31979,73 @@ func NewDownloadUploadRequest(server string, id string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetWeatherRemindersRequest constructs an http.Request for the GetWeatherReminders method
+func NewGetWeatherRemindersRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/weather-reminders")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetWeatherRemindersRequest calls the generic SetWeatherReminders builder with application/json body
+func NewSetWeatherRemindersRequest(server string, body SetWeatherRemindersJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetWeatherRemindersRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetWeatherRemindersRequestWithBody constructs an http.Request for the SetWeatherReminders method, with any body, and a specified content type
+func NewSetWeatherRemindersRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/weather-reminders")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetApiWorkspaceYoungEventSubscriptionsRequest constructs an http.Request for the GetApiWorkspaceYoungEventSubscriptions method
 func NewGetApiWorkspaceYoungEventSubscriptionsRequest(server string, params *GetApiWorkspaceYoungEventSubscriptionsParams) (*http.Request, error) {
 	var err error
@@ -32602,6 +32896,8 @@ type ClientWithResponsesInterface interface {
 
 	// GetSectionsCalendarWithResponse Generate sections calendar
 	//
+	// Combines classes, dated exams and shared homework deadlines for the selected sections. Personal completion status does not affect the public calendar.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/catalog/sections/calendar.ics (the `GetSectionsCalendar` operationId).
@@ -32629,6 +32925,8 @@ type ClientWithResponsesInterface interface {
 	GetSectionWithResponse(ctx context.Context, jwId int64, params *GetSectionParams, reqEditors ...RequestEditorFn) (*GetSectionResponse, error)
 
 	// GetSectionCalendarWithResponse Generate section calendar
+	//
+	// Includes classes, dated exams and shared homework deadlines for this section. Personal completion status does not affect the public calendar.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -33068,7 +33366,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/publications/objects/{kind}/{sha256} (the `GetApiPublicationsObjectsKindSha256` operationId).
-	GetApiPublicationsObjectsKindSha256WithResponse(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*GetApiPublicationsObjectsKindSha256Response, error)
+	GetApiPublicationsObjectsKindSha256WithResponse(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, params *GetApiPublicationsObjectsKindSha256Params, reqEditors ...RequestEditorFn) (*GetApiPublicationsObjectsKindSha256Response, error)
 
 	// GetApiPublicationsSourcesWithResponse List registered publication sources grouped by organization level
 	//
@@ -33611,6 +33909,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/workspace/uploads/{id}/download (the `DownloadUpload` operationId).
 	DownloadUploadWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DownloadUploadResponse, error)
+
+	// GetWeatherRemindersWithResponse Get weather reminders
+	//
+	// Read daily forecast and rain settings for the current account.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/weather-reminders (the `GetWeatherReminders` operationId).
+	GetWeatherRemindersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetWeatherRemindersResponse, error)
+
+	// SetWeatherRemindersWithBodyWithResponse Set weather reminders
+	//
+	// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+	SetWeatherRemindersWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetWeatherRemindersResponse, error)
+
+	// SetWeatherRemindersWithResponse Set weather reminders
+	//
+	// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+	SetWeatherRemindersWithResponse(ctx context.Context, body SetWeatherRemindersJSONRequestBody, reqEditors ...RequestEditorFn) (*SetWeatherRemindersResponse, error)
 
 	// GetApiWorkspaceYoungEventSubscriptionsWithResponse List personal young-event-subscriptions
 	//
@@ -40978,6 +41303,8 @@ type GetQQNotificationDeliveriesResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *QqNotificationDeliveryPage
+	// ApplicationvndLifeUstcQqNotificationsJSON200 the response for an HTTP 200 `application/vnd.life-ustc.qq-notifications+json` response
+	ApplicationvndLifeUstcQqNotificationsJSON200 *QqWeatherDeliveryPage
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -40987,6 +41314,11 @@ type GetQQNotificationDeliveriesResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetQQNotificationDeliveriesResponse) GetJSON200() *QqNotificationDeliveryPage {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcQqNotificationsJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.qq-notifications+json` response
+func (r GetQQNotificationDeliveriesResponse) GetApplicationvndLifeUstcQqNotificationsJSON200() *QqWeatherDeliveryPage {
+	return r.ApplicationvndLifeUstcQqNotificationsJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -43557,6 +43889,137 @@ func (r DownloadUploadResponse) ContentType() string {
 	return ""
 }
 
+type GetWeatherRemindersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WeatherReminderSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetWeatherRemindersResponse) GetJSON200() *WeatherReminderSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetWeatherRemindersResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetWeatherRemindersResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r GetWeatherRemindersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetWeatherRemindersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetWeatherRemindersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetWeatherRemindersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SetWeatherRemindersResponse429Headers the declared response headers of an HTTP 429 response for SetWeatherReminders
+type SetWeatherRemindersResponse429Headers struct {
+	RetryAfter *int
+}
+
+type SetWeatherRemindersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WeatherReminderSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SetWeatherRemindersResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetWeatherRemindersResponse) GetJSON200() *WeatherReminderSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SetWeatherRemindersResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SetWeatherRemindersResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SetWeatherRemindersResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SetWeatherRemindersResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r SetWeatherRemindersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetWeatherRemindersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetWeatherRemindersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetWeatherRemindersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetApiWorkspaceYoungEventSubscriptionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -44776,6 +45239,8 @@ func (c *ClientWithResponses) ListSectionsWithResponse(ctx context.Context, para
 
 // GetSectionsCalendarWithResponse Generate sections calendar
 //
+// Combines classes, dated exams and shared homework deadlines for the selected sections. Personal completion status does not affect the public calendar.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/catalog/sections/calendar.ics (the `GetSectionsCalendar` operationId).
@@ -44827,6 +45292,8 @@ func (c *ClientWithResponses) GetSectionWithResponse(ctx context.Context, jwId i
 }
 
 // GetSectionCalendarWithResponse Generate section calendar
+//
+// Includes classes, dated exams and shared homework deadlines for this section. Personal completion status does not affect the public calendar.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -45632,8 +46099,8 @@ func (c *ClientWithResponses) GetApiPublicationsImagesHashWithResponse(ctx conte
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/publications/objects/{kind}/{sha256} (the `GetApiPublicationsObjectsKindSha256` operationId).
-func (c *ClientWithResponses) GetApiPublicationsObjectsKindSha256WithResponse(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*GetApiPublicationsObjectsKindSha256Response, error) {
-	rsp, err := c.GetApiPublicationsObjectsKindSha256(ctx, kind, sha256, reqEditors...)
+func (c *ClientWithResponses) GetApiPublicationsObjectsKindSha256WithResponse(ctx context.Context, kind GetApiPublicationsObjectsKindSha256ParamsKind, sha256 string, params *GetApiPublicationsObjectsKindSha256Params, reqEditors ...RequestEditorFn) (*GetApiPublicationsObjectsKindSha256Response, error) {
+	rsp, err := c.GetApiPublicationsObjectsKindSha256(ctx, kind, sha256, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -46624,6 +47091,51 @@ func (c *ClientWithResponses) DownloadUploadWithResponse(ctx context.Context, id
 		return nil, err
 	}
 	return ParseDownloadUploadResponse(rsp)
+}
+
+// GetWeatherRemindersWithResponse Get weather reminders
+//
+// Read daily forecast and rain settings for the current account.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/weather-reminders (the `GetWeatherReminders` operationId).
+func (c *ClientWithResponses) GetWeatherRemindersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetWeatherRemindersResponse, error) {
+	rsp, err := c.GetWeatherReminders(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetWeatherRemindersResponse(rsp)
+}
+
+// SetWeatherRemindersWithBodyWithResponse Set weather reminders
+//
+// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+func (c *ClientWithResponses) SetWeatherRemindersWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetWeatherRemindersResponse, error) {
+	rsp, err := c.SetWeatherRemindersWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetWeatherRemindersResponse(rsp)
+}
+
+// SetWeatherRemindersWithResponse Set weather reminders
+//
+// Replace weather reminders at the current version. Times are in Asia/Shanghai. QQ may mirror an enabled inbox rule.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/weather-reminders (the `SetWeatherReminders` operationId).
+func (c *ClientWithResponses) SetWeatherRemindersWithResponse(ctx context.Context, body SetWeatherRemindersJSONRequestBody, reqEditors ...RequestEditorFn) (*SetWeatherRemindersResponse, error) {
+	rsp, err := c.SetWeatherReminders(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetWeatherRemindersResponse(rsp)
 }
 
 // GetApiWorkspaceYoungEventSubscriptionsWithResponse List personal young-event-subscriptions
@@ -52578,12 +53090,19 @@ func ParseGetQQNotificationDeliveriesResponse(rsp *http.Response) (*GetQQNotific
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest QqNotificationDeliveryPage
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.qq-notifications+json" && rsp.StatusCode == 200:
+		var dest QqWeatherDeliveryPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcQqNotificationsJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -54810,6 +55329,113 @@ func ParseDownloadUploadResponse(rsp *http.Response) (*DownloadUploadResponse, e
 		}
 		response.JSON404 = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParseGetWeatherRemindersResponse parses an HTTP response from a GetWeatherRemindersWithResponse call
+func ParseGetWeatherRemindersResponse(rsp *http.Response) (*GetWeatherRemindersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetWeatherRemindersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WeatherReminderSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetWeatherRemindersResponse parses an HTTP response from a SetWeatherRemindersWithResponse call
+func ParseSetWeatherRemindersResponse(rsp *http.Response) (*SetWeatherRemindersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetWeatherRemindersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WeatherReminderSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers SetWeatherRemindersResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
 	}
 
 	return response, nil

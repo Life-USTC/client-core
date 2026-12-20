@@ -47,6 +47,43 @@ func TestQQDeliveries(t *testing.T) {
 	}
 }
 
+func TestWeatherReminderContract(t *testing.T) {
+	const host = "https://example.test"
+	settings := openapi.WeatherReminderSchema{
+		DailyEnabled: true, DailyQQ: true, DailyTime: "07:30", DailyCampus: openapi.WeatherReminderSchemaDailyCampusBoth,
+		RainEnabled: true, RainCampus: openapi.WeatherReminderSchemaRainCampusUstcGaoxin, Version: 3,
+	}
+	read, err := openapi.NewGetWeatherRemindersRequest(host)
+	if err != nil || read.Method != http.MethodGet || read.URL.Path != "/api/workspace/weather-reminders" {
+		t.Fatalf("read weather reminders: %v", err)
+	}
+	write, err := openapi.NewSetWeatherRemindersRequest(host, settings)
+	if err != nil || write.Method != http.MethodPut || write.URL.String() != read.URL.String() {
+		t.Fatalf("save weather reminders: %v", err)
+	}
+	defer write.Body.Close()
+	var body map[string]any
+	if err := json.NewDecoder(write.Body).Decode(&body); err != nil || body["rainQQ"] != false || body["dailyQQ"] != true || body["dailyCampus"] != "both" || body["version"] != float64(3) {
+		t.Fatalf("lost rule fields: %v %v", body, err)
+	}
+	const value = `{"dailyEnabled":true,"dailyQQ":true,"dailyTime":"07:30","dailyCampus":"both","rainEnabled":true,"rainQQ":false,"rainCampus":"ustc-gaoxin","version":3}`
+	got, err := openapi.ParseGetWeatherRemindersResponse(reminderReply(200, value))
+	if err != nil || got.JSON200 == nil || *got.JSON200 != settings {
+		t.Fatalf("weather preferences: %v", err)
+	}
+	const delivery = `{"data":[{"id":"campus:daily","kind":"weather_daily","sourceId":"both","weather":[{"location":{"key":"ustc-main","name":"本部"},"current":{"temperature":15}},{"location":{"key":"ustc-gaoxin","name":"高新校区"},"current":{"temperature":12}}]}],"pagination":{"total":1}}`
+	reply := reminderReply(200, delivery)
+	reply.Header.Set("Content-Type", "application/vnd.life-ustc.qq-notifications+json")
+	page, err := openapi.ParseGetQQNotificationDeliveriesResponse(reply)
+	if err != nil || page.GetApplicationvndLifeUstcQqNotificationsJSON200() == nil || len(page.GetApplicationvndLifeUstcQqNotificationsJSON200().Data) != 1 {
+		t.Fatalf("weather delivery: %v", err)
+	}
+	snapshots := page.GetApplicationvndLifeUstcQqNotificationsJSON200().Data[0].Weather
+	if snapshots == nil || len(*snapshots) != 2 || (*snapshots)[1].Location.Key != "ustc-gaoxin" || (*snapshots)[1].Current.Temperature == nil || *(*snapshots)[1].Current.Temperature != 12 {
+		t.Fatal("daily weather lost its frozen campus snapshots")
+	}
+}
+
 func TestReminderAndChannelWrites(t *testing.T) {
 	const host = "https://example.test"
 	req, err := openapi.NewSetNotificationPreferenceRequest(host, openapi.NotificationPreferenceInput{Channel: openapi.Qq, Categories: []openapi.NotificationCategory{}, Version: 3})
