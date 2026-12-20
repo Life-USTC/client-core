@@ -3075,6 +3075,27 @@ func (e SavedItemStateType) Valid() bool {
 	}
 }
 
+// Defines values for ScheduledReminderFrequency.
+const (
+	ScheduledReminderFrequencyCron   ScheduledReminderFrequency = "cron"
+	ScheduledReminderFrequencyDaily  ScheduledReminderFrequency = "daily"
+	ScheduledReminderFrequencyWeekly ScheduledReminderFrequency = "weekly"
+)
+
+// Valid indicates whether the value is a known member of the ScheduledReminderFrequency enum.
+func (e ScheduledReminderFrequency) Valid() bool {
+	switch e {
+	case ScheduledReminderFrequencyCron:
+		return true
+	case ScheduledReminderFrequencyDaily:
+		return true
+	case ScheduledReminderFrequencyWeekly:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SubscriptionKindUpdateRequestSchemaKind.
 const (
 	SubscriptionKindUpdateRequestSchemaKindAuditor           SubscriptionKindUpdateRequestSchemaKind = "auditor"
@@ -11248,6 +11269,90 @@ type ScheduleGroupsResponseSchema = []struct {
 	StdCount  int `json:"stdCount"`
 }
 
+// ScheduledReminder defines model for scheduledReminder.
+type ScheduledReminder struct {
+	// CronExpression Only for frequency cron. Five fields: minute, hour, day of month, month and day of week. Example: 30 8 * * 1-5.
+	CronExpression *string `json:"cronExpression,omitempty"`
+
+	// EndDate Inclusive local date. Null means no end date.
+	EndDate   *openapi_types.Date        `json:"endDate"`
+	Frequency ScheduledReminderFrequency `json:"frequency"`
+	Id        int32                      `json:"id"`
+	NextAt    *time.Time                 `json:"nextAt"`
+	Paused    bool                       `json:"paused"`
+	Text      string                     `json:"text"`
+
+	// TimeOfDay Local HH:MM. For cron this is the first selected clock on a matching day.
+	TimeOfDay string `json:"timeOfDay"`
+
+	// Timezone IANA time zone, for example Asia/Shanghai.
+	Timezone string `json:"timezone"`
+	Version  int32  `json:"version"`
+
+	// Weekday Sunday is 0. Required for weekly rules. Null for daily and cron rules.
+	Weekday *int32 `json:"weekday"`
+}
+
+// ScheduledReminderCreateInput defines model for scheduledReminderCreateInput.
+type ScheduledReminderCreateInput struct {
+	// CronExpression Only for frequency cron. Five fields: minute, hour, day of month, month and day of week. Example: 30 8 * * 1-5.
+	CronExpression *string `json:"cronExpression,omitempty"`
+
+	// EndDate Inclusive local date. Null means no end date.
+	EndDate   *openapi_types.Date        `json:"endDate"`
+	Frequency ScheduledReminderFrequency `json:"frequency"`
+	Paused    bool                       `json:"paused"`
+
+	// RequestId A client UUID. Reuse for the same creation request on retry.
+	RequestId openapi_types.UUID `json:"requestId"`
+	Text      string             `json:"text"`
+
+	// TimeOfDay Required for daily and weekly rules. Omit for cron.
+	TimeOfDay *string `json:"timeOfDay,omitempty"`
+
+	// Timezone IANA time zone, for example Asia/Shanghai.
+	Timezone string `json:"timezone"`
+
+	// Weekday Sunday is 0. Required for weekly rules. Null for daily and cron rules.
+	Weekday *int32 `json:"weekday"`
+}
+
+// ScheduledReminderFrequency defines model for scheduledReminderFrequency.
+type ScheduledReminderFrequency string
+
+// ScheduledReminderPage defines model for scheduledReminderPage.
+type ScheduledReminderPage struct {
+	Data       []ScheduledReminder `json:"data"`
+	Pagination struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+}
+
+// ScheduledReminderUpdateInput defines model for scheduledReminderUpdateInput.
+type ScheduledReminderUpdateInput struct {
+	// CronExpression Only for frequency cron. Five fields: minute, hour, day of month, month and day of week. Example: 30 8 * * 1-5.
+	CronExpression *string `json:"cronExpression,omitempty"`
+
+	// EndDate Inclusive local date. Null means no end date.
+	EndDate   *openapi_types.Date        `json:"endDate"`
+	Frequency ScheduledReminderFrequency `json:"frequency"`
+	Paused    bool                       `json:"paused"`
+	Text      string                     `json:"text"`
+
+	// TimeOfDay Required for daily and weekly rules. Omit for cron.
+	TimeOfDay *string `json:"timeOfDay,omitempty"`
+
+	// Timezone IANA time zone, for example Asia/Shanghai.
+	Timezone string `json:"timezone"`
+	Version  int32  `json:"version"`
+
+	// Weekday Sunday is 0. Required for weekly rules. Null for daily and cron rules.
+	Weekday *int32 `json:"weekday"`
+}
+
 // SectionDetailSchema defines model for sectionDetailSchema.
 type SectionDetailSchema struct {
 	ActualPeriods *float32 `json:"actualPeriods"`
@@ -14159,8 +14264,14 @@ type SetNotificationPreferenceJSONRequestBody = NotificationPreferenceInput
 // CreateWorkspaceReminderJSONRequestBody defines body for CreateWorkspaceReminder for application/json ContentType.
 type CreateWorkspaceReminderJSONRequestBody = WorkspaceReminderCreateInput
 
+// CreateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody defines body for CreateWorkspaceReminder for application/vnd.life-ustc.reminders+json ContentType.
+type CreateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody = ScheduledReminderCreateInput
+
 // UpdateWorkspaceReminderJSONRequestBody defines body for UpdateWorkspaceReminder for application/json ContentType.
 type UpdateWorkspaceReminderJSONRequestBody = WorkspaceReminderUpdateInput
+
+// UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody defines body for UpdateWorkspaceReminder for application/vnd.life-ustc.reminders+json ContentType.
+type UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody = ScheduledReminderUpdateInput
 
 // DeleteApiWorkspaceSubscriptionsJSONRequestBody defines body for DeleteApiWorkspaceSubscriptions for application/json ContentType.
 type DeleteApiWorkspaceSubscriptionsJSONRequestBody = CalendarSubscriptionRemoveRequestSchema
@@ -19442,6 +19553,8 @@ type ClientInterface interface {
 
 	// CreateWorkspaceReminderWithBody Create a personal recurring reminder
 	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
@@ -19449,17 +19562,32 @@ type ClientInterface interface {
 
 	// CreateWorkspaceReminder Create a personal recurring reminder
 	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
 	CreateWorkspaceReminder(ctx context.Context, body CreateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody Create a personal recurring reminder
+	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
+	// Takes a body of the `application/vnd.life-ustc.reminders+json` content type.
+	//
+	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+	CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody(ctx context.Context, body CreateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeleteWorkspaceReminder Delete a recurring reminder and its inbox history
+	//
+	// Send application/vnd.life-ustc.reminders+json in Accept when deleting a cron rule. Existing versions and ownership checks apply.
 	//
 	// Corresponds with DELETE /api/workspace/reminders/{id} (the `DeleteWorkspaceReminder` operationId).
 	DeleteWorkspaceReminder(ctx context.Context, id int32, params *DeleteWorkspaceReminderParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateWorkspaceReminderWithBody Replace or pause a recurring reminder
+	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -19468,10 +19596,21 @@ type ClientInterface interface {
 
 	// UpdateWorkspaceReminder Replace or pause a recurring reminder
 	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 	UpdateWorkspaceReminder(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody Replace or pause a recurring reminder
+	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
+	// Takes a body of the `application/vnd.life-ustc.reminders+json` content type.
+	//
+	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+	UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody(ctx context.Context, id int32, body UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSavedItems Search your saved records, newest first
 	//
@@ -22168,6 +22307,8 @@ func (c *Client) ListWorkspaceReminders(ctx context.Context, params *ListWorkspa
 
 // CreateWorkspaceReminderWithBody Create a personal recurring reminder
 //
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
@@ -22185,6 +22326,8 @@ func (c *Client) CreateWorkspaceReminderWithBody(ctx context.Context, contentTyp
 
 // CreateWorkspaceReminder Create a personal recurring reminder
 //
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
@@ -22200,7 +22343,28 @@ func (c *Client) CreateWorkspaceReminder(ctx context.Context, body CreateWorkspa
 	return c.Client.Do(req)
 }
 
+// CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody Create a personal recurring reminder
+//
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
+// Takes a body of the `application/vnd.life-ustc.reminders+json` content type.
+//
+// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+func (c *Client) CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody(ctx context.Context, body CreateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // DeleteWorkspaceReminder Delete a recurring reminder and its inbox history
+//
+// Send application/vnd.life-ustc.reminders+json in Accept when deleting a cron rule. Existing versions and ownership checks apply.
 //
 // Corresponds with DELETE /api/workspace/reminders/{id} (the `DeleteWorkspaceReminder` operationId).
 func (c *Client) DeleteWorkspaceReminder(ctx context.Context, id int32, params *DeleteWorkspaceReminderParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -22216,6 +22380,8 @@ func (c *Client) DeleteWorkspaceReminder(ctx context.Context, id int32, params *
 }
 
 // UpdateWorkspaceReminderWithBody Replace or pause a recurring reminder
+//
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
 //
 // Takes any type of body and a specified content type.
 //
@@ -22234,11 +22400,32 @@ func (c *Client) UpdateWorkspaceReminderWithBody(ctx context.Context, id int32, 
 
 // UpdateWorkspaceReminder Replace or pause a recurring reminder
 //
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 func (c *Client) UpdateWorkspaceReminder(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateWorkspaceReminderRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody Replace or pause a recurring reminder
+//
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
+// Takes a body of the `application/vnd.life-ustc.reminders+json` content type.
+//
+// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+func (c *Client) UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody(ctx context.Context, id int32, body UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -30559,6 +30746,17 @@ func NewCreateWorkspaceReminderRequest(server string, body CreateWorkspaceRemind
 	return NewCreateWorkspaceReminderRequestWithBody(server, "application/json", bodyReader)
 }
 
+// NewCreateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody calls the generic CreateWorkspaceReminder builder with application/vnd.life-ustc.reminders+json body
+func NewCreateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody(server string, body CreateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateWorkspaceReminderRequestWithBody(server, "application/vnd.life-ustc.reminders+json", bodyReader)
+}
+
 // NewCreateWorkspaceReminderRequestWithBody constructs an http.Request for the CreateWorkspaceReminder method, with any body, and a specified content type
 func NewCreateWorkspaceReminderRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
@@ -30654,6 +30852,17 @@ func NewUpdateWorkspaceReminderRequest(server string, id int32, body UpdateWorks
 	}
 	bodyReader = bytes.NewReader(buf)
 	return NewUpdateWorkspaceReminderRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody calls the generic UpdateWorkspaceReminder builder with application/vnd.life-ustc.reminders+json body
+func NewUpdateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody(server string, id int32, body UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateWorkspaceReminderRequestWithBody(server, id, "application/vnd.life-ustc.reminders+json", bodyReader)
 }
 
 // NewUpdateWorkspaceReminderRequestWithBody constructs an http.Request for the UpdateWorkspaceReminder method, with any body, and a specified content type
@@ -33604,6 +33813,8 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWorkspaceReminderWithBodyWithResponse Create a personal recurring reminder
 	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
@@ -33611,12 +33822,25 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWorkspaceReminderWithResponse Create a personal recurring reminder
 	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
 	CreateWorkspaceReminderWithResponse(ctx context.Context, body CreateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateWorkspaceReminderResponse, error)
 
+	// CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse Create a personal recurring reminder
+	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
+	// Takes a body of the `application/vnd.life-ustc.reminders+json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+	CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse(ctx context.Context, body CreateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateWorkspaceReminderResponse, error)
+
 	// DeleteWorkspaceReminderWithResponse Delete a recurring reminder and its inbox history
+	//
+	// Send application/vnd.life-ustc.reminders+json in Accept when deleting a cron rule. Existing versions and ownership checks apply.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -33625,6 +33849,8 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateWorkspaceReminderWithBodyWithResponse Replace or pause a recurring reminder
 	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
@@ -33632,10 +33858,21 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateWorkspaceReminderWithResponse Replace or pause a recurring reminder
 	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 	UpdateWorkspaceReminderWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error)
+
+	// UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse Replace or pause a recurring reminder
+	//
+	// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+	//
+	// Takes a body of the `application/vnd.life-ustc.reminders+json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+	UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error)
 
 	// ListSavedItemsWithResponse Search your saved records, newest first
 	//
@@ -41558,6 +41795,8 @@ type ListWorkspaceRemindersResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceReminderPage
+	// ApplicationvndLifeUstcRemindersJSON200 the response for an HTTP 200 `application/vnd.life-ustc.reminders+json` response
+	ApplicationvndLifeUstcRemindersJSON200 *ScheduledReminderPage
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -41567,6 +41806,11 @@ type ListWorkspaceRemindersResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ListWorkspaceRemindersResponse) GetJSON200() *WorkspaceReminderPage {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcRemindersJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.reminders+json` response
+func (r ListWorkspaceRemindersResponse) GetApplicationvndLifeUstcRemindersJSON200() *ScheduledReminderPage {
+	return r.ApplicationvndLifeUstcRemindersJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -41618,6 +41862,8 @@ type CreateWorkspaceReminderResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceReminderSchema
+	// ApplicationvndLifeUstcRemindersJSON200 the response for an HTTP 200 `application/vnd.life-ustc.reminders+json` response
+	ApplicationvndLifeUstcRemindersJSON200 *ScheduledReminder
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -41633,6 +41879,11 @@ type CreateWorkspaceReminderResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r CreateWorkspaceReminderResponse) GetJSON200() *WorkspaceReminderSchema {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcRemindersJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.reminders+json` response
+func (r CreateWorkspaceReminderResponse) GetApplicationvndLifeUstcRemindersJSON200() *ScheduledReminder {
+	return r.ApplicationvndLifeUstcRemindersJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -41777,6 +42028,8 @@ type UpdateWorkspaceReminderResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *WorkspaceReminderSchema
+	// ApplicationvndLifeUstcRemindersJSON200 the response for an HTTP 200 `application/vnd.life-ustc.reminders+json` response
+	ApplicationvndLifeUstcRemindersJSON200 *ScheduledReminder
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -41794,6 +42047,11 @@ type UpdateWorkspaceReminderResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r UpdateWorkspaceReminderResponse) GetJSON200() *WorkspaceReminderSchema {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcRemindersJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.reminders+json` response
+func (r UpdateWorkspaceReminderResponse) GetApplicationvndLifeUstcRemindersJSON200() *ScheduledReminder {
+	return r.ApplicationvndLifeUstcRemindersJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -46523,6 +46781,8 @@ func (c *ClientWithResponses) ListWorkspaceRemindersWithResponse(ctx context.Con
 
 // CreateWorkspaceReminderWithBodyWithResponse Create a personal recurring reminder
 //
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
@@ -46536,6 +46796,8 @@ func (c *ClientWithResponses) CreateWorkspaceReminderWithBodyWithResponse(ctx co
 
 // CreateWorkspaceReminderWithResponse Create a personal recurring reminder
 //
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
@@ -46547,7 +46809,24 @@ func (c *ClientWithResponses) CreateWorkspaceReminderWithResponse(ctx context.Co
 	return ParseCreateWorkspaceReminderResponse(rsp)
 }
 
+// CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse Create a personal recurring reminder
+//
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
+// Takes a body of the `application/vnd.life-ustc.reminders+json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/workspace/reminders (the `CreateWorkspaceReminder` operationId).
+func (c *ClientWithResponses) CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse(ctx context.Context, body CreateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateWorkspaceReminderResponse, error) {
+	rsp, err := c.CreateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateWorkspaceReminderResponse(rsp)
+}
+
 // DeleteWorkspaceReminderWithResponse Delete a recurring reminder and its inbox history
+//
+// Send application/vnd.life-ustc.reminders+json in Accept when deleting a cron rule. Existing versions and ownership checks apply.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -46562,6 +46841,8 @@ func (c *ClientWithResponses) DeleteWorkspaceReminderWithResponse(ctx context.Co
 
 // UpdateWorkspaceReminderWithBodyWithResponse Replace or pause a recurring reminder
 //
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
@@ -46575,11 +46856,28 @@ func (c *ClientWithResponses) UpdateWorkspaceReminderWithBodyWithResponse(ctx co
 
 // UpdateWorkspaceReminderWithResponse Replace or pause a recurring reminder
 //
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 func (c *ClientWithResponses) UpdateWorkspaceReminderWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error) {
 	rsp, err := c.UpdateWorkspaceReminder(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateWorkspaceReminderResponse(rsp)
+}
+
+// UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse Replace or pause a recurring reminder
+//
+// Use application/vnd.life-ustc.reminders+json for cron schedules. Use frequency cron, null weekday and a five-field cronExpression instead of timeOfDay.
+//
+// Takes a body of the `application/vnd.life-ustc.reminders+json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
+func (c *ClientWithResponses) UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error) {
+	rsp, err := c.UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -53294,12 +53592,19 @@ func ParseListWorkspaceRemindersResponse(rsp *http.Response) (*ListWorkspaceRemi
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest WorkspaceReminderPage
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.reminders+json" && rsp.StatusCode == 200:
+		var dest ScheduledReminderPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcRemindersJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -53334,12 +53639,19 @@ func ParseCreateWorkspaceReminderResponse(rsp *http.Response) (*CreateWorkspaceR
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest WorkspaceReminderSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.reminders+json" && rsp.StatusCode == 200:
+		var dest ScheduledReminder
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcRemindersJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -53475,12 +53787,19 @@ func ParseUpdateWorkspaceReminderResponse(rsp *http.Response) (*UpdateWorkspaceR
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest WorkspaceReminderSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.reminders+json" && rsp.StatusCode == 200:
+		var dest ScheduledReminder
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcRemindersJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
