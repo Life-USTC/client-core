@@ -137,3 +137,53 @@ func TestReminderAndChannelWrites(t *testing.T) {
 func reminderReply(status int, body string) *http.Response {
 	return &http.Response{StatusCode: status, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(body))}
 }
+
+func TestCronReminderRepresentation(t *testing.T) {
+	const host = "https://example.test"
+	const media = "application/vnd.life-ustc.reminders+json"
+	expression := "30 8,17 * * MON-FRI"
+	input := openapi.ScheduledReminderCreateInput{
+		Frequency: openapi.ScheduledReminderFrequencyCron, CronExpression: &expression,
+		Text: "实验记录", Timezone: "Asia/Shanghai",
+	}
+	req, err := openapi.NewCreateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody(host, input)
+	if err != nil || req.Method != "POST" || req.URL.Path != "/api/workspace/reminders" {
+		t.Fatalf("create cron: %v", err)
+	}
+	check := func(req *http.Request, paused bool) {
+		t.Helper()
+		defer req.Body.Close()
+		var fields map[string]any
+		if err := json.NewDecoder(req.Body).Decode(&fields); err != nil {
+			t.Fatal(err)
+		}
+		_, clock := fields["timeOfDay"]
+		day, exists := fields["weekday"]
+		if req.Header.Get("Content-Type") != media || fields["frequency"] != "cron" || fields["cronExpression"] != expression || !exists || day != nil || clock || fields["paused"] != paused {
+			t.Fatalf("invalid cron request: %v", fields)
+		}
+	}
+	check(req, false)
+	const rule = `{"id":7,"text":"实验记录","frequency":"cron","cronExpression":"30 8,17 * * MON-FRI","weekday":null,"timeOfDay":"08:30","timezone":"Asia/Shanghai","endDate":null,"paused":false,"version":3,"nextAt":"2026-12-21T00:30:00Z"}`
+	reply := reminderReply(200, `{"data":[`+rule+`],"pagination":{"page":1,"pageSize":20,"total":1,"totalPages":1}}`)
+	reply.Header.Set("Content-Type", media)
+	result, err := openapi.ParseListWorkspaceRemindersResponse(reply)
+	if err != nil || result.JSON200 != nil {
+		t.Fatalf("cron must use the extended representation: %v", err)
+	}
+	page := result.GetApplicationvndLifeUstcRemindersJSON200()
+	if page == nil || len(page.Data) != 1 {
+		t.Fatal("missing cron rule")
+	}
+	r := page.Data[0]
+	if r.Frequency != input.Frequency || !r.Frequency.Valid() || r.CronExpression == nil || *r.CronExpression != expression || r.NextAt == nil || r.Weekday != nil || r.TimeOfDay != "08:30" {
+		t.Fatalf("incomplete cron rule: %+v", r)
+	}
+	pause, err := openapi.NewUpdateWorkspaceReminderRequestWithApplicationVndLifeUstcRemindersPlusJSONBody(host, r.Id, openapi.ScheduledReminderUpdateInput{
+		Version: r.Version, Text: r.Text, Frequency: r.Frequency, CronExpression: r.CronExpression, Timezone: r.Timezone, Paused: true,
+	})
+	if err != nil || pause.Method != "PUT" || pause.URL.Path != "/api/workspace/reminders/7" {
+		t.Fatalf("pause cron: %v", err)
+	}
+	check(pause, true)
+}
