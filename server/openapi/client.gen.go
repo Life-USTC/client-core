@@ -1824,6 +1824,72 @@ func (e DescriptionUpsertRequestSchema4TargetType) Valid() bool {
 	}
 }
 
+// Defines values for FavoriteType.
+const (
+	FavoriteTypeCourse      FavoriteType = "course"
+	FavoriteTypeEvent       FavoriteType = "event"
+	FavoriteTypeOrganizer   FavoriteType = "organizer"
+	FavoriteTypePublication FavoriteType = "publication"
+	FavoriteTypeRoom        FavoriteType = "room"
+	FavoriteTypeSection     FavoriteType = "section"
+	FavoriteTypeTeacher     FavoriteType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the FavoriteType enum.
+func (e FavoriteType) Valid() bool {
+	switch e {
+	case FavoriteTypeCourse:
+		return true
+	case FavoriteTypeEvent:
+		return true
+	case FavoriteTypeOrganizer:
+		return true
+	case FavoriteTypePublication:
+		return true
+	case FavoriteTypeRoom:
+		return true
+	case FavoriteTypeSection:
+		return true
+	case FavoriteTypeTeacher:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FavoriteStateType.
+const (
+	FavoriteStateTypeCourse      FavoriteStateType = "course"
+	FavoriteStateTypeEvent       FavoriteStateType = "event"
+	FavoriteStateTypeOrganizer   FavoriteStateType = "organizer"
+	FavoriteStateTypePublication FavoriteStateType = "publication"
+	FavoriteStateTypeRoom        FavoriteStateType = "room"
+	FavoriteStateTypeSection     FavoriteStateType = "section"
+	FavoriteStateTypeTeacher     FavoriteStateType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the FavoriteStateType enum.
+func (e FavoriteStateType) Valid() bool {
+	switch e {
+	case FavoriteStateTypeCourse:
+		return true
+	case FavoriteStateTypeEvent:
+		return true
+	case FavoriteStateTypeOrganizer:
+		return true
+	case FavoriteStateTypePublication:
+		return true
+	case FavoriteStateTypeRoom:
+		return true
+	case FavoriteStateTypeSection:
+		return true
+	case FavoriteStateTypeTeacher:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HomeworkAuditListResponseSchemaAuditLogsAction.
 const (
 	HomeworkAuditListResponseSchemaAuditLogsActionCreated HomeworkAuditListResponseSchemaAuditLogsAction = "created"
@@ -4672,6 +4738,7 @@ func (e GetApiWorkspaceOverviewActionableParamsLocale) Valid() bool {
 const (
 	ListSavedItemsParamsTypeCourse      ListSavedItemsParamsType = "course"
 	ListSavedItemsParamsTypeEvent       ListSavedItemsParamsType = "event"
+	ListSavedItemsParamsTypeOrganizer   ListSavedItemsParamsType = "organizer"
 	ListSavedItemsParamsTypePublication ListSavedItemsParamsType = "publication"
 	ListSavedItemsParamsTypeRoom        ListSavedItemsParamsType = "room"
 	ListSavedItemsParamsTypeSection     ListSavedItemsParamsType = "section"
@@ -4684,6 +4751,8 @@ func (e ListSavedItemsParamsType) Valid() bool {
 	case ListSavedItemsParamsTypeCourse:
 		return true
 	case ListSavedItemsParamsTypeEvent:
+		return true
+	case ListSavedItemsParamsTypeOrganizer:
 		return true
 	case ListSavedItemsParamsTypePublication:
 		return true
@@ -4702,6 +4771,7 @@ func (e ListSavedItemsParamsType) Valid() bool {
 const (
 	RemoveSavedItemParamsTypeCourse      RemoveSavedItemParamsType = "course"
 	RemoveSavedItemParamsTypeEvent       RemoveSavedItemParamsType = "event"
+	RemoveSavedItemParamsTypeOrganizer   RemoveSavedItemParamsType = "organizer"
 	RemoveSavedItemParamsTypePublication RemoveSavedItemParamsType = "publication"
 	RemoveSavedItemParamsTypeRoom        RemoveSavedItemParamsType = "room"
 	RemoveSavedItemParamsTypeSection     RemoveSavedItemParamsType = "section"
@@ -4714,6 +4784,8 @@ func (e RemoveSavedItemParamsType) Valid() bool {
 	case RemoveSavedItemParamsTypeCourse:
 		return true
 	case RemoveSavedItemParamsTypeEvent:
+		return true
+	case RemoveSavedItemParamsTypeOrganizer:
 		return true
 	case RemoveSavedItemParamsTypePublication:
 		return true
@@ -4732,6 +4804,7 @@ func (e RemoveSavedItemParamsType) Valid() bool {
 const (
 	GetSavedItemParamsTypeCourse      GetSavedItemParamsType = "course"
 	GetSavedItemParamsTypeEvent       GetSavedItemParamsType = "event"
+	GetSavedItemParamsTypeOrganizer   GetSavedItemParamsType = "organizer"
 	GetSavedItemParamsTypePublication GetSavedItemParamsType = "publication"
 	GetSavedItemParamsTypeRoom        GetSavedItemParamsType = "room"
 	GetSavedItemParamsTypeSection     GetSavedItemParamsType = "section"
@@ -4744,6 +4817,8 @@ func (e GetSavedItemParamsType) Valid() bool {
 	case GetSavedItemParamsTypeCourse:
 		return true
 	case GetSavedItemParamsTypeEvent:
+		return true
+	case GetSavedItemParamsTypeOrganizer:
 		return true
 	case GetSavedItemParamsTypePublication:
 		return true
@@ -4762,6 +4837,7 @@ func (e GetSavedItemParamsType) Valid() bool {
 const (
 	SaveItemParamsTypeCourse      SaveItemParamsType = "course"
 	SaveItemParamsTypeEvent       SaveItemParamsType = "event"
+	SaveItemParamsTypeOrganizer   SaveItemParamsType = "organizer"
 	SaveItemParamsTypePublication SaveItemParamsType = "publication"
 	SaveItemParamsTypeRoom        SaveItemParamsType = "room"
 	SaveItemParamsTypeSection     SaveItemParamsType = "section"
@@ -4774,6 +4850,8 @@ func (e SaveItemParamsType) Valid() bool {
 	case SaveItemParamsTypeCourse:
 		return true
 	case SaveItemParamsTypeEvent:
+		return true
+	case SaveItemParamsTypeOrganizer:
 		return true
 	case SaveItemParamsTypePublication:
 		return true
@@ -8841,6 +8919,44 @@ type DescriptionsResponseSchema struct {
 		UserId              *string    `json:"userId"`
 	} `json:"viewer"`
 }
+
+// Favorite defines model for favorite.
+type Favorite struct {
+	// Id Public course or section jwId, teacher id, event youngId, organizer ID, publication id or canonical map code.
+	Id string `json:"id"`
+
+	// Path Site-relative detail path or saved organizer entry when its last event disappeared.
+	Path     string       `json:"path"`
+	SavedAt  time.Time    `json:"savedAt"`
+	Subtitle *string      `json:"subtitle"`
+	Title    string       `json:"title"`
+	Type     FavoriteType `json:"type"`
+}
+
+// FavoriteType defines model for Favorite.Type.
+type FavoriteType string
+
+// FavoritePage defines model for favoritePage.
+type FavoritePage struct {
+	Data       []Favorite `json:"data"`
+	Pagination struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+}
+
+// FavoriteState defines model for favoriteState.
+type FavoriteState struct {
+	// Id Public course or section jwId, teacher id, event youngId, organizer ID, publication id or canonical map code.
+	Id    string            `json:"id"`
+	Saved bool              `json:"saved"`
+	Type  FavoriteStateType `json:"type"`
+}
+
+// FavoriteStateType defines model for FavoriteState.Type.
+type FavoriteStateType string
 
 // HomeworkAuditListResponseSchema defines model for homeworkAuditListResponseSchema.
 type HomeworkAuditListResponseSchema struct {
@@ -19612,22 +19728,30 @@ type ClientInterface interface {
 	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 	UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBody(ctx context.Context, id int32, body UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListSavedItems Search your saved records, newest first
+	// ListSavedItems Search your favorites, newest first
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers. Unfiltered results include only authorized types.
 	//
 	// Corresponds with GET /api/workspace/saved-items (the `ListSavedItems` operationId).
 	ListSavedItems(ctx context.Context, params *ListSavedItemsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RemoveSavedItem Remove a bookmark, including one already removed
+	// RemoveSavedItem Remove a favorite and its related schedule or reminders
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers.
 	//
 	// Corresponds with DELETE /api/workspace/saved-items/{type}/{id} (the `RemoveSavedItem` operationId).
 	RemoveSavedItem(ctx context.Context, pType RemoveSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetSavedItem Check your own bookmark for this record
+	// GetSavedItem Check whether this record is saved
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers.
 	//
 	// Corresponds with GET /api/workspace/saved-items/{type}/{id} (the `GetSavedItem` operationId).
 	GetSavedItem(ctx context.Context, pType GetSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SaveItem Bookmark one visible record without changing schedules, reminders or follows
+	// SaveItem Save a favorite and enable its supported schedule or updates
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers. Repeated saves preserve roles and reminder choices.
 	//
 	// Corresponds with PUT /api/workspace/saved-items/{type}/{id} (the `SaveItem` operationId).
 	SaveItem(ctx context.Context, pType SaveItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -22436,7 +22560,9 @@ func (c *Client) UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJ
 	return c.Client.Do(req)
 }
 
-// ListSavedItems Search your saved records, newest first
+// ListSavedItems Search your favorites, newest first
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers. Unfiltered results include only authorized types.
 //
 // Corresponds with GET /api/workspace/saved-items (the `ListSavedItems` operationId).
 func (c *Client) ListSavedItems(ctx context.Context, params *ListSavedItemsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -22451,7 +22577,9 @@ func (c *Client) ListSavedItems(ctx context.Context, params *ListSavedItemsParam
 	return c.Client.Do(req)
 }
 
-// RemoveSavedItem Remove a bookmark, including one already removed
+// RemoveSavedItem Remove a favorite and its related schedule or reminders
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers.
 //
 // Corresponds with DELETE /api/workspace/saved-items/{type}/{id} (the `RemoveSavedItem` operationId).
 func (c *Client) RemoveSavedItem(ctx context.Context, pType RemoveSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -22466,7 +22594,9 @@ func (c *Client) RemoveSavedItem(ctx context.Context, pType RemoveSavedItemParam
 	return c.Client.Do(req)
 }
 
-// GetSavedItem Check your own bookmark for this record
+// GetSavedItem Check whether this record is saved
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers.
 //
 // Corresponds with GET /api/workspace/saved-items/{type}/{id} (the `GetSavedItem` operationId).
 func (c *Client) GetSavedItem(ctx context.Context, pType GetSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -22481,7 +22611,9 @@ func (c *Client) GetSavedItem(ctx context.Context, pType GetSavedItemParamsType,
 	return c.Client.Do(req)
 }
 
-// SaveItem Bookmark one visible record without changing schedules, reminders or follows
+// SaveItem Save a favorite and enable its supported schedule or updates
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers. Repeated saves preserve roles and reminder choices.
 //
 // Corresponds with PUT /api/workspace/saved-items/{type}/{id} (the `SaveItem` operationId).
 func (c *Client) SaveItem(ctx context.Context, pType SaveItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -33874,28 +34006,36 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 	UpdateWorkspaceReminderWithApplicationVndLifeUstcRemindersPlusJSONBodyWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderApplicationVndLifeUstcRemindersPlusJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error)
 
-	// ListSavedItemsWithResponse Search your saved records, newest first
+	// ListSavedItemsWithResponse Search your favorites, newest first
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers. Unfiltered results include only authorized types.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/workspace/saved-items (the `ListSavedItems` operationId).
 	ListSavedItemsWithResponse(ctx context.Context, params *ListSavedItemsParams, reqEditors ...RequestEditorFn) (*ListSavedItemsResponse, error)
 
-	// RemoveSavedItemWithResponse Remove a bookmark, including one already removed
+	// RemoveSavedItemWithResponse Remove a favorite and its related schedule or reminders
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /api/workspace/saved-items/{type}/{id} (the `RemoveSavedItem` operationId).
 	RemoveSavedItemWithResponse(ctx context.Context, pType RemoveSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*RemoveSavedItemResponse, error)
 
-	// GetSavedItemWithResponse Check your own bookmark for this record
+	// GetSavedItemWithResponse Check whether this record is saved
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/workspace/saved-items/{type}/{id} (the `GetSavedItem` operationId).
 	GetSavedItemWithResponse(ctx context.Context, pType GetSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*GetSavedItemResponse, error)
 
-	// SaveItemWithResponse Bookmark one visible record without changing schedules, reminders or follows
+	// SaveItemWithResponse Save a favorite and enable its supported schedule or updates
+	//
+	// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers. Repeated saves preserve roles and reminder choices.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -42113,6 +42253,8 @@ type ListSavedItemsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SavedItemPage
+	// ApplicationvndLifeUstcFavoritesJSON200 the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+	ApplicationvndLifeUstcFavoritesJSON200 *FavoritePage
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -42124,6 +42266,11 @@ type ListSavedItemsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ListSavedItemsResponse) GetJSON200() *SavedItemPage {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcFavoritesJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+func (r ListSavedItemsResponse) GetApplicationvndLifeUstcFavoritesJSON200() *FavoritePage {
+	return r.ApplicationvndLifeUstcFavoritesJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -42180,6 +42327,8 @@ type RemoveSavedItemResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SavedItemState
+	// ApplicationvndLifeUstcFavoritesJSON200 the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+	ApplicationvndLifeUstcFavoritesJSON200 *FavoriteState
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -42195,6 +42344,11 @@ type RemoveSavedItemResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r RemoveSavedItemResponse) GetJSON200() *SavedItemState {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcFavoritesJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+func (r RemoveSavedItemResponse) GetApplicationvndLifeUstcFavoritesJSON200() *FavoriteState {
+	return r.ApplicationvndLifeUstcFavoritesJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -42251,6 +42405,8 @@ type GetSavedItemResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SavedItemState
+	// ApplicationvndLifeUstcFavoritesJSON200 the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+	ApplicationvndLifeUstcFavoritesJSON200 *FavoriteState
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -42262,6 +42418,11 @@ type GetSavedItemResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetSavedItemResponse) GetJSON200() *SavedItemState {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcFavoritesJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+func (r GetSavedItemResponse) GetApplicationvndLifeUstcFavoritesJSON200() *FavoriteState {
+	return r.ApplicationvndLifeUstcFavoritesJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -42318,6 +42479,8 @@ type SaveItemResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SavedItemState
+	// ApplicationvndLifeUstcFavoritesJSON200 the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+	ApplicationvndLifeUstcFavoritesJSON200 *FavoriteState
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -42335,6 +42498,11 @@ type SaveItemResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r SaveItemResponse) GetJSON200() *SavedItemState {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcFavoritesJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.favorites+json` response
+func (r SaveItemResponse) GetApplicationvndLifeUstcFavoritesJSON200() *FavoriteState {
+	return r.ApplicationvndLifeUstcFavoritesJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -44340,6 +44508,8 @@ type GetApiWorkspaceYoungEventSubscriptionsYoungIdResponse struct {
 	JSON200 *YoungEventSubscriptionStateSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -44350,6 +44520,11 @@ func (r GetApiWorkspaceYoungEventSubscriptionsYoungIdResponse) GetJSON200() *You
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetApiWorkspaceYoungEventSubscriptionsYoungIdResponse) GetJSON401() *OpenApiErrorSchema {
 	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetApiWorkspaceYoungEventSubscriptionsYoungIdResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
 }
 
 // GetBody returns the raw response body bytes
@@ -44402,6 +44577,8 @@ type PutApiWorkspaceYoungEventSubscriptionsYoungIdResponse struct {
 	JSON401 *OpenApiErrorSchema
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *OpenApiErrorSchema
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44430,6 +44607,11 @@ func (r PutApiWorkspaceYoungEventSubscriptionsYoungIdResponse) GetJSON401() *Ope
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r PutApiWorkspaceYoungEventSubscriptionsYoungIdResponse) GetJSON404() *OpenApiErrorSchema {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PutApiWorkspaceYoungEventSubscriptionsYoungIdResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -44676,6 +44858,8 @@ type GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse struct {
 	JSON200 *YoungOrganizerSubscriptionStateSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse200Headers
 }
@@ -44688,6 +44872,11 @@ func (r GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse) GetJSON20
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse) GetJSON401() *OpenApiErrorSchema {
 	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
 }
 
 // GetBody returns the raw response body bytes
@@ -44740,6 +44929,8 @@ type PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse struct {
 	JSON401 *OpenApiErrorSchema
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *OpenApiErrorSchema
 	// JSON503 the response for an HTTP 503 `application/json` response
@@ -44768,6 +44959,11 @@ func (r PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse) GetJSON40
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse) GetJSON404() *OpenApiErrorSchema {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -46884,7 +47080,9 @@ func (c *ClientWithResponses) UpdateWorkspaceReminderWithApplicationVndLifeUstcR
 	return ParseUpdateWorkspaceReminderResponse(rsp)
 }
 
-// ListSavedItemsWithResponse Search your saved records, newest first
+// ListSavedItemsWithResponse Search your favorites, newest first
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers. Unfiltered results include only authorized types.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -46897,7 +47095,9 @@ func (c *ClientWithResponses) ListSavedItemsWithResponse(ctx context.Context, pa
 	return ParseListSavedItemsResponse(rsp)
 }
 
-// RemoveSavedItemWithResponse Remove a bookmark, including one already removed
+// RemoveSavedItemWithResponse Remove a favorite and its related schedule or reminders
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -46910,7 +47110,9 @@ func (c *ClientWithResponses) RemoveSavedItemWithResponse(ctx context.Context, p
 	return ParseRemoveSavedItemResponse(rsp)
 }
 
-// GetSavedItemWithResponse Check your own bookmark for this record
+// GetSavedItemWithResponse Check whether this record is saved
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:read for sections or workspace.young-subscription:read for events and organizers.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -46923,7 +47125,9 @@ func (c *ClientWithResponses) GetSavedItemWithResponse(ctx context.Context, pTyp
 	return ParseGetSavedItemResponse(rsp)
 }
 
-// SaveItemWithResponse Bookmark one visible record without changing schedules, reminders or follows
+// SaveItemWithResponse Save a favorite and enable its supported schedule or updates
+//
+// Sections share class membership. Events share direct reminders. Organizers supply new-event updates without saving individual events. Delegated access also requires workspace.subscription:write for sections or workspace.young-subscription:write for events and organizers. Repeated saves preserve roles and reminder choices.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -53868,12 +54072,19 @@ func ParseListSavedItemsResponse(rsp *http.Response) (*ListSavedItemsResponse, e
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest SavedItemPage
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.favorites+json" && rsp.StatusCode == 200:
+		var dest FavoritePage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcFavoritesJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -53915,12 +54126,19 @@ func ParseRemoveSavedItemResponse(rsp *http.Response) (*RemoveSavedItemResponse,
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest SavedItemState
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.favorites+json" && rsp.StatusCode == 200:
+		var dest FavoriteState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcFavoritesJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -53982,12 +54200,19 @@ func ParseGetSavedItemResponse(rsp *http.Response) (*GetSavedItemResponse, error
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest SavedItemState
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.favorites+json" && rsp.StatusCode == 200:
+		var dest FavoriteState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcFavoritesJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -54029,12 +54254,19 @@ func ParseSaveItemResponse(rsp *http.Response) (*SaveItemResponse, error) {
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest SavedItemState
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.favorites+json" && rsp.StatusCode == 200:
+		var dest FavoriteState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcFavoritesJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -55828,6 +56060,13 @@ func ParseGetApiWorkspaceYoungEventSubscriptionsYoungIdResponse(rsp *http.Respon
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	}
 
 	return response, nil
@@ -55874,6 +56113,13 @@ func ParsePutApiWorkspaceYoungEventSubscriptionsYoungIdResponse(rsp *http.Respon
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest OpenApiErrorSchema
@@ -56102,6 +56348,13 @@ func ParseGetApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse(rsp *htt
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	}
 
 	switch {
@@ -56161,6 +56414,13 @@ func ParsePutApiWorkspaceYoungOrganizerSubscriptionsOrganizerIdResponse(rsp *htt
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest OpenApiErrorSchema

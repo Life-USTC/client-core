@@ -50,15 +50,71 @@ func TestSavedItemsDirectory(t *testing.T) {
 	}
 }
 
+func TestFavoritesRepresentation(t *testing.T) {
+	const base = "https://example.test"
+	kind := openapi.ListSavedItemsParamsTypeOrganizer
+	req, err := openapi.NewListSavedItemsRequest(base, &openapi.ListSavedItemsParams{Type: &kind})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := openapi.AcceptFavorites(t.Context(), req); err != nil {
+		t.Fatal(err)
+	}
+	const media = "application/vnd.life-ustc.favorites+json"
+	if req.Header.Get("Accept") != media+", application/json;q=0.9" || req.URL.Query().Get("type") != "organizer" {
+		t.Fatalf("wrong organizer request: %s %s", req.URL, req.Header.Get("Accept"))
+	}
+	if !kind.Valid() || !openapi.FavoriteTypeOrganizer.Valid() || openapi.SavedItemType("organizer").Valid() {
+		t.Fatal("the legacy and expanded saved-item contracts must remain distinct")
+	}
+
+	reply := func(body string) *http.Response {
+		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {media}}, Body: io.NopCloser(strings.NewReader(body))}
+	}
+	const id = "school:fixture-%25"
+	const path = "/catalog/young-organizers/school%3Afixture-%2525"
+	page, err := openapi.ParseListSavedItemsResponse(reply(`{"data":[{"type":"organizer","id":"school:fixture-%25","title":"学生会","path":"/catalog/young-organizers/school%3Afixture-%2525","subtitle":null,"savedAt":"2026-12-20T08:00:00Z"}],"pagination":{"page":1,"pageSize":20,"total":1,"totalPages":1}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	favorites := page.GetApplicationvndLifeUstcFavoritesJSON200()
+	if page.JSON200 != nil || favorites == nil || len(favorites.Data) != 1 || favorites.Pagination.Total != 1 {
+		t.Fatal("expanded favorites were not decoded")
+	}
+	if host := favorites.Data[0]; host.Type != openapi.FavoriteTypeOrganizer || host.Id != id || host.Path != path || host.Title != "学生会" {
+		t.Fatalf("wrong organizer: %#v", host)
+	}
+
+	const active = `{"type":"organizer","id":"school:fixture-%25","saved":true}`
+	added, err := openapi.ParseSaveItemResponse(reply(active))
+	if err != nil {
+		t.Fatal(err)
+	}
+	read, err := openapi.ParseGetSavedItemResponse(reply(active))
+	if err != nil {
+		t.Fatal(err)
+	}
+	removed, err := openapi.ParseRemoveSavedItemResponse(reply(`{"type":"organizer","id":"school:fixture-%25","saved":false}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, state := range map[string]*openapi.FavoriteState{"add": added.GetApplicationvndLifeUstcFavoritesJSON200(), "get": read.GetApplicationvndLifeUstcFavoritesJSON200(), "remove": removed.GetApplicationvndLifeUstcFavoritesJSON200()} {
+		if state == nil || state.Id != id || state.Type != openapi.FavoriteStateTypeOrganizer || state.Saved != (name != "remove") {
+			t.Errorf("%s: got %#v", name, state)
+		}
+	}
+}
+
 func TestSavedItemOperations(t *testing.T) {
 	const base = "https://example.test"
 	for _, record := range []struct {
-		kind openapi.SavedItemType
+		kind openapi.FavoriteType
 		id   string
 	}{
-		{openapi.SavedItemTypeSection, "9902002"}, {openapi.SavedItemTypeCourse, "9901002"},
-		{openapi.SavedItemTypeTeacher, "2"}, {openapi.SavedItemTypeEvent, "001%社"},
-		{openapi.SavedItemTypePublication, "01abc"}, {openapi.SavedItemTypeRoom, "3A101"},
+		{openapi.FavoriteTypeSection, "9902002"}, {openapi.FavoriteTypeCourse, "9901002"},
+		{openapi.FavoriteTypeTeacher, "2"}, {openapi.FavoriteTypeEvent, "001%社"},
+		{openapi.FavoriteTypeOrganizer, "school:fixture-%25"},
+		{openapi.FavoriteTypePublication, "01abc"}, {openapi.FavoriteTypeRoom, "3A101"},
 	} {
 		t.Run(string(record.kind), func(t *testing.T) {
 			check := func(operation, method string, req *http.Request, err error) {
