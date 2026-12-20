@@ -2496,6 +2496,69 @@ func (e PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationL
 	}
 }
 
+// Defines values for PublicPublicationWithTopicsSchemaPublicationType.
+const (
+	PublicPublicationWithTopicsSchemaPublicationTypeNews   PublicPublicationWithTopicsSchemaPublicationType = "news"
+	PublicPublicationWithTopicsSchemaPublicationTypeNotice PublicPublicationWithTopicsSchemaPublicationType = "notice"
+)
+
+// Valid indicates whether the value is a known member of the PublicPublicationWithTopicsSchemaPublicationType enum.
+func (e PublicPublicationWithTopicsSchemaPublicationType) Valid() bool {
+	switch e {
+	case PublicPublicationWithTopicsSchemaPublicationTypeNews:
+		return true
+	case PublicPublicationWithTopicsSchemaPublicationTypeNotice:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicPublicationWithTopicsSchemaRevisionObjectsKind.
+const (
+	PublicPublicationWithTopicsSchemaRevisionObjectsKindAsset        PublicPublicationWithTopicsSchemaRevisionObjectsKind = "asset"
+	PublicPublicationWithTopicsSchemaRevisionObjectsKindBodyHtml     PublicPublicationWithTopicsSchemaRevisionObjectsKind = "body_html"
+	PublicPublicationWithTopicsSchemaRevisionObjectsKindBodyMarkdown PublicPublicationWithTopicsSchemaRevisionObjectsKind = "body_markdown"
+	PublicPublicationWithTopicsSchemaRevisionObjectsKindMedia        PublicPublicationWithTopicsSchemaRevisionObjectsKind = "media"
+	PublicPublicationWithTopicsSchemaRevisionObjectsKindRawPage      PublicPublicationWithTopicsSchemaRevisionObjectsKind = "raw_page"
+)
+
+// Valid indicates whether the value is a known member of the PublicPublicationWithTopicsSchemaRevisionObjectsKind enum.
+func (e PublicPublicationWithTopicsSchemaRevisionObjectsKind) Valid() bool {
+	switch e {
+	case PublicPublicationWithTopicsSchemaRevisionObjectsKindAsset:
+		return true
+	case PublicPublicationWithTopicsSchemaRevisionObjectsKindBodyHtml:
+		return true
+	case PublicPublicationWithTopicsSchemaRevisionObjectsKindBodyMarkdown:
+		return true
+	case PublicPublicationWithTopicsSchemaRevisionObjectsKindMedia:
+		return true
+	case PublicPublicationWithTopicsSchemaRevisionObjectsKindRawPage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicPublicationWithTopicsSchemaRevisionObjectsStatus.
+const (
+	PublicPublicationWithTopicsSchemaRevisionObjectsStatusLinked   PublicPublicationWithTopicsSchemaRevisionObjectsStatus = "linked"
+	PublicPublicationWithTopicsSchemaRevisionObjectsStatusVerified PublicPublicationWithTopicsSchemaRevisionObjectsStatus = "verified"
+)
+
+// Valid indicates whether the value is a known member of the PublicPublicationWithTopicsSchemaRevisionObjectsStatus enum.
+func (e PublicPublicationWithTopicsSchemaRevisionObjectsStatus) Valid() bool {
+	switch e {
+	case PublicPublicationWithTopicsSchemaRevisionObjectsStatusLinked:
+		return true
+	case PublicPublicationWithTopicsSchemaRevisionObjectsStatusVerified:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PublicPublicationsResponseSchemaDataObjectsKind.
 const (
 	PublicPublicationsResponseSchemaDataObjectsKindAsset        PublicPublicationsResponseSchemaDataObjectsKind = "asset"
@@ -2553,6 +2616,69 @@ func (e PublicPublicationsResponseSchemaDataPublicationType) Valid() bool {
 	case PublicPublicationsResponseSchemaDataPublicationTypeNews:
 		return true
 	case PublicPublicationsResponseSchemaDataPublicationTypeNotice:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicPublicationsWithTopicsSchemaDataObjectsKind.
+const (
+	PublicPublicationsWithTopicsSchemaDataObjectsKindAsset        PublicPublicationsWithTopicsSchemaDataObjectsKind = "asset"
+	PublicPublicationsWithTopicsSchemaDataObjectsKindBodyHtml     PublicPublicationsWithTopicsSchemaDataObjectsKind = "body_html"
+	PublicPublicationsWithTopicsSchemaDataObjectsKindBodyMarkdown PublicPublicationsWithTopicsSchemaDataObjectsKind = "body_markdown"
+	PublicPublicationsWithTopicsSchemaDataObjectsKindMedia        PublicPublicationsWithTopicsSchemaDataObjectsKind = "media"
+	PublicPublicationsWithTopicsSchemaDataObjectsKindRawPage      PublicPublicationsWithTopicsSchemaDataObjectsKind = "raw_page"
+)
+
+// Valid indicates whether the value is a known member of the PublicPublicationsWithTopicsSchemaDataObjectsKind enum.
+func (e PublicPublicationsWithTopicsSchemaDataObjectsKind) Valid() bool {
+	switch e {
+	case PublicPublicationsWithTopicsSchemaDataObjectsKindAsset:
+		return true
+	case PublicPublicationsWithTopicsSchemaDataObjectsKindBodyHtml:
+		return true
+	case PublicPublicationsWithTopicsSchemaDataObjectsKindBodyMarkdown:
+		return true
+	case PublicPublicationsWithTopicsSchemaDataObjectsKindMedia:
+		return true
+	case PublicPublicationsWithTopicsSchemaDataObjectsKindRawPage:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicPublicationsWithTopicsSchemaDataObjectsStatus.
+const (
+	PublicPublicationsWithTopicsSchemaDataObjectsStatusLinked   PublicPublicationsWithTopicsSchemaDataObjectsStatus = "linked"
+	PublicPublicationsWithTopicsSchemaDataObjectsStatusVerified PublicPublicationsWithTopicsSchemaDataObjectsStatus = "verified"
+)
+
+// Valid indicates whether the value is a known member of the PublicPublicationsWithTopicsSchemaDataObjectsStatus enum.
+func (e PublicPublicationsWithTopicsSchemaDataObjectsStatus) Valid() bool {
+	switch e {
+	case PublicPublicationsWithTopicsSchemaDataObjectsStatusLinked:
+		return true
+	case PublicPublicationsWithTopicsSchemaDataObjectsStatusVerified:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicPublicationsWithTopicsSchemaDataPublicationType.
+const (
+	PublicPublicationsWithTopicsSchemaDataPublicationTypeNews   PublicPublicationsWithTopicsSchemaDataPublicationType = "news"
+	PublicPublicationsWithTopicsSchemaDataPublicationTypeNotice PublicPublicationsWithTopicsSchemaDataPublicationType = "notice"
+)
+
+// Valid indicates whether the value is a known member of the PublicPublicationsWithTopicsSchemaDataPublicationType enum.
+func (e PublicPublicationsWithTopicsSchemaDataPublicationType) Valid() bool {
+	switch e {
+	case PublicPublicationsWithTopicsSchemaDataPublicationTypeNews:
+		return true
+	case PublicPublicationsWithTopicsSchemaDataPublicationTypeNotice:
 		return true
 	default:
 		return false
@@ -2883,6 +3009,66 @@ func (e RoomMapResponseSchemaStatus) Valid() bool {
 	case Overview:
 		return true
 	case Unavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedItemType.
+const (
+	SavedItemTypeCourse      SavedItemType = "course"
+	SavedItemTypeEvent       SavedItemType = "event"
+	SavedItemTypePublication SavedItemType = "publication"
+	SavedItemTypeRoom        SavedItemType = "room"
+	SavedItemTypeSection     SavedItemType = "section"
+	SavedItemTypeTeacher     SavedItemType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the SavedItemType enum.
+func (e SavedItemType) Valid() bool {
+	switch e {
+	case SavedItemTypeCourse:
+		return true
+	case SavedItemTypeEvent:
+		return true
+	case SavedItemTypePublication:
+		return true
+	case SavedItemTypeRoom:
+		return true
+	case SavedItemTypeSection:
+		return true
+	case SavedItemTypeTeacher:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedItemStateType.
+const (
+	SavedItemStateTypeCourse      SavedItemStateType = "course"
+	SavedItemStateTypeEvent       SavedItemStateType = "event"
+	SavedItemStateTypePublication SavedItemStateType = "publication"
+	SavedItemStateTypeRoom        SavedItemStateType = "room"
+	SavedItemStateTypeSection     SavedItemStateType = "section"
+	SavedItemStateTypeTeacher     SavedItemStateType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the SavedItemStateType enum.
+func (e SavedItemStateType) Valid() bool {
+	switch e {
+	case SavedItemStateTypeCourse:
+		return true
+	case SavedItemStateTypeEvent:
+		return true
+	case SavedItemStateTypePublication:
+		return true
+	case SavedItemStateTypeRoom:
+		return true
+	case SavedItemStateTypeSection:
+		return true
+	case SavedItemStateTypeTeacher:
 		return true
 	default:
 		return false
@@ -4278,6 +4464,42 @@ func (e GetApiPublicationsObjectsKindSha256ParamsKind) Valid() bool {
 	}
 }
 
+// Defines values for GetApiSearchParamsScope.
+const (
+	Catalog   GetApiSearchParamsScope = "catalog"
+	Workspace GetApiSearchParamsScope = "workspace"
+)
+
+// Valid indicates whether the value is a known member of the GetApiSearchParamsScope enum.
+func (e GetApiSearchParamsScope) Valid() bool {
+	switch e {
+	case Catalog:
+		return true
+	case Workspace:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetApiSearchParamsLocale.
+const (
+	GetApiSearchParamsLocaleEnUs GetApiSearchParamsLocale = "en-us"
+	GetApiSearchParamsLocaleZhCn GetApiSearchParamsLocale = "zh-cn"
+)
+
+// Valid indicates whether the value is a known member of the GetApiSearchParamsLocale enum.
+func (e GetApiSearchParamsLocale) Valid() bool {
+	switch e {
+	case GetApiSearchParamsLocaleEnUs:
+		return true
+	case GetApiSearchParamsLocaleZhCn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkspaceExamListParamsIncludeDateUnknown.
 const (
 	WorkspaceExamListParamsIncludeDateUnknownFalse WorkspaceExamListParamsIncludeDateUnknown = "false"
@@ -4380,6 +4602,126 @@ func (e GetApiWorkspaceOverviewActionableParamsLocale) Valid() bool {
 	case GetApiWorkspaceOverviewActionableParamsLocaleEnUs:
 		return true
 	case GetApiWorkspaceOverviewActionableParamsLocaleZhCn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSavedItemsParamsType.
+const (
+	ListSavedItemsParamsTypeCourse      ListSavedItemsParamsType = "course"
+	ListSavedItemsParamsTypeEvent       ListSavedItemsParamsType = "event"
+	ListSavedItemsParamsTypePublication ListSavedItemsParamsType = "publication"
+	ListSavedItemsParamsTypeRoom        ListSavedItemsParamsType = "room"
+	ListSavedItemsParamsTypeSection     ListSavedItemsParamsType = "section"
+	ListSavedItemsParamsTypeTeacher     ListSavedItemsParamsType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the ListSavedItemsParamsType enum.
+func (e ListSavedItemsParamsType) Valid() bool {
+	switch e {
+	case ListSavedItemsParamsTypeCourse:
+		return true
+	case ListSavedItemsParamsTypeEvent:
+		return true
+	case ListSavedItemsParamsTypePublication:
+		return true
+	case ListSavedItemsParamsTypeRoom:
+		return true
+	case ListSavedItemsParamsTypeSection:
+		return true
+	case ListSavedItemsParamsTypeTeacher:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RemoveSavedItemParamsType.
+const (
+	RemoveSavedItemParamsTypeCourse      RemoveSavedItemParamsType = "course"
+	RemoveSavedItemParamsTypeEvent       RemoveSavedItemParamsType = "event"
+	RemoveSavedItemParamsTypePublication RemoveSavedItemParamsType = "publication"
+	RemoveSavedItemParamsTypeRoom        RemoveSavedItemParamsType = "room"
+	RemoveSavedItemParamsTypeSection     RemoveSavedItemParamsType = "section"
+	RemoveSavedItemParamsTypeTeacher     RemoveSavedItemParamsType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the RemoveSavedItemParamsType enum.
+func (e RemoveSavedItemParamsType) Valid() bool {
+	switch e {
+	case RemoveSavedItemParamsTypeCourse:
+		return true
+	case RemoveSavedItemParamsTypeEvent:
+		return true
+	case RemoveSavedItemParamsTypePublication:
+		return true
+	case RemoveSavedItemParamsTypeRoom:
+		return true
+	case RemoveSavedItemParamsTypeSection:
+		return true
+	case RemoveSavedItemParamsTypeTeacher:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSavedItemParamsType.
+const (
+	GetSavedItemParamsTypeCourse      GetSavedItemParamsType = "course"
+	GetSavedItemParamsTypeEvent       GetSavedItemParamsType = "event"
+	GetSavedItemParamsTypePublication GetSavedItemParamsType = "publication"
+	GetSavedItemParamsTypeRoom        GetSavedItemParamsType = "room"
+	GetSavedItemParamsTypeSection     GetSavedItemParamsType = "section"
+	GetSavedItemParamsTypeTeacher     GetSavedItemParamsType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the GetSavedItemParamsType enum.
+func (e GetSavedItemParamsType) Valid() bool {
+	switch e {
+	case GetSavedItemParamsTypeCourse:
+		return true
+	case GetSavedItemParamsTypeEvent:
+		return true
+	case GetSavedItemParamsTypePublication:
+		return true
+	case GetSavedItemParamsTypeRoom:
+		return true
+	case GetSavedItemParamsTypeSection:
+		return true
+	case GetSavedItemParamsTypeTeacher:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SaveItemParamsType.
+const (
+	SaveItemParamsTypeCourse      SaveItemParamsType = "course"
+	SaveItemParamsTypeEvent       SaveItemParamsType = "event"
+	SaveItemParamsTypePublication SaveItemParamsType = "publication"
+	SaveItemParamsTypeRoom        SaveItemParamsType = "room"
+	SaveItemParamsTypeSection     SaveItemParamsType = "section"
+	SaveItemParamsTypeTeacher     SaveItemParamsType = "teacher"
+)
+
+// Valid indicates whether the value is a known member of the SaveItemParamsType enum.
+func (e SaveItemParamsType) Valid() bool {
+	switch e {
+	case SaveItemParamsTypeCourse:
+		return true
+	case SaveItemParamsTypeEvent:
+		return true
+	case SaveItemParamsTypePublication:
+		return true
+	case SaveItemParamsTypeRoom:
+		return true
+	case SaveItemParamsTypeSection:
+		return true
+	case SaveItemParamsTypeTeacher:
 		return true
 	default:
 		return false
@@ -9369,6 +9711,18 @@ type MetadataResponseSchema struct {
 	} `json:"teachLanguages"`
 }
 
+// NoticeKeywordList defines model for noticeKeywordList.
+type NoticeKeywordList struct {
+	Keywords []string `json:"keywords"`
+}
+
+// NoticeKeywordState defines model for noticeKeywordState.
+type NoticeKeywordState struct {
+	// Keyword One normalized campus topic or literal phrase. A common topic can match its aliases or a mention in the article lead. Custom phrases match titles, summaries and opening text.
+	Keyword    string `json:"keyword"`
+	Subscribed bool   `json:"subscribed"`
+}
+
 // NotificationCategory defines model for notificationCategory.
 type NotificationCategory string
 
@@ -10265,6 +10619,85 @@ type PublicPublicationSourceDirectoryResponseSchemaGroupsOrganizationLevel strin
 // PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevel defines model for PublicPublicationSourceDirectoryResponseSchema.Groups.Sources.OrganizationLevel.
 type PublicPublicationSourceDirectoryResponseSchemaGroupsSourcesOrganizationLevel string
 
+// PublicPublicationWithTopicsSchema defines model for publicPublicationWithTopicsSchema.
+type PublicPublicationWithTopicsSchema struct {
+	AlsoPublishedIn []struct {
+		CanonicalUrl string     `json:"canonicalUrl"`
+		Id           string     `json:"id"`
+		PublishedAt  *time.Time `json:"publishedAt"`
+		Source       struct {
+			Id   string `json:"id"`
+			Name string `json:"name"`
+
+			// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error.
+			OrganizationLevel string `json:"organizationLevel"`
+		} `json:"source"`
+	} `json:"alsoPublishedIn"`
+	CanonicalUrl    string                                           `json:"canonicalUrl"`
+	Id              string                                           `json:"id"`
+	PublicationType PublicPublicationWithTopicsSchemaPublicationType `json:"publicationType"`
+
+	// RenderedBodyHtml Sanitized Markdown HTML with revision image metadata and plain-text captions in source order. Empty when bodyMarkdown is unavailable.
+	RenderedBodyHtml string `json:"renderedBodyHtml"`
+	Revision         struct {
+		Author            *string `json:"author"`
+		BodyMarkdown      *string `json:"bodyMarkdown"`
+		BodyText          *string `json:"bodyText"`
+		Category          *string `json:"category"`
+		ClassifierVersion *string `json:"classifierVersion"`
+		Editor            *string `json:"editor"`
+		ExtractionMethod  *string `json:"extractionMethod"`
+		Id                string  `json:"id"`
+		Images            []struct {
+			AltText *string `json:"altText"`
+			Caption *string `json:"caption"`
+			Id      string  `json:"id"`
+			Title   *string `json:"title"`
+			Url     string  `json:"url"`
+		} `json:"images"`
+		Objects []struct {
+			AltText     *string                                                `json:"altText"`
+			ContentType string                                                 `json:"contentType"`
+			Filename    *string                                                `json:"filename"`
+			Kind        PublicPublicationWithTopicsSchemaRevisionObjectsKind   `json:"kind"`
+			Sha256      string                                                 `json:"sha256"`
+			Size        int                                                    `json:"size"`
+			SortOrder   *int                                                   `json:"sortOrder"`
+			SourceUrl   *string                                                `json:"sourceUrl"`
+			Status      PublicPublicationWithTopicsSchemaRevisionObjectsStatus `json:"status"`
+			Url         string                                                 `json:"url"`
+		} `json:"objects"`
+		ObservedAt        time.Time  `json:"observedAt"`
+		OriginalPublisher *string    `json:"originalPublisher"`
+		PublishedAt       *time.Time `json:"publishedAt"`
+		Reporter          *string    `json:"reporter"`
+		RevisionHash      string     `json:"revisionHash"`
+		SourcePageUrl     *string    `json:"sourcePageUrl"`
+		Summary           *string    `json:"summary"`
+		Title             string     `json:"title"`
+		UpdatedAtSource   *time.Time `json:"updatedAtSource"`
+	} `json:"revision"`
+	Source struct {
+		Id   string `json:"id"`
+		Name string `json:"name"`
+
+		// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error.
+		OrganizationLevel string `json:"organizationLevel"`
+	} `json:"source"`
+
+	// Topics Public topics from the current article, independent of subscriptions. Empty when unmatched or pending.
+	Topics []string `json:"topics"`
+}
+
+// PublicPublicationWithTopicsSchemaPublicationType defines model for PublicPublicationWithTopicsSchema.PublicationType.
+type PublicPublicationWithTopicsSchemaPublicationType string
+
+// PublicPublicationWithTopicsSchemaRevisionObjectsKind defines model for PublicPublicationWithTopicsSchema.Revision.Objects.Kind.
+type PublicPublicationWithTopicsSchemaRevisionObjectsKind string
+
+// PublicPublicationWithTopicsSchemaRevisionObjectsStatus defines model for PublicPublicationWithTopicsSchema.Revision.Objects.Status.
+type PublicPublicationWithTopicsSchemaRevisionObjectsStatus string
+
 // PublicPublicationsResponseSchema defines model for publicPublicationsResponseSchema.
 type PublicPublicationsResponseSchema struct {
 	Data []struct {
@@ -10325,6 +10758,70 @@ type PublicPublicationsResponseSchemaDataObjectsStatus string
 
 // PublicPublicationsResponseSchemaDataPublicationType defines model for PublicPublicationsResponseSchema.Data.PublicationType.
 type PublicPublicationsResponseSchemaDataPublicationType string
+
+// PublicPublicationsWithTopicsSchema defines model for publicPublicationsWithTopicsSchema.
+type PublicPublicationsWithTopicsSchema struct {
+	Data []struct {
+		CanonicalUrl string `json:"canonicalUrl"`
+		FoldGroup    *struct {
+			SiblingCount int `json:"siblingCount"`
+		} `json:"foldGroup,omitempty"`
+		Id      string `json:"id"`
+		Objects []struct {
+			AltText     *string                                             `json:"altText"`
+			ContentType string                                              `json:"contentType"`
+			Filename    *string                                             `json:"filename"`
+			Kind        PublicPublicationsWithTopicsSchemaDataObjectsKind   `json:"kind"`
+			Sha256      string                                              `json:"sha256"`
+			Size        int                                                 `json:"size"`
+			SortOrder   *int                                                `json:"sortOrder"`
+			SourceUrl   *string                                             `json:"sourceUrl"`
+			Status      PublicPublicationsWithTopicsSchemaDataObjectsStatus `json:"status"`
+			Url         string                                              `json:"url"`
+		} `json:"objects"`
+		PublicationType PublicPublicationsWithTopicsSchemaDataPublicationType `json:"publicationType"`
+		Revision        struct {
+			Author            *string    `json:"author"`
+			Category          *string    `json:"category"`
+			Editor            *string    `json:"editor"`
+			Id                string     `json:"id"`
+			ObservedAt        time.Time  `json:"observedAt"`
+			OriginalPublisher *string    `json:"originalPublisher"`
+			PublishedAt       *time.Time `json:"publishedAt"`
+			Reporter          *string    `json:"reporter"`
+			RevisionHash      string     `json:"revisionHash"`
+			SourcePageUrl     *string    `json:"sourcePageUrl"`
+			Summary           *string    `json:"summary"`
+			Title             string     `json:"title"`
+			UpdatedAtSource   *time.Time `json:"updatedAtSource"`
+		} `json:"revision"`
+		Source struct {
+			Id   string `json:"id"`
+			Name string `json:"name"`
+
+			// OrganizationLevel Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error.
+			OrganizationLevel string `json:"organizationLevel"`
+		} `json:"source"`
+
+		// Topics Public topics from the current article, independent of subscriptions. Empty when unmatched or pending.
+		Topics []string `json:"topics"`
+	} `json:"data"`
+	Pagination struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+}
+
+// PublicPublicationsWithTopicsSchemaDataObjectsKind defines model for PublicPublicationsWithTopicsSchema.Data.Objects.Kind.
+type PublicPublicationsWithTopicsSchemaDataObjectsKind string
+
+// PublicPublicationsWithTopicsSchemaDataObjectsStatus defines model for PublicPublicationsWithTopicsSchema.Data.Objects.Status.
+type PublicPublicationsWithTopicsSchemaDataObjectsStatus string
+
+// PublicPublicationsWithTopicsSchemaDataPublicationType defines model for PublicPublicationsWithTopicsSchema.Data.PublicationType.
+type PublicPublicationsWithTopicsSchemaDataPublicationType string
 
 // PublicUserProfileResponseSchema defines model for publicUserProfileResponseSchema.
 type PublicUserProfileResponseSchema struct {
@@ -10597,6 +11094,44 @@ type RoomMapResponseSchema struct {
 
 // RoomMapResponseSchemaStatus defines model for RoomMapResponseSchema.Status.
 type RoomMapResponseSchemaStatus string
+
+// SavedItem defines model for savedItem.
+type SavedItem struct {
+	// Id The public detail ID: course or section jwId, teacher id, event youngId, publication id or canonical map code.
+	Id string `json:"id"`
+
+	// Path Site-relative canonical detail URL.
+	Path     string        `json:"path"`
+	SavedAt  time.Time     `json:"savedAt"`
+	Subtitle *string       `json:"subtitle"`
+	Title    string        `json:"title"`
+	Type     SavedItemType `json:"type"`
+}
+
+// SavedItemType defines model for SavedItem.Type.
+type SavedItemType string
+
+// SavedItemPage defines model for savedItemPage.
+type SavedItemPage struct {
+	Data       []SavedItem `json:"data"`
+	Pagination struct {
+		Page       int `json:"page"`
+		PageSize   int `json:"pageSize"`
+		Total      int `json:"total"`
+		TotalPages int `json:"totalPages"`
+	} `json:"pagination"`
+}
+
+// SavedItemState defines model for savedItemState.
+type SavedItemState struct {
+	// Id The public detail ID: course or section jwId, teacher id, event youngId, publication id or canonical map code.
+	Id    string             `json:"id"`
+	Saved bool               `json:"saved"`
+	Type  SavedItemStateType `json:"type"`
+}
+
+// SavedItemStateType defines model for SavedItemState.Type.
+type SavedItemStateType string
 
 // ScheduleGroupsResponseSchema defines model for scheduleGroupsResponseSchema.
 type ScheduleGroupsResponseSchema = []struct {
@@ -13215,10 +13750,11 @@ type PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind string
 // GetApiPublicationsParams defines parameters for GetApiPublications.
 type GetApiPublicationsParams struct {
 	Type              *GetApiPublicationsParamsType `form:"type,omitempty" json:"type,omitempty"`
+	Keyword           *string                       `form:"keyword,omitempty" json:"keyword,omitempty"`
 	Source            *string                       `form:"source,omitempty" json:"source,omitempty"`
 	OrganizationLevel *string                       `form:"organizationLevel,omitempty" json:"organizationLevel,omitempty"`
 
-	// Query Search public titles, summaries or a source URL. Space-separated terms must all match. Full phrases rank before campus abbreviations and synonyms.
+	// Query Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Other search terms must all match.
 	Query    *string                       `form:"query,omitempty" json:"query,omitempty"`
 	Page     *int                          `form:"page,omitempty" json:"page,omitempty"`
 	PageSize *int                          `form:"pageSize,omitempty" json:"pageSize,omitempty"`
@@ -13233,6 +13769,26 @@ type GetApiPublicationsParamsFold string
 
 // GetApiPublicationsObjectsKindSha256ParamsKind defines parameters for GetApiPublicationsObjectsKindSha256.
 type GetApiPublicationsObjectsKindSha256ParamsKind string
+
+// GetApiSearchParams defines parameters for GetApiSearch.
+type GetApiSearchParams struct {
+	// Q Search text, trimmed to check the 200-character limit. Fewer than two characters returns no groups.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Query Used when q is absent.
+	Query *string                  `form:"query,omitempty" json:"query,omitempty"`
+	Scope *GetApiSearchParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+
+	// Limit Maximum items per group.
+	Limit  *int                      `form:"limit,omitempty" json:"limit,omitempty"`
+	Locale *GetApiSearchParamsLocale `form:"locale,omitempty" json:"locale,omitempty"`
+}
+
+// GetApiSearchParamsScope defines parameters for GetApiSearch.
+type GetApiSearchParamsScope string
+
+// GetApiSearchParamsLocale defines parameters for GetApiSearch.
+type GetApiSearchParamsLocale string
 
 // GetApiWorkspaceCalendarEventsParams defines parameters for GetApiWorkspaceCalendarEvents.
 type GetApiWorkspaceCalendarEventsParams struct {
@@ -13324,6 +13880,26 @@ type ListWorkspaceRemindersParams struct {
 type DeleteWorkspaceReminderParams struct {
 	Version int32 `form:"version" json:"version"`
 }
+
+// ListSavedItemsParams defines parameters for ListSavedItems.
+type ListSavedItemsParams struct {
+	Type     *ListSavedItemsParamsType `form:"type,omitempty" json:"type,omitempty"`
+	Search   *string                   `form:"search,omitempty" json:"search,omitempty"`
+	Page     *int                      `form:"page,omitempty" json:"page,omitempty"`
+	PageSize *int                      `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+}
+
+// ListSavedItemsParamsType defines parameters for ListSavedItems.
+type ListSavedItemsParamsType string
+
+// RemoveSavedItemParamsType defines parameters for RemoveSavedItem.
+type RemoveSavedItemParamsType string
+
+// GetSavedItemParamsType defines parameters for GetSavedItem.
+type GetSavedItemParamsType string
+
+// SaveItemParamsType defines parameters for SaveItem.
+type SaveItemParamsType string
 
 // WorkspaceScheduleListParams defines parameters for WorkspaceScheduleList.
 type WorkspaceScheduleListParams struct {
@@ -13464,6 +14040,9 @@ type WorkspaceLinkPinSetFormdataRequestBody = WorkspaceLinkPinRequestSchema
 
 // WorkspaceLinkPinBatchSetJSONRequestBody defines body for WorkspaceLinkPinBatchSet for application/json ContentType.
 type WorkspaceLinkPinBatchSetJSONRequestBody = WorkspaceLinkPinBatchRequestSchema
+
+// SetNoticeKeywordJSONRequestBody defines body for SetNoticeKeyword for application/json ContentType.
+type SetNoticeKeywordJSONRequestBody = NoticeKeywordState
 
 // SetNotificationPreferenceJSONRequestBody defines body for SetNotificationPreference for application/json ContentType.
 type SetNotificationPreferenceJSONRequestBody = NotificationPreferenceInput
@@ -18553,10 +19132,12 @@ type ClientInterface interface {
 	// Corresponds with GET /api/publications/{id} (the `GetApiPublicationsId` operationId).
 	GetApiPublicationsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetApiSearch Global search across catalog and workspace entities
+	// GetApiSearch Search the catalog, public news and notices, and optional workspace items
+	//
+	// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 	//
 	// Corresponds with GET /api/search (the `GetApiSearch` operationId).
-	GetApiSearch(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetApiSearch(ctx context.Context, params *GetApiSearchParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WorkspaceBusPreferencesGet Get bus preferences
 	//
@@ -18659,6 +19240,31 @@ type ClientInterface interface {
 	// Corresponds with POST /api/workspace/link-pins/batch (the `WorkspaceLinkPinBatchSet` operationId).
 	WorkspaceLinkPinBatchSet(ctx context.Context, body WorkspaceLinkPinBatchSetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListNoticeKeywords List subscribed notice keywords
+	//
+	// Return only your private subscriptions, in subscription order.
+	//
+	// Corresponds with GET /api/workspace/notice-keywords (the `ListNoticeKeywords` operationId).
+	ListNoticeKeywords(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetNoticeKeywordWithBody Follow or remove one notice keyword
+	//
+	// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+	SetNoticeKeywordWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetNoticeKeyword Follow or remove one notice keyword
+	//
+	// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+	SetNoticeKeyword(ctx context.Context, body SetNoticeKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetNotificationPreferences Read notification preferences
 	//
 	// Corresponds with GET /api/workspace/notification-preferences (the `GetNotificationPreferences` operationId).
@@ -18684,7 +19290,7 @@ type ClientInterface interface {
 
 	// GetApiWorkspaceNotifications List personal campus notifications
 	//
-	// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
+	// The signed inbox respects inbox categories. In addition to inbox access, recurring messages need workspace.reminder:read and subscribed notice matches need workspace.notice-keyword:read. Keyword matches are excluded from delivery mode. Listing never marks anything read.
 	//
 	// Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
 	GetApiWorkspaceNotifications(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -18697,6 +19303,8 @@ type ClientInterface interface {
 	GetQQNotificationDeliveries(ctx context.Context, params *GetQQNotificationDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostApiWorkspaceNotificationsIdRead Mark one campus notification read
+	//
+	// Acknowledge a visible message. Keyword matches additionally require workspace.notice-keyword:read. Returns 404 for hidden, withdrawn or foreign items.
 	//
 	// Corresponds with POST /api/workspace/notifications/{id}/read (the `PostApiWorkspaceNotificationsIdRead` operationId).
 	PostApiWorkspaceNotificationsIdRead(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -18748,6 +19356,26 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 	UpdateWorkspaceReminder(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSavedItems Search your saved records, newest first
+	//
+	// Corresponds with GET /api/workspace/saved-items (the `ListSavedItems` operationId).
+	ListSavedItems(ctx context.Context, params *ListSavedItemsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveSavedItem Remove a bookmark, including one already removed
+	//
+	// Corresponds with DELETE /api/workspace/saved-items/{type}/{id} (the `RemoveSavedItem` operationId).
+	RemoveSavedItem(ctx context.Context, pType RemoveSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSavedItem Check your own bookmark for this record
+	//
+	// Corresponds with GET /api/workspace/saved-items/{type}/{id} (the `GetSavedItem` operationId).
+	GetSavedItem(ctx context.Context, pType GetSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SaveItem Bookmark one visible record without changing schedules, reminders or follows
+	//
+	// Corresponds with PUT /api/workspace/saved-items/{type}/{id} (the `SaveItem` operationId).
+	SaveItem(ctx context.Context, pType SaveItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WorkspaceScheduleList List schedules across the current user's subscribed sections
 	//
@@ -20921,11 +21549,13 @@ func (c *Client) GetApiPublicationsId(ctx context.Context, id string, reqEditors
 	return c.Client.Do(req)
 }
 
-// GetApiSearch Global search across catalog and workspace entities
+// GetApiSearch Search the catalog, public news and notices, and optional workspace items
+//
+// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 //
 // Corresponds with GET /api/search (the `GetApiSearch` operationId).
-func (c *Client) GetApiSearch(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetApiSearchRequest(c.Server)
+func (c *Client) GetApiSearch(ctx context.Context, params *GetApiSearchParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetApiSearchRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -21187,6 +21817,61 @@ func (c *Client) WorkspaceLinkPinBatchSet(ctx context.Context, body WorkspaceLin
 	return c.Client.Do(req)
 }
 
+// ListNoticeKeywords List subscribed notice keywords
+//
+// Return only your private subscriptions, in subscription order.
+//
+// Corresponds with GET /api/workspace/notice-keywords (the `ListNoticeKeywords` operationId).
+func (c *Client) ListNoticeKeywords(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListNoticeKeywordsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetNoticeKeywordWithBody Follow or remove one notice keyword
+//
+// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+func (c *Client) SetNoticeKeywordWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetNoticeKeywordRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetNoticeKeyword Follow or remove one notice keyword
+//
+// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+func (c *Client) SetNoticeKeyword(ctx context.Context, body SetNoticeKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetNoticeKeywordRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetNotificationPreferences Read notification preferences
 //
 // Corresponds with GET /api/workspace/notification-preferences (the `GetNotificationPreferences` operationId).
@@ -21242,7 +21927,7 @@ func (c *Client) SetNotificationPreference(ctx context.Context, body SetNotifica
 
 // GetApiWorkspaceNotifications List personal campus notifications
 //
-// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
+// The signed inbox respects inbox categories. In addition to inbox access, recurring messages need workspace.reminder:read and subscribed notice matches need workspace.notice-keyword:read. Keyword matches are excluded from delivery mode. Listing never marks anything read.
 //
 // Corresponds with GET /api/workspace/notifications (the `GetApiWorkspaceNotifications` operationId).
 func (c *Client) GetApiWorkspaceNotifications(ctx context.Context, params *GetApiWorkspaceNotificationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -21275,6 +21960,8 @@ func (c *Client) GetQQNotificationDeliveries(ctx context.Context, params *GetQQN
 }
 
 // PostApiWorkspaceNotificationsIdRead Mark one campus notification read
+//
+// Acknowledge a visible message. Keyword matches additionally require workspace.notice-keyword:read. Returns 404 for hidden, withdrawn or foreign items.
 //
 // Corresponds with POST /api/workspace/notifications/{id}/read (the `PostApiWorkspaceNotificationsIdRead` operationId).
 func (c *Client) PostApiWorkspaceNotificationsIdRead(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -21407,6 +22094,66 @@ func (c *Client) UpdateWorkspaceReminderWithBody(ctx context.Context, id int32, 
 // Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 func (c *Client) UpdateWorkspaceReminder(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateWorkspaceReminderRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListSavedItems Search your saved records, newest first
+//
+// Corresponds with GET /api/workspace/saved-items (the `ListSavedItems` operationId).
+func (c *Client) ListSavedItems(ctx context.Context, params *ListSavedItemsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSavedItemsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RemoveSavedItem Remove a bookmark, including one already removed
+//
+// Corresponds with DELETE /api/workspace/saved-items/{type}/{id} (the `RemoveSavedItem` operationId).
+func (c *Client) RemoveSavedItem(ctx context.Context, pType RemoveSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveSavedItemRequest(c.Server, pType, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSavedItem Check your own bookmark for this record
+//
+// Corresponds with GET /api/workspace/saved-items/{type}/{id} (the `GetSavedItem` operationId).
+func (c *Client) GetSavedItem(ctx context.Context, pType GetSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSavedItemRequest(c.Server, pType, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SaveItem Bookmark one visible record without changing schedules, reminders or follows
+//
+// Corresponds with PUT /api/workspace/saved-items/{type}/{id} (the `SaveItem` operationId).
+func (c *Client) SaveItem(ctx context.Context, pType SaveItemParamsType, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSaveItemRequest(c.Server, pType, id)
 	if err != nil {
 		return nil, err
 	}
@@ -28113,6 +28860,18 @@ func NewGetApiPublicationsRequest(server string, params *GetApiPublicationsParam
 
 		}
 
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Source != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source", *params.Source, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -28336,7 +29095,7 @@ func NewGetApiPublicationsIdRequest(server string, id string) (*http.Request, er
 }
 
 // NewGetApiSearchRequest constructs an http.Request for the GetApiSearch method
-func NewGetApiSearchRequest(server string) (*http.Request, error) {
+func NewGetApiSearchRequest(server string, params *GetApiSearchParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -28352,6 +29111,81 @@ func NewGetApiSearchRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Query != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", *params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Locale != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "locale", *params.Locale, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -28920,6 +29754,73 @@ func NewWorkspaceLinkPinBatchSetRequestWithBody(server string, contentType strin
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListNoticeKeywordsRequest constructs an http.Request for the ListNoticeKeywords method
+func NewListNoticeKeywordsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/notice-keywords")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetNoticeKeywordRequest calls the generic SetNoticeKeyword builder with application/json body
+func NewSetNoticeKeywordRequest(server string, body SetNoticeKeywordJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetNoticeKeywordRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetNoticeKeywordRequestWithBody constructs an http.Request for the SetNoticeKeyword method, with any body, and a specified content type
+func NewSetNoticeKeywordRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/notice-keywords")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -29560,6 +30461,219 @@ func NewUpdateWorkspaceReminderRequestWithBody(server string, id int32, contentT
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListSavedItemsRequest constructs an http.Request for the ListSavedItems method
+func NewListSavedItemsRequest(server string, params *ListSavedItemsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/saved-items")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Search != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search", *params.Search, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRemoveSavedItemRequest constructs an http.Request for the RemoveSavedItem method
+func NewRemoveSavedItemRequest(server string, pType RemoveSavedItemParamsType, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "type", pType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/saved-items/%s/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSavedItemRequest constructs an http.Request for the GetSavedItem method
+func NewGetSavedItemRequest(server string, pType GetSavedItemParamsType, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "type", pType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/saved-items/%s/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSaveItemRequest constructs an http.Request for the SaveItem method
+func NewSaveItemRequest(server string, pType SaveItemParamsType, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "type", pType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/workspace/saved-items/%s/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -31970,12 +33084,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/publications/{id} (the `GetApiPublicationsId` operationId).
 	GetApiPublicationsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetApiPublicationsIdResponse, error)
 
-	// GetApiSearchWithResponse Global search across catalog and workspace entities
+	// GetApiSearchWithResponse Search the catalog, public news and notices, and optional workspace items
+	//
+	// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/search (the `GetApiSearch` operationId).
-	GetApiSearchWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetApiSearchResponse, error)
+	GetApiSearchWithResponse(ctx context.Context, params *GetApiSearchParams, reqEditors ...RequestEditorFn) (*GetApiSearchResponse, error)
 
 	// WorkspaceBusPreferencesGetWithResponse Get bus preferences
 	//
@@ -32088,6 +33204,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/workspace/link-pins/batch (the `WorkspaceLinkPinBatchSet` operationId).
 	WorkspaceLinkPinBatchSetWithResponse(ctx context.Context, body WorkspaceLinkPinBatchSetJSONRequestBody, reqEditors ...RequestEditorFn) (*WorkspaceLinkPinBatchSetResponse, error)
 
+	// ListNoticeKeywordsWithResponse List subscribed notice keywords
+	//
+	// Return only your private subscriptions, in subscription order.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/notice-keywords (the `ListNoticeKeywords` operationId).
+	ListNoticeKeywordsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListNoticeKeywordsResponse, error)
+
+	// SetNoticeKeywordWithBodyWithResponse Follow or remove one notice keyword
+	//
+	// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+	SetNoticeKeywordWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetNoticeKeywordResponse, error)
+
+	// SetNoticeKeywordWithResponse Follow or remove one notice keyword
+	//
+	// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+	SetNoticeKeywordWithResponse(ctx context.Context, body SetNoticeKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*SetNoticeKeywordResponse, error)
+
 	// GetNotificationPreferencesWithResponse Read notification preferences
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -32115,7 +33258,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetApiWorkspaceNotificationsWithResponse List personal campus notifications
 	//
-	// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
+	// The signed inbox respects inbox categories. In addition to inbox access, recurring messages need workspace.reminder:read and subscribed notice matches need workspace.notice-keyword:read. Keyword matches are excluded from delivery mode. Listing never marks anything read.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -32132,6 +33275,8 @@ type ClientWithResponsesInterface interface {
 	GetQQNotificationDeliveriesWithResponse(ctx context.Context, params *GetQQNotificationDeliveriesParams, reqEditors ...RequestEditorFn) (*GetQQNotificationDeliveriesResponse, error)
 
 	// PostApiWorkspaceNotificationsIdReadWithResponse Mark one campus notification read
+	//
+	// Acknowledge a visible message. Keyword matches additionally require workspace.notice-keyword:read. Returns 404 for hidden, withdrawn or foreign items.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -32193,6 +33338,34 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/workspace/reminders/{id} (the `UpdateWorkspaceReminder` operationId).
 	UpdateWorkspaceReminderWithResponse(ctx context.Context, id int32, body UpdateWorkspaceReminderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceReminderResponse, error)
+
+	// ListSavedItemsWithResponse Search your saved records, newest first
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/saved-items (the `ListSavedItems` operationId).
+	ListSavedItemsWithResponse(ctx context.Context, params *ListSavedItemsParams, reqEditors ...RequestEditorFn) (*ListSavedItemsResponse, error)
+
+	// RemoveSavedItemWithResponse Remove a bookmark, including one already removed
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/workspace/saved-items/{type}/{id} (the `RemoveSavedItem` operationId).
+	RemoveSavedItemWithResponse(ctx context.Context, pType RemoveSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*RemoveSavedItemResponse, error)
+
+	// GetSavedItemWithResponse Check your own bookmark for this record
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/workspace/saved-items/{type}/{id} (the `GetSavedItem` operationId).
+	GetSavedItemWithResponse(ctx context.Context, pType GetSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*GetSavedItemResponse, error)
+
+	// SaveItemWithResponse Bookmark one visible record without changing schedules, reminders or follows
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/workspace/saved-items/{type}/{id} (the `SaveItem` operationId).
+	SaveItemWithResponse(ctx context.Context, pType SaveItemParamsType, id string, reqEditors ...RequestEditorFn) (*SaveItemResponse, error)
 
 	// WorkspaceScheduleListWithResponse List schedules across the current user's subscribed sections
 	//
@@ -38396,6 +39569,8 @@ type GetApiPublicationsResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicPublicationsResponseSchema
+	// ApplicationvndLifeUstcPublicationsJSON200 the response for an HTTP 200 `application/vnd.life-ustc.publications+json` response
+	ApplicationvndLifeUstcPublicationsJSON200 *PublicPublicationsWithTopicsSchema
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 }
@@ -38403,6 +39578,11 @@ type GetApiPublicationsResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetApiPublicationsResponse) GetJSON200() *PublicPublicationsResponseSchema {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcPublicationsJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.publications+json` response
+func (r GetApiPublicationsResponse) GetApplicationvndLifeUstcPublicationsJSON200() *PublicPublicationsWithTopicsSchema {
+	return r.ApplicationvndLifeUstcPublicationsJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -38616,6 +39796,8 @@ type GetApiPublicationsIdResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicPublicationDetailSchema
+	// ApplicationvndLifeUstcPublicationsJSON200 the response for an HTTP 200 `application/vnd.life-ustc.publications+json` response
+	ApplicationvndLifeUstcPublicationsJSON200 *PublicPublicationWithTopicsSchema
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON404 the response for an HTTP 404 `application/json` response
@@ -38625,6 +39807,11 @@ type GetApiPublicationsIdResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetApiPublicationsIdResponse) GetJSON200() *PublicPublicationDetailSchema {
 	return r.JSON200
+}
+
+// GetApplicationvndLifeUstcPublicationsJSON200 returns the response for an HTTP 200 `application/vnd.life-ustc.publications+json` response
+func (r GetApiPublicationsIdResponse) GetApplicationvndLifeUstcPublicationsJSON200() *PublicPublicationWithTopicsSchema {
+	return r.ApplicationvndLifeUstcPublicationsJSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -38669,8 +39856,45 @@ func (r GetApiPublicationsIdResponse) ContentType() string {
 type GetApiSearchResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Groups []struct {
+			Items []struct {
+				Code        *string `json:"code,omitempty"`
+				Description *string `json:"description"`
+				External    *bool   `json:"external,omitempty"`
+				Href        string  `json:"href"`
+				Id          string  `json:"id"`
+				Title       string  `json:"title"`
+			} `json:"items"`
+
+			// Type Example: publications
+			Type string `json:"type"`
+		} `json:"groups"`
+		Query string `json:"query"`
+	}
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetApiSearchResponse) GetJSON200() *struct {
+	Groups []struct {
+		Items []struct {
+			Code        *string `json:"code,omitempty"`
+			Description *string `json:"description"`
+			External    *bool   `json:"external,omitempty"`
+			Href        string  `json:"href"`
+			Id          string  `json:"id"`
+			Title       string  `json:"title"`
+		} `json:"items"`
+
+		// Type Example: publications
+		Type string `json:"type"`
+	} `json:"groups"`
+	Query string `json:"query"`
+} {
+	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -39432,6 +40656,137 @@ func (r WorkspaceLinkPinBatchSetResponse) ContentType() string {
 	return ""
 }
 
+type ListNoticeKeywordsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NoticeKeywordList
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListNoticeKeywordsResponse) GetJSON200() *NoticeKeywordList {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListNoticeKeywordsResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListNoticeKeywordsResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r ListNoticeKeywordsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListNoticeKeywordsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListNoticeKeywordsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListNoticeKeywordsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SetNoticeKeywordResponse429Headers the declared response headers of an HTTP 429 response for SetNoticeKeyword
+type SetNoticeKeywordResponse429Headers struct {
+	RetryAfter *int
+}
+
+type SetNoticeKeywordResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *NoticeKeywordState
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SetNoticeKeywordResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetNoticeKeywordResponse) GetJSON200() *NoticeKeywordState {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SetNoticeKeywordResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SetNoticeKeywordResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SetNoticeKeywordResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SetNoticeKeywordResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r SetNoticeKeywordResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetNoticeKeywordResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetNoticeKeywordResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetNoticeKeywordResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetNotificationPreferencesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -40157,6 +41512,289 @@ func (r UpdateWorkspaceReminderResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateWorkspaceReminderResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListSavedItemsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SavedItemPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListSavedItemsResponse) GetJSON200() *SavedItemPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListSavedItemsResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListSavedItemsResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ListSavedItemsResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r ListSavedItemsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSavedItemsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSavedItemsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSavedItemsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// RemoveSavedItemResponse429Headers the declared response headers of an HTTP 429 response for RemoveSavedItem
+type RemoveSavedItemResponse429Headers struct {
+	RetryAfter *int
+}
+
+type RemoveSavedItemResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SavedItemState
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *RemoveSavedItemResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RemoveSavedItemResponse) GetJSON200() *SavedItemState {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RemoveSavedItemResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RemoveSavedItemResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RemoveSavedItemResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r RemoveSavedItemResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r RemoveSavedItemResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveSavedItemResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveSavedItemResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveSavedItemResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetSavedItemResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SavedItemState
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSavedItemResponse) GetJSON200() *SavedItemState {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetSavedItemResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetSavedItemResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetSavedItemResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSavedItemResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSavedItemResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSavedItemResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSavedItemResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// SaveItemResponse429Headers the declared response headers of an HTTP 429 response for SaveItem
+type SaveItemResponse429Headers struct {
+	RetryAfter *int
+}
+
+type SaveItemResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SavedItemState
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OpenApiErrorSchema
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *OpenApiErrorSchema
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *SaveItemResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SaveItemResponse) GetJSON200() *SavedItemState {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SaveItemResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SaveItemResponse) GetJSON401() *OpenApiErrorSchema {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SaveItemResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SaveItemResponse) GetJSON409() *OpenApiErrorSchema {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SaveItemResponse) GetJSON429() *OpenApiErrorSchema {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r SaveItemResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SaveItemResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SaveItemResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SaveItemResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -44028,13 +45666,15 @@ func (c *ClientWithResponses) GetApiPublicationsIdWithResponse(ctx context.Conte
 	return ParseGetApiPublicationsIdResponse(rsp)
 }
 
-// GetApiSearchWithResponse Global search across catalog and workspace entities
+// GetApiSearchWithResponse Search the catalog, public news and notices, and optional workspace items
+//
+// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/search (the `GetApiSearch` operationId).
-func (c *ClientWithResponses) GetApiSearchWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetApiSearchResponse, error) {
-	rsp, err := c.GetApiSearch(ctx, reqEditors...)
+func (c *ClientWithResponses) GetApiSearchWithResponse(ctx context.Context, params *GetApiSearchParams, reqEditors ...RequestEditorFn) (*GetApiSearchResponse, error) {
+	rsp, err := c.GetApiSearch(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -44242,6 +45882,51 @@ func (c *ClientWithResponses) WorkspaceLinkPinBatchSetWithResponse(ctx context.C
 	return ParseWorkspaceLinkPinBatchSetResponse(rsp)
 }
 
+// ListNoticeKeywordsWithResponse List subscribed notice keywords
+//
+// Return only your private subscriptions, in subscription order.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/notice-keywords (the `ListNoticeKeywords` operationId).
+func (c *ClientWithResponses) ListNoticeKeywordsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListNoticeKeywordsResponse, error) {
+	rsp, err := c.ListNoticeKeywords(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListNoticeKeywordsResponse(rsp)
+}
+
+// SetNoticeKeywordWithBodyWithResponse Follow or remove one notice keyword
+//
+// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+func (c *ClientWithResponses) SetNoticeKeywordWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetNoticeKeywordResponse, error) {
+	rsp, err := c.SetNoticeKeywordWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetNoticeKeywordResponse(rsp)
+}
+
+// SetNoticeKeywordWithResponse Follow or remove one notice keyword
+//
+// Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/notice-keywords (the `SetNoticeKeyword` operationId).
+func (c *ClientWithResponses) SetNoticeKeywordWithResponse(ctx context.Context, body SetNoticeKeywordJSONRequestBody, reqEditors ...RequestEditorFn) (*SetNoticeKeywordResponse, error) {
+	rsp, err := c.SetNoticeKeyword(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetNoticeKeywordResponse(rsp)
+}
+
 // GetNotificationPreferencesWithResponse Read notification preferences
 //
 // Returns a wrapper object for the known response body format(s).
@@ -44287,7 +45972,7 @@ func (c *ClientWithResponses) SetNotificationPreferenceWithResponse(ctx context.
 
 // GetApiWorkspaceNotificationsWithResponse List personal campus notifications
 //
-// The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read.
+// The signed inbox respects inbox categories. In addition to inbox access, recurring messages need workspace.reminder:read and subscribed notice matches need workspace.notice-keyword:read. Keyword matches are excluded from delivery mode. Listing never marks anything read.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -44316,6 +46001,8 @@ func (c *ClientWithResponses) GetQQNotificationDeliveriesWithResponse(ctx contex
 }
 
 // PostApiWorkspaceNotificationsIdReadWithResponse Mark one campus notification read
+//
+// Acknowledge a visible message. Keyword matches additionally require workspace.notice-keyword:read. Returns 404 for hidden, withdrawn or foreign items.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -44430,6 +46117,58 @@ func (c *ClientWithResponses) UpdateWorkspaceReminderWithResponse(ctx context.Co
 		return nil, err
 	}
 	return ParseUpdateWorkspaceReminderResponse(rsp)
+}
+
+// ListSavedItemsWithResponse Search your saved records, newest first
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/saved-items (the `ListSavedItems` operationId).
+func (c *ClientWithResponses) ListSavedItemsWithResponse(ctx context.Context, params *ListSavedItemsParams, reqEditors ...RequestEditorFn) (*ListSavedItemsResponse, error) {
+	rsp, err := c.ListSavedItems(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSavedItemsResponse(rsp)
+}
+
+// RemoveSavedItemWithResponse Remove a bookmark, including one already removed
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/workspace/saved-items/{type}/{id} (the `RemoveSavedItem` operationId).
+func (c *ClientWithResponses) RemoveSavedItemWithResponse(ctx context.Context, pType RemoveSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*RemoveSavedItemResponse, error) {
+	rsp, err := c.RemoveSavedItem(ctx, pType, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveSavedItemResponse(rsp)
+}
+
+// GetSavedItemWithResponse Check your own bookmark for this record
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/workspace/saved-items/{type}/{id} (the `GetSavedItem` operationId).
+func (c *ClientWithResponses) GetSavedItemWithResponse(ctx context.Context, pType GetSavedItemParamsType, id string, reqEditors ...RequestEditorFn) (*GetSavedItemResponse, error) {
+	rsp, err := c.GetSavedItem(ctx, pType, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSavedItemResponse(rsp)
+}
+
+// SaveItemWithResponse Bookmark one visible record without changing schedules, reminders or follows
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/workspace/saved-items/{type}/{id} (the `SaveItem` operationId).
+func (c *ClientWithResponses) SaveItemWithResponse(ctx context.Context, pType SaveItemParamsType, id string, reqEditors ...RequestEditorFn) (*SaveItemResponse, error) {
+	rsp, err := c.SaveItem(ctx, pType, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSaveItemResponse(rsp)
 }
 
 // WorkspaceScheduleListWithResponse List schedules across the current user's subscribed sections
@@ -49679,12 +51418,19 @@ func ParseGetApiPublicationsResponse(rsp *http.Response) (*GetApiPublicationsRes
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest PublicPublicationsResponseSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.publications+json" && rsp.StatusCode == 200:
+		var dest PublicPublicationsWithTopicsSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcPublicationsJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -49857,12 +51603,19 @@ func ParseGetApiPublicationsIdResponse(rsp *http.Response) (*GetApiPublicationsI
 	}
 
 	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+	case rsp.Header.Get("Content-Type") == "application/json" && rsp.StatusCode == 200:
 		var dest PublicPublicationDetailSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case rsp.Header.Get("Content-Type") == "application/vnd.life-ustc.publications+json" && rsp.StatusCode == 200:
+		var dest PublicPublicationWithTopicsSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationvndLifeUstcPublicationsJSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -49897,8 +51650,27 @@ func ParseGetApiSearchResponse(rsp *http.Response) (*GetApiSearchResponse, error
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Groups []struct {
+				Items []struct {
+					Code        *string `json:"code,omitempty"`
+					Description *string `json:"description"`
+					External    *bool   `json:"external,omitempty"`
+					Href        string  `json:"href"`
+					Id          string  `json:"id"`
+					Title       string  `json:"title"`
+				} `json:"items"`
+
+				// Type Example: publications
+				Type string `json:"type"`
+			} `json:"groups"`
+			Query string `json:"query"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
@@ -50538,6 +52310,113 @@ func ParseWorkspaceLinkPinBatchSetResponse(rsp *http.Response) (*WorkspaceLinkPi
 	return response, nil
 }
 
+// ParseListNoticeKeywordsResponse parses an HTTP response from a ListNoticeKeywordsWithResponse call
+func ParseListNoticeKeywordsResponse(rsp *http.Response) (*ListNoticeKeywordsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListNoticeKeywordsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NoticeKeywordList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetNoticeKeywordResponse parses an HTTP response from a SetNoticeKeywordWithResponse call
+func ParseSetNoticeKeywordResponse(rsp *http.Response) (*SetNoticeKeywordResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetNoticeKeywordResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest NoticeKeywordState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers SetNoticeKeywordResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseGetNotificationPreferencesResponse parses an HTTP response from a GetNotificationPreferencesWithResponse call
 func ParseGetNotificationPreferencesResponse(rsp *http.Response) (*GetNotificationPreferencesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -51124,6 +53003,241 @@ func ParseUpdateWorkspaceReminderResponse(rsp *http.Response) (*UpdateWorkspaceR
 	switch {
 	case rsp.StatusCode == 429:
 		var headers UpdateWorkspaceReminderResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListSavedItemsResponse parses an HTTP response from a ListSavedItemsWithResponse call
+func ParseListSavedItemsResponse(rsp *http.Response) (*ListSavedItemsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSavedItemsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SavedItemPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveSavedItemResponse parses an HTTP response from a RemoveSavedItemWithResponse call
+func ParseRemoveSavedItemResponse(rsp *http.Response) (*RemoveSavedItemResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveSavedItemResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SavedItemState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers RemoveSavedItemResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetSavedItemResponse parses an HTTP response from a GetSavedItemWithResponse call
+func ParseGetSavedItemResponse(rsp *http.Response) (*GetSavedItemResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSavedItemResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SavedItemState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSaveItemResponse parses an HTTP response from a SaveItemWithResponse call
+func ParseSaveItemResponse(rsp *http.Response) (*SaveItemResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SaveItemResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SavedItemState
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers SaveItemResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
 			var value int
 			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {

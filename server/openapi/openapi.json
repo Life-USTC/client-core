@@ -145,6 +145,10 @@
       "description": "workspace.overview operations"
     },
     {
+      "name": "workspace.saved-item",
+      "description": "Personal bookmarks, independent of schedules and subscriptions"
+    },
+    {
       "name": "workspace.schedule",
       "description": "workspace.schedule operations"
     },
@@ -201,6 +205,7 @@
         "workspace.link-pin",
         "workspace.notifications",
         "workspace.overview",
+        "workspace.saved-item",
         "workspace.schedule",
         "workspace.subscription",
         "workspace.todo",
@@ -500,6 +505,16 @@
           },
           {
             "in": "query",
+            "name": "keyword",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40,
+              "description": "One normalized campus topic or literal phrase. A common topic can match its aliases or a mention in the article lead. Custom phrases match titles, summaries and opening text."
+            }
+          },
+          {
+            "in": "query",
             "name": "source",
             "schema": {
               "type": "string",
@@ -520,12 +535,12 @@
             "in": "query",
             "name": "query",
             "schema": {
-              "description": "Search public titles, summaries or a source URL. Space-separated terms must all match. Full phrases rank before campus abbreviations and synonyms.",
+              "description": "Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Other search terms must all match.",
               "type": "string",
               "minLength": 1,
               "maxLength": 200
             },
-            "description": "Search public titles, summaries or a source URL. Space-separated terms must all match. Full phrases rank before campus abbreviations and synonyms."
+            "description": "Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Other search terms must all match."
           },
           {
             "in": "query",
@@ -558,11 +573,16 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "By default, the original JSON response. Request application/vnd.life-ustc.publications+json in Accept to also receive topics on each article.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/publicPublicationsResponseSchema"
+                }
+              },
+              "application/vnd.life-ustc.publications+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/publicPublicationsWithTopicsSchema"
                 }
               }
             }
@@ -583,13 +603,134 @@
     "/api/search": {
       "get": {
         "operationId": "get-api-search",
-        "summary": "Global search across catalog and workspace entities",
+        "summary": "Search the catalog, public news and notices, and optional workspace items",
+        "description": "Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.",
         "tags": [
           "Api"
         ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search text, trimmed to check the 200-character limit. Fewer than two characters returns no groups.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "example": "最近高新校区的班车怎么安排"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Used when q is absent.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "catalog",
+                "workspace"
+              ],
+              "default": "catalog"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum items per group.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 5
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "zh-cn",
+                "en-us"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Response 200"
+            "description": "The trimmed query and ordered result groups.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "query",
+                    "groups"
+                  ],
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "items"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "example": "publications"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "title",
+                                "description",
+                                "href"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "href": {
+                                  "type": "string"
+                                },
+                                "code": {
+                                  "type": "string"
+                                },
+                                "external": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Error response",
@@ -3664,11 +3805,16 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "By default, the original JSON response. Request application/vnd.life-ustc.publications+json in Accept to also receive topics on each article.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/publicPublicationDetailSchema"
+                }
+              },
+              "application/vnd.life-ustc.publications+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/publicPublicationWithTopicsSchema"
                 }
               }
             }
@@ -5304,7 +5450,7 @@
             }
           }
         },
-        "description": "The signed inbox respects inbox categories. A personal recurring notification requires workspace.reminder:read in addition to the inbox grant. Listing never marks anything read."
+        "description": "The signed inbox respects inbox categories. In addition to inbox access, recurring messages need workspace.reminder:read and subscribed notice matches need workspace.notice-keyword:read. Keyword matches are excluded from delivery mode. Listing never marks anything read."
       }
     },
     "/api/workspace/young-notifications": {
@@ -12147,7 +12293,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Acknowledge a visible message. Keyword matches additionally require workspace.notice-keyword:read. Returns 404 for hidden, withdrawn or foreign items."
       }
     },
     "/api/workspace/young-notifications/{id}/read": {
@@ -13368,6 +13515,577 @@
           }
         },
         "description": "Use atTime for the requested Shanghai date or instant. When the first available trip leaves on a later date, nextService describes its service and nextDeparture carries the boarding details. Explicit dayType is a recurring preview."
+      }
+    },
+    "/api/workspace/notice-keywords": {
+      "get": {
+        "operationId": "listNoticeKeywords",
+        "summary": "List subscribed notice keywords",
+        "tags": [
+          "workspace.notifications"
+        ],
+        "x-oauth-scopes": [
+          "workspace.notice-keyword:read"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/noticeKeywordList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "description": "Return only your private subscriptions, in subscription order."
+      },
+      "put": {
+        "operationId": "setNoticeKeyword",
+        "summary": "Follow or remove one notice keyword",
+        "tags": [
+          "workspace.notifications"
+        ],
+        "description": "Set subscribed to true to follow, false to remove. Repeated writes are idempotent. Up to 20 keywords. Matches become visible in the inbox only for new dated notices, for 30 days.",
+        "x-oauth-scopes": [
+          "workspace.notice-keyword:write"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/noticeKeywordState"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/noticeKeywordState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version, conflicting request ID or changed viewer. Reload before trying again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying the mutation",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/saved-items": {
+      "get": {
+        "operationId": "listSavedItems",
+        "summary": "Search your saved records, newest first",
+        "tags": [
+          "workspace.saved-item"
+        ],
+        "x-oauth-scopes": [
+          "workspace.saved-item:read"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "section",
+                "course",
+                "teacher",
+                "event",
+                "publication",
+                "room"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace/saved-items/{type}/{id}": {
+      "get": {
+        "operationId": "getSavedItem",
+        "summary": "Check your own bookmark for this record",
+        "tags": [
+          "workspace.saved-item"
+        ],
+        "x-oauth-scopes": [
+          "workspace.saved-item:read"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "section",
+                "course",
+                "teacher",
+                "event",
+                "publication",
+                "room"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "The public detail ID: course or section jwId, teacher id, event youngId, publication id or canonical map code."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedItemState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveItem",
+        "summary": "Bookmark one visible record without changing schedules, reminders or follows",
+        "tags": [
+          "workspace.saved-item"
+        ],
+        "x-oauth-scopes": [
+          "workspace.saved-item:write"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "section",
+                "course",
+                "teacher",
+                "event",
+                "publication",
+                "room"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "The public detail ID: course or section jwId, teacher id, event youngId, publication id or canonical map code."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedItemState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying the mutation",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeSavedItem",
+        "summary": "Remove a bookmark, including one already removed",
+        "tags": [
+          "workspace.saved-item"
+        ],
+        "x-oauth-scopes": [
+          "workspace.saved-item:write"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "section",
+                "course",
+                "teacher",
+                "event",
+                "publication",
+                "room"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "The public detail ID: course or section jwId, teacher id, event youngId, publication id or canonical map code."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedItemState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying the mutation",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -50049,6 +50767,753 @@
           "nameEn",
           "descriptionPrimary",
           "descriptionSecondary"
+        ],
+        "additionalProperties": false
+      },
+      "noticeKeywordList": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "keywords"
+        ],
+        "additionalProperties": false
+      },
+      "noticeKeywordState": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40,
+            "description": "One normalized campus topic or literal phrase. A common topic can match its aliases or a mention in the article lead. Custom phrases match titles, summaries and opening text."
+          },
+          "subscribed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "keyword",
+          "subscribed"
+        ],
+        "additionalProperties": false
+      },
+      "publicPublicationsWithTopicsSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "canonicalUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "publicationType": {
+                  "type": "string",
+                  "enum": [
+                    "news",
+                    "notice"
+                  ]
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "organizationLevel": {
+                      "type": "string",
+                      "description": "Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "organizationLevel"
+                  ],
+                  "additionalProperties": false
+                },
+                "revision": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "revisionHash": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "observedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "reporter": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "editor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "originalPublisher": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "updatedAtSource": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "category": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "summary": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "sourcePageUrl": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revisionHash",
+                    "observedAt",
+                    "title",
+                    "author",
+                    "reporter",
+                    "editor",
+                    "originalPublisher",
+                    "publishedAt",
+                    "updatedAtSource",
+                    "category",
+                    "summary",
+                    "sourcePageUrl"
+                  ],
+                  "additionalProperties": false
+                },
+                "objects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "body_html",
+                          "body_markdown",
+                          "media",
+                          "asset",
+                          "raw_page"
+                        ]
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "size": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "contentType": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "verified",
+                          "linked"
+                        ]
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "starts_with",
+                        "pattern": "^\\/api\\/publications\\/objects\\/.*"
+                      },
+                      "sortOrder": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "altText": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "filename": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "sourceUrl": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "sha256",
+                      "size",
+                      "contentType",
+                      "status",
+                      "url",
+                      "sortOrder",
+                      "altText",
+                      "filename",
+                      "sourceUrl"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "foldGroup": {
+                  "type": "object",
+                  "properties": {
+                    "siblingCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "siblingCount"
+                  ],
+                  "additionalProperties": false
+                },
+                "topics": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Public topics from the current article, independent of subscriptions. Empty when unmatched or pending."
+                }
+              },
+              "required": [
+                "id",
+                "canonicalUrl",
+                "publicationType",
+                "source",
+                "revision",
+                "objects",
+                "topics"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pageSize": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "totalPages": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "totalPages"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "additionalProperties": false
+      },
+      "publicPublicationWithTopicsSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "canonicalUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "publicationType": {
+            "type": "string",
+            "enum": [
+              "news",
+              "notice"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "organizationLevel": {
+                "type": "string",
+                "description": "Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error."
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "organizationLevel"
+            ],
+            "additionalProperties": false
+          },
+          "renderedBodyHtml": {
+            "type": "string",
+            "description": "Sanitized Markdown HTML with revision image metadata and plain-text captions in source order. Empty when bodyMarkdown is unavailable."
+          },
+          "revision": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "revisionHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "author": {
+                "nullable": true,
+                "type": "string"
+              },
+              "reporter": {
+                "nullable": true,
+                "type": "string"
+              },
+              "editor": {
+                "nullable": true,
+                "type": "string"
+              },
+              "originalPublisher": {
+                "nullable": true,
+                "type": "string"
+              },
+              "publishedAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "updatedAtSource": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              "category": {
+                "nullable": true,
+                "type": "string"
+              },
+              "summary": {
+                "nullable": true,
+                "type": "string"
+              },
+              "sourcePageUrl": {
+                "nullable": true,
+                "type": "string",
+                "format": "uri"
+              },
+              "images": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "starts_with",
+                      "pattern": "^\\/api\\/publications\\/images\\/.*"
+                    },
+                    "altText": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "title": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "caption": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "url",
+                    "altText",
+                    "title",
+                    "caption"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bodyText": {
+                "nullable": true,
+                "type": "string"
+              },
+              "bodyMarkdown": {
+                "nullable": true,
+                "type": "string"
+              },
+              "extractionMethod": {
+                "nullable": true,
+                "type": "string"
+              },
+              "classifierVersion": {
+                "nullable": true,
+                "type": "string"
+              },
+              "objects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "body_html",
+                        "body_markdown",
+                        "media",
+                        "asset",
+                        "raw_page"
+                      ]
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "contentType": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "verified",
+                        "linked"
+                      ]
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "starts_with",
+                      "pattern": "^\\/api\\/publications\\/objects\\/.*"
+                    },
+                    "sortOrder": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "altText": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "filename": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "sourceUrl": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "sha256",
+                    "size",
+                    "contentType",
+                    "status",
+                    "url",
+                    "sortOrder",
+                    "altText",
+                    "filename",
+                    "sourceUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "revisionHash",
+              "observedAt",
+              "title",
+              "author",
+              "reporter",
+              "editor",
+              "originalPublisher",
+              "publishedAt",
+              "updatedAtSource",
+              "category",
+              "summary",
+              "sourcePageUrl",
+              "images",
+              "bodyText",
+              "bodyMarkdown",
+              "extractionMethod",
+              "classifierVersion",
+              "objects"
+            ],
+            "additionalProperties": false
+          },
+          "alsoPublishedIn": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "canonicalUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "organizationLevel": {
+                      "type": "string",
+                      "description": "Source organization level. Currently one of: university, office, department, college, center, research, service, program, society, journal, student, wechat, unknown. Treat an unrecognized value as unknown rather than an error."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "organizationLevel"
+                  ],
+                  "additionalProperties": false
+                },
+                "publishedAt": {
+                  "nullable": true,
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "canonicalUrl",
+                "source",
+                "publishedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Public topics from the current article, independent of subscriptions. Empty when unmatched or pending."
+          }
+        },
+        "required": [
+          "id",
+          "canonicalUrl",
+          "publicationType",
+          "source",
+          "renderedBodyHtml",
+          "revision",
+          "alsoPublishedIn",
+          "topics"
+        ],
+        "additionalProperties": false
+      },
+      "savedItemState": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "section",
+              "course",
+              "teacher",
+              "event",
+              "publication",
+              "room"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The public detail ID: course or section jwId, teacher id, event youngId, publication id or canonical map code."
+          },
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "saved"
+        ],
+        "additionalProperties": false
+      },
+      "savedItem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "section",
+              "course",
+              "teacher",
+              "event",
+              "publication",
+              "room"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The public detail ID: course or section jwId, teacher id, event youngId, publication id or canonical map code."
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "description": "Site-relative canonical detail URL."
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "subtitle",
+          "path",
+          "savedAt"
+        ],
+        "additionalProperties": false
+      },
+      "savedItemPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/savedItem"
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pageSize": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "totalPages": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "page",
+              "pageSize",
+              "total",
+              "totalPages"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
         ],
         "additionalProperties": false
       }
