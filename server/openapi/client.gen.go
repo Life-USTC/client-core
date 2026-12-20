@@ -933,6 +933,120 @@ func (e AdminUpdateUserRequestSchemaUsername1) Valid() bool {
 	}
 }
 
+// Defines values for BusCalendarDepartureSchemaDayType.
+const (
+	BusCalendarDepartureSchemaDayTypeSaturday BusCalendarDepartureSchemaDayType = "saturday"
+	BusCalendarDepartureSchemaDayTypeSunday   BusCalendarDepartureSchemaDayType = "sunday"
+	BusCalendarDepartureSchemaDayTypeWeekday  BusCalendarDepartureSchemaDayType = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the BusCalendarDepartureSchemaDayType enum.
+func (e BusCalendarDepartureSchemaDayType) Valid() bool {
+	switch e {
+	case BusCalendarDepartureSchemaDayTypeSaturday:
+		return true
+	case BusCalendarDepartureSchemaDayTypeSunday:
+		return true
+	case BusCalendarDepartureSchemaDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusCalendarDepartureSchemaStatus.
+const (
+	BusCalendarDepartureSchemaStatusDeparted BusCalendarDepartureSchemaStatus = "departed"
+	BusCalendarDepartureSchemaStatusUpcoming BusCalendarDepartureSchemaStatus = "upcoming"
+)
+
+// Valid indicates whether the value is a known member of the BusCalendarDepartureSchemaStatus enum.
+func (e BusCalendarDepartureSchemaStatus) Valid() bool {
+	switch e {
+	case BusCalendarDepartureSchemaStatusDeparted:
+		return true
+	case BusCalendarDepartureSchemaStatusUpcoming:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusCalendarNextResponseSchemaDayType.
+const (
+	BusCalendarNextResponseSchemaDayTypeSaturday BusCalendarNextResponseSchemaDayType = "saturday"
+	BusCalendarNextResponseSchemaDayTypeSunday   BusCalendarNextResponseSchemaDayType = "sunday"
+	BusCalendarNextResponseSchemaDayTypeWeekday  BusCalendarNextResponseSchemaDayType = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the BusCalendarNextResponseSchemaDayType enum.
+func (e BusCalendarNextResponseSchemaDayType) Valid() bool {
+	switch e {
+	case BusCalendarNextResponseSchemaDayTypeSaturday:
+		return true
+	case BusCalendarNextResponseSchemaDayTypeSunday:
+		return true
+	case BusCalendarNextResponseSchemaDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusCalendarNextResponseSchemaTimeZone.
+const (
+	BusCalendarNextResponseSchemaTimeZoneAsiaShanghai BusCalendarNextResponseSchemaTimeZone = "Asia/Shanghai"
+)
+
+// Valid indicates whether the value is a known member of the BusCalendarNextResponseSchemaTimeZone enum.
+func (e BusCalendarNextResponseSchemaTimeZone) Valid() bool {
+	switch e {
+	case BusCalendarNextResponseSchemaTimeZoneAsiaShanghai:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusCalendarResponseSchemaLocale.
+const (
+	BusCalendarResponseSchemaLocaleEnUs BusCalendarResponseSchemaLocale = "en-us"
+	BusCalendarResponseSchemaLocaleZhCn BusCalendarResponseSchemaLocale = "zh-cn"
+)
+
+// Valid indicates whether the value is a known member of the BusCalendarResponseSchemaLocale enum.
+func (e BusCalendarResponseSchemaLocale) Valid() bool {
+	switch e {
+	case BusCalendarResponseSchemaLocaleEnUs:
+		return true
+	case BusCalendarResponseSchemaLocaleZhCn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusCalendarResponseSchemaTripsDayType.
+const (
+	BusCalendarResponseSchemaTripsDayTypeSaturday BusCalendarResponseSchemaTripsDayType = "saturday"
+	BusCalendarResponseSchemaTripsDayTypeSunday   BusCalendarResponseSchemaTripsDayType = "sunday"
+	BusCalendarResponseSchemaTripsDayTypeWeekday  BusCalendarResponseSchemaTripsDayType = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the BusCalendarResponseSchemaTripsDayType enum.
+func (e BusCalendarResponseSchemaTripsDayType) Valid() bool {
+	switch e {
+	case BusCalendarResponseSchemaTripsDayTypeSaturday:
+		return true
+	case BusCalendarResponseSchemaTripsDayTypeSunday:
+		return true
+	case BusCalendarResponseSchemaTripsDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BusNextDeparturesResponseSchemaDayType.
 const (
 	BusNextDeparturesResponseSchemaDayTypeSaturday BusNextDeparturesResponseSchemaDayType = "saturday"
@@ -995,13 +1109,97 @@ func (e BusNextDeparturesResponseSchemaDeparturesStatus) Valid() bool {
 
 // Defines values for BusNextDeparturesResponseSchemaTimeZone.
 const (
-	AsiaShanghai BusNextDeparturesResponseSchemaTimeZone = "Asia/Shanghai"
+	BusNextDeparturesResponseSchemaTimeZoneAsiaShanghai BusNextDeparturesResponseSchemaTimeZone = "Asia/Shanghai"
 )
 
 // Valid indicates whether the value is a known member of the BusNextDeparturesResponseSchemaTimeZone enum.
 func (e BusNextDeparturesResponseSchemaTimeZone) Valid() bool {
 	switch e {
-	case AsiaShanghai:
+	case BusNextDeparturesResponseSchemaTimeZoneAsiaShanghai:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusOperatingServiceSchemaDayType.
+const (
+	BusOperatingServiceSchemaDayTypeSaturday BusOperatingServiceSchemaDayType = "saturday"
+	BusOperatingServiceSchemaDayTypeSunday   BusOperatingServiceSchemaDayType = "sunday"
+	BusOperatingServiceSchemaDayTypeWeekday  BusOperatingServiceSchemaDayType = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the BusOperatingServiceSchemaDayType enum.
+func (e BusOperatingServiceSchemaDayType) Valid() bool {
+	switch e {
+	case BusOperatingServiceSchemaDayTypeSaturday:
+		return true
+	case BusOperatingServiceSchemaDayTypeSunday:
+		return true
+	case BusOperatingServiceSchemaDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusOperatingServiceSchemaKind.
+const (
+	BusOperatingServiceSchemaKindHoliday BusOperatingServiceSchemaKind = "holiday"
+	BusOperatingServiceSchemaKindMakeup  BusOperatingServiceSchemaKind = "makeup"
+	BusOperatingServiceSchemaKindRegular BusOperatingServiceSchemaKind = "regular"
+)
+
+// Valid indicates whether the value is a known member of the BusOperatingServiceSchemaKind enum.
+func (e BusOperatingServiceSchemaKind) Valid() bool {
+	switch e {
+	case BusOperatingServiceSchemaKindHoliday:
+		return true
+	case BusOperatingServiceSchemaKindMakeup:
+		return true
+	case BusOperatingServiceSchemaKindRegular:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusOperatingServiceSchemaSeason.
+const (
+	Summer BusOperatingServiceSchemaSeason = "summer"
+	Term   BusOperatingServiceSchemaSeason = "term"
+	Winter BusOperatingServiceSchemaSeason = "winter"
+)
+
+// Valid indicates whether the value is a known member of the BusOperatingServiceSchemaSeason enum.
+func (e BusOperatingServiceSchemaSeason) Valid() bool {
+	switch e {
+	case Summer:
+		return true
+	case Term:
+		return true
+	case Winter:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusOperatingServiceSchemaStatus.
+const (
+	BusOperatingServiceSchemaStatusScheduled   BusOperatingServiceSchemaStatus = "scheduled"
+	BusOperatingServiceSchemaStatusSuspended   BusOperatingServiceSchemaStatus = "suspended"
+	BusOperatingServiceSchemaStatusUnpublished BusOperatingServiceSchemaStatus = "unpublished"
+)
+
+// Valid indicates whether the value is a known member of the BusOperatingServiceSchemaStatus enum.
+func (e BusOperatingServiceSchemaStatus) Valid() bool {
+	switch e {
+	case BusOperatingServiceSchemaStatusScheduled:
+		return true
+	case BusOperatingServiceSchemaStatusSuspended:
+		return true
+	case BusOperatingServiceSchemaStatusUnpublished:
 		return true
 	default:
 		return false
@@ -1041,6 +1239,30 @@ func (e BusQueryResponseSchemaTripsDayType) Valid() bool {
 	case BusQueryResponseSchemaTripsDayTypeSunday:
 		return true
 	case BusQueryResponseSchemaTripsDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BusServiceTableSchemaPattern.
+const (
+	BusServiceTableSchemaPatternOff      BusServiceTableSchemaPattern = "off"
+	BusServiceTableSchemaPatternSaturday BusServiceTableSchemaPattern = "saturday"
+	BusServiceTableSchemaPatternSunday   BusServiceTableSchemaPattern = "sunday"
+	BusServiceTableSchemaPatternWeekday  BusServiceTableSchemaPattern = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the BusServiceTableSchemaPattern enum.
+func (e BusServiceTableSchemaPattern) Valid() bool {
+	switch e {
+	case BusServiceTableSchemaPatternOff:
+		return true
+	case BusServiceTableSchemaPatternSaturday:
+		return true
+	case BusServiceTableSchemaPatternSunday:
+		return true
+	case BusServiceTableSchemaPatternWeekday:
 		return true
 	default:
 		return false
@@ -1893,6 +2115,45 @@ func (e NotificationChannel) Valid() bool {
 	case Ios:
 		return true
 	case Qq:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NullableBusCalendarDepartureSchemaDayType.
+const (
+	NullableBusCalendarDepartureSchemaDayTypeSaturday NullableBusCalendarDepartureSchemaDayType = "saturday"
+	NullableBusCalendarDepartureSchemaDayTypeSunday   NullableBusCalendarDepartureSchemaDayType = "sunday"
+	NullableBusCalendarDepartureSchemaDayTypeWeekday  NullableBusCalendarDepartureSchemaDayType = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the NullableBusCalendarDepartureSchemaDayType enum.
+func (e NullableBusCalendarDepartureSchemaDayType) Valid() bool {
+	switch e {
+	case NullableBusCalendarDepartureSchemaDayTypeSaturday:
+		return true
+	case NullableBusCalendarDepartureSchemaDayTypeSunday:
+		return true
+	case NullableBusCalendarDepartureSchemaDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for NullableBusCalendarDepartureSchemaStatus.
+const (
+	NullableBusCalendarDepartureSchemaStatusDeparted NullableBusCalendarDepartureSchemaStatus = "departed"
+	NullableBusCalendarDepartureSchemaStatusUpcoming NullableBusCalendarDepartureSchemaStatus = "upcoming"
+)
+
+// Valid indicates whether the value is a known member of the NullableBusCalendarDepartureSchemaStatus enum.
+func (e NullableBusCalendarDepartureSchemaStatus) Valid() bool {
+	switch e {
+	case NullableBusCalendarDepartureSchemaStatusDeparted:
+		return true
+	case NullableBusCalendarDepartureSchemaStatusUpcoming:
 		return true
 	default:
 		return false
@@ -3123,6 +3384,66 @@ func (e ListAdminHomeworksParamsStatus) Valid() bool {
 	case ListAdminHomeworksParamsStatusAll:
 		return true
 	case ListAdminHomeworksParamsStatusDeleted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CatalogBusCalendarNextParamsDayType.
+const (
+	CatalogBusCalendarNextParamsDayTypeAuto     CatalogBusCalendarNextParamsDayType = "auto"
+	CatalogBusCalendarNextParamsDayTypeSaturday CatalogBusCalendarNextParamsDayType = "saturday"
+	CatalogBusCalendarNextParamsDayTypeSunday   CatalogBusCalendarNextParamsDayType = "sunday"
+	CatalogBusCalendarNextParamsDayTypeWeekday  CatalogBusCalendarNextParamsDayType = "weekday"
+)
+
+// Valid indicates whether the value is a known member of the CatalogBusCalendarNextParamsDayType enum.
+func (e CatalogBusCalendarNextParamsDayType) Valid() bool {
+	switch e {
+	case CatalogBusCalendarNextParamsDayTypeAuto:
+		return true
+	case CatalogBusCalendarNextParamsDayTypeSaturday:
+		return true
+	case CatalogBusCalendarNextParamsDayTypeSunday:
+		return true
+	case CatalogBusCalendarNextParamsDayTypeWeekday:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CatalogBusCalendarNextParamsIncludeDeparted.
+const (
+	CatalogBusCalendarNextParamsIncludeDepartedFalse CatalogBusCalendarNextParamsIncludeDeparted = "false"
+	CatalogBusCalendarNextParamsIncludeDepartedTrue  CatalogBusCalendarNextParamsIncludeDeparted = "true"
+)
+
+// Valid indicates whether the value is a known member of the CatalogBusCalendarNextParamsIncludeDeparted enum.
+func (e CatalogBusCalendarNextParamsIncludeDeparted) Valid() bool {
+	switch e {
+	case CatalogBusCalendarNextParamsIncludeDepartedFalse:
+		return true
+	case CatalogBusCalendarNextParamsIncludeDepartedTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CatalogBusCalendarNextParamsLocale.
+const (
+	CatalogBusCalendarNextParamsLocaleEnUs CatalogBusCalendarNextParamsLocale = "en-us"
+	CatalogBusCalendarNextParamsLocaleZhCn CatalogBusCalendarNextParamsLocale = "zh-cn"
+)
+
+// Valid indicates whether the value is a known member of the CatalogBusCalendarNextParamsLocale enum.
+func (e CatalogBusCalendarNextParamsLocale) Valid() bool {
+	switch e {
+	case CatalogBusCalendarNextParamsLocaleEnUs:
+		return true
+	case CatalogBusCalendarNextParamsLocaleZhCn:
 		return true
 	default:
 		return false
@@ -5151,6 +5472,157 @@ type AppleAppSiteAssociationResponseSchema struct {
 	} `json:"webcredentials"`
 }
 
+// BusCalendarCampusSchema defines model for busCalendarCampusSchema.
+type BusCalendarCampusSchema struct {
+	Id            int     `json:"id"`
+	Latitude      float32 `json:"latitude"`
+	Longitude     float32 `json:"longitude"`
+	NameCn        string  `json:"nameCn"`
+	NameEn        *string `json:"nameEn"`
+	NamePrimary   string  `json:"namePrimary"`
+	NameSecondary *string `json:"nameSecondary"`
+}
+
+// BusCalendarDepartureRouteSchema defines model for busCalendarDepartureRouteSchema.
+type BusCalendarDepartureRouteSchema struct {
+	DescriptionPrimary   string  `json:"descriptionPrimary"`
+	DescriptionSecondary *string `json:"descriptionSecondary"`
+	Id                   int     `json:"id"`
+	NameCn               string  `json:"nameCn"`
+	NameEn               *string `json:"nameEn"`
+}
+
+// BusCalendarDepartureSchema defines model for busCalendarDepartureSchema.
+type BusCalendarDepartureSchema struct {
+	// ArrivalAtMs Arrival as Unix milliseconds.
+	ArrivalAtMs      *int64                            `json:"arrivalAtMs"`
+	ArrivalEstimated bool                              `json:"arrivalEstimated"`
+	ArrivalTime      *string                           `json:"arrivalTime"`
+	DayType          BusCalendarDepartureSchemaDayType `json:"dayType"`
+
+	// DepartureAtMs Departure as Unix milliseconds.
+	DepartureAtMs         *int64                           `json:"departureAtMs"`
+	DepartureEstimated    bool                             `json:"departureEstimated"`
+	DepartureTime         *string                          `json:"departureTime"`
+	DestinationCampus     *NullableBusCalendarCampusSchema `json:"destinationCampus"`
+	MinutesUntilDeparture *int                             `json:"minutesUntilDeparture"`
+	OriginCampus          *NullableBusCalendarCampusSchema `json:"originCampus"`
+	Route                 BusCalendarDepartureRouteSchema  `json:"route"`
+	RouteId               int                              `json:"routeId"`
+
+	// ServiceDate Service date in Asia/Shanghai.
+	ServiceDate openapi_types.Date               `json:"serviceDate"`
+	ServiceInfo *BusTripInfoSchema               `json:"serviceInfo,omitempty"`
+	Status      BusCalendarDepartureSchemaStatus `json:"status"`
+	TripId      int                              `json:"tripId"`
+}
+
+// BusCalendarDepartureSchemaDayType defines model for BusCalendarDepartureSchema.DayType.
+type BusCalendarDepartureSchemaDayType string
+
+// BusCalendarDepartureSchemaStatus defines model for BusCalendarDepartureSchema.Status.
+type BusCalendarDepartureSchemaStatus string
+
+// BusCalendarNextResponseSchema defines model for busCalendarNextResponseSchema.
+type BusCalendarNextResponseSchema struct {
+	AtTime                 time.Time                             `json:"atTime"`
+	DayType                BusCalendarNextResponseSchemaDayType  `json:"dayType"`
+	Departures             []BusCalendarDepartureSchema          `json:"departures"`
+	DestinationCampus      *NullableBusCalendarCampusSchema      `json:"destinationCampus"`
+	Message                *string                               `json:"message"`
+	NextAvailableDeparture *NullableBusCalendarDepartureSchema   `json:"nextAvailableDeparture"`
+	NextDeparture          *NullableBusCalendarDepartureSchema   `json:"nextDeparture"`
+	NextService            *BusOperatingServiceSchema            `json:"nextService,omitempty"`
+	OriginCampus           *NullableBusCalendarCampusSchema      `json:"originCampus"`
+	Service                *BusOperatingServiceSchema            `json:"service,omitempty"`
+	TimeZone               BusCalendarNextResponseSchemaTimeZone `json:"timeZone"`
+	TotalRoutes            int                                   `json:"totalRoutes"`
+}
+
+// BusCalendarNextResponseSchemaDayType defines model for BusCalendarNextResponseSchema.DayType.
+type BusCalendarNextResponseSchemaDayType string
+
+// BusCalendarNextResponseSchemaTimeZone defines model for BusCalendarNextResponseSchema.TimeZone.
+type BusCalendarNextResponseSchemaTimeZone string
+
+// BusCalendarResponseSchema defines model for busCalendarResponseSchema.
+type BusCalendarResponseSchema struct {
+	AvailableVersions []struct {
+		EffectiveFrom  *time.Time `json:"effectiveFrom"`
+		EffectiveUntil *time.Time `json:"effectiveUntil"`
+		Id             int        `json:"id"`
+		ImportedAt     time.Time  `json:"importedAt"`
+		Key            string     `json:"key"`
+		Notice         *struct {
+			Message *string `json:"message"`
+			Url     *string `json:"url"`
+		} `json:"notice"`
+		Title string `json:"title"`
+	} `json:"availableVersions"`
+	Campuses  []BusCalendarCampusSchema       `json:"campuses"`
+	FetchedAt time.Time                       `json:"fetchedAt"`
+	Locale    BusCalendarResponseSchemaLocale `json:"locale"`
+	Notice    *struct {
+		Message *string `json:"message"`
+		Url     *string `json:"url"`
+	} `json:"notice"`
+	Preferences *struct {
+		PreferredDestinationCampusId *int `json:"preferredDestinationCampusId"`
+		PreferredOriginCampusId      *int `json:"preferredOriginCampusId"`
+		ShowDepartedTrips            bool `json:"showDepartedTrips"`
+	} `json:"preferences"`
+	Routes []struct {
+		DescriptionPrimary   string  `json:"descriptionPrimary"`
+		DescriptionSecondary *string `json:"descriptionSecondary"`
+		Id                   int     `json:"id"`
+		NameCn               string  `json:"nameCn"`
+		NameEn               *string `json:"nameEn"`
+		Stops                []struct {
+			Campus    BusCalendarCampusSchema `json:"campus"`
+			StopOrder int                     `json:"stopOrder"`
+		} `json:"stops"`
+	} `json:"routes"`
+	Service *BusOperatingServiceSchema `json:"service,omitempty"`
+	Trips   []struct {
+		ArrivalMinutes   *int                                  `json:"arrivalMinutes"`
+		ArrivalTime      *string                               `json:"arrivalTime"`
+		DayType          BusCalendarResponseSchemaTripsDayType `json:"dayType"`
+		DepartureMinutes *int                                  `json:"departureMinutes"`
+		DepartureTime    *string                               `json:"departureTime"`
+		Id               int                                   `json:"id"`
+		Position         int                                   `json:"position"`
+		RouteId          int                                   `json:"routeId"`
+		ServiceInfo      *BusTripInfoSchema                    `json:"serviceInfo,omitempty"`
+		StopTimes        []struct {
+			CampusId             int     `json:"campusId"`
+			CampusName           string  `json:"campusName"`
+			Estimated            *bool   `json:"estimated,omitempty"`
+			IsPassThrough        bool    `json:"isPassThrough"`
+			MinutesSinceMidnight *int    `json:"minutesSinceMidnight"`
+			StopOrder            int     `json:"stopOrder"`
+			Time                 *string `json:"time"`
+		} `json:"stopTimes"`
+	} `json:"trips"`
+	Version *struct {
+		EffectiveFrom  *time.Time `json:"effectiveFrom"`
+		EffectiveUntil *time.Time `json:"effectiveUntil"`
+		Id             int        `json:"id"`
+		ImportedAt     time.Time  `json:"importedAt"`
+		Key            string     `json:"key"`
+		Notice         *struct {
+			Message *string `json:"message"`
+			Url     *string `json:"url"`
+		} `json:"notice"`
+		Title string `json:"title"`
+	} `json:"version"`
+}
+
+// BusCalendarResponseSchemaLocale defines model for BusCalendarResponseSchema.Locale.
+type BusCalendarResponseSchemaLocale string
+
+// BusCalendarResponseSchemaTripsDayType defines model for BusCalendarResponseSchema.Trips.DayType.
+type BusCalendarResponseSchemaTripsDayType string
+
 // BusNextDeparturesResponseSchema defines model for busNextDeparturesResponseSchema.
 type BusNextDeparturesResponseSchema struct {
 	AtTime     time.Time                              `json:"atTime"`
@@ -5235,6 +5707,29 @@ type BusNextDeparturesResponseSchemaDeparturesStatus string
 
 // BusNextDeparturesResponseSchemaTimeZone defines model for BusNextDeparturesResponseSchema.TimeZone.
 type BusNextDeparturesResponseSchemaTimeZone string
+
+// BusOperatingServiceSchema defines model for busOperatingServiceSchema.
+type BusOperatingServiceSchema struct {
+	Date      openapi_types.Date               `json:"date"`
+	DayType   BusOperatingServiceSchemaDayType `json:"dayType"`
+	Kind      *BusOperatingServiceSchemaKind   `json:"kind"`
+	Season    *BusOperatingServiceSchemaSeason `json:"season"`
+	SourceUrl *string                          `json:"sourceUrl"`
+	Status    BusOperatingServiceSchemaStatus  `json:"status"`
+	Tables    []BusServiceTableSchema          `json:"tables"`
+}
+
+// BusOperatingServiceSchemaDayType defines model for BusOperatingServiceSchema.DayType.
+type BusOperatingServiceSchemaDayType string
+
+// BusOperatingServiceSchemaKind defines model for BusOperatingServiceSchema.Kind.
+type BusOperatingServiceSchemaKind string
+
+// BusOperatingServiceSchemaSeason defines model for BusOperatingServiceSchema.Season.
+type BusOperatingServiceSchemaSeason string
+
+// BusOperatingServiceSchemaStatus defines model for BusOperatingServiceSchema.Status.
+type BusOperatingServiceSchemaStatus string
 
 // BusPreferenceRequestSchema defines model for busPreferenceRequestSchema.
 type BusPreferenceRequestSchema struct {
@@ -5405,6 +5900,31 @@ type BusRouteSearchResponseSchema struct {
 		WeekdayTrips int `json:"weekdayTrips"`
 	} `json:"routes"`
 	Total int `json:"total"`
+}
+
+// BusServiceTableSchema defines model for busServiceTableSchema.
+type BusServiceTableSchema struct {
+	Boarding *string                      `json:"boarding"`
+	Extra    bool                         `json:"extra"`
+	From     openapi_types.Date           `json:"from"`
+	Pattern  BusServiceTableSchemaPattern `json:"pattern"`
+	RouteIds []int                        `json:"routeIds"`
+	Title    string                       `json:"title"`
+	Until    openapi_types.Date           `json:"until"`
+	Url      string                       `json:"url"`
+}
+
+// BusServiceTableSchemaPattern defines model for BusServiceTableSchema.Pattern.
+type BusServiceTableSchemaPattern string
+
+// BusTripInfoSchema defines model for busTripInfoSchema.
+type BusTripInfoSchema struct {
+	Added     bool    `json:"added"`
+	Boarding  *string `json:"boarding"`
+	Extra     bool    `json:"extra"`
+	SourceUrl string  `json:"sourceUrl"`
+	Title     string  `json:"title"`
+	Via       *string `json:"via"`
 }
 
 // CalendarSubscriptionAppendRequestSchema defines model for calendarSubscriptionAppendRequestSchema.
@@ -8882,6 +9402,48 @@ type NotificationPreferencesSchema struct {
 	Channels []NotificationPreferenceSchema `json:"channels"`
 }
 
+// NullableBusCalendarCampusSchema defines model for nullableBusCalendarCampusSchema.
+type NullableBusCalendarCampusSchema struct {
+	Id            int     `json:"id"`
+	Latitude      float32 `json:"latitude"`
+	Longitude     float32 `json:"longitude"`
+	NameCn        string  `json:"nameCn"`
+	NameEn        *string `json:"nameEn"`
+	NamePrimary   string  `json:"namePrimary"`
+	NameSecondary *string `json:"nameSecondary"`
+}
+
+// NullableBusCalendarDepartureSchema defines model for nullableBusCalendarDepartureSchema.
+type NullableBusCalendarDepartureSchema struct {
+	// ArrivalAtMs Arrival as Unix milliseconds.
+	ArrivalAtMs      *int64                                    `json:"arrivalAtMs"`
+	ArrivalEstimated bool                                      `json:"arrivalEstimated"`
+	ArrivalTime      *string                                   `json:"arrivalTime"`
+	DayType          NullableBusCalendarDepartureSchemaDayType `json:"dayType"`
+
+	// DepartureAtMs Departure as Unix milliseconds.
+	DepartureAtMs         *int64                           `json:"departureAtMs"`
+	DepartureEstimated    bool                             `json:"departureEstimated"`
+	DepartureTime         *string                          `json:"departureTime"`
+	DestinationCampus     *NullableBusCalendarCampusSchema `json:"destinationCampus"`
+	MinutesUntilDeparture *int                             `json:"minutesUntilDeparture"`
+	OriginCampus          *NullableBusCalendarCampusSchema `json:"originCampus"`
+	Route                 BusCalendarDepartureRouteSchema  `json:"route"`
+	RouteId               int                              `json:"routeId"`
+
+	// ServiceDate Service date in Asia/Shanghai.
+	ServiceDate openapi_types.Date                       `json:"serviceDate"`
+	ServiceInfo *BusTripInfoSchema                       `json:"serviceInfo,omitempty"`
+	Status      NullableBusCalendarDepartureSchemaStatus `json:"status"`
+	TripId      int                                      `json:"tripId"`
+}
+
+// NullableBusCalendarDepartureSchemaDayType defines model for NullableBusCalendarDepartureSchema.DayType.
+type NullableBusCalendarDepartureSchemaDayType string
+
+// NullableBusCalendarDepartureSchemaStatus defines model for NullableBusCalendarDepartureSchema.Status.
+type NullableBusCalendarDepartureSchemaStatus string
+
 // NullableBusNextDepartureSchema defines model for nullableBusNextDepartureSchema.
 type NullableBusNextDepartureSchema struct {
 	// ArrivalAtMs Arrival as Unix milliseconds.
@@ -12188,7 +12750,39 @@ type ListAdminUsersParams struct {
 // CatalogBusTimetableGetParams defines parameters for CatalogBusTimetableGet.
 type CatalogBusTimetableGetParams struct {
 	VersionKey *string `form:"versionKey,omitempty" json:"versionKey,omitempty"`
+
+	// ServiceDate Shanghai date (YYYY-MM-DD). Selects actual operating service, including holidays and extra trips. Omit for recurring patterns.
+	ServiceDate *openapi_types.Date `form:"serviceDate,omitempty" json:"serviceDate,omitempty"`
 }
+
+// CatalogBusCalendarGetParams defines parameters for CatalogBusCalendarGet.
+type CatalogBusCalendarGetParams struct {
+	VersionKey *string `form:"versionKey,omitempty" json:"versionKey,omitempty"`
+
+	// ServiceDate Shanghai date (YYYY-MM-DD). Selects actual operating service, including holidays and extra trips. Omit for recurring patterns.
+	ServiceDate *openapi_types.Date `form:"serviceDate,omitempty" json:"serviceDate,omitempty"`
+}
+
+// CatalogBusCalendarNextParams defines parameters for CatalogBusCalendarNext.
+type CatalogBusCalendarNextParams struct {
+	OriginCampusId      int64                                        `form:"originCampusId" json:"originCampusId"`
+	DestinationCampusId int64                                        `form:"destinationCampusId" json:"destinationCampusId"`
+	AtTime              *string                                      `form:"atTime,omitempty" json:"atTime,omitempty"`
+	DayType             *CatalogBusCalendarNextParamsDayType         `form:"dayType,omitempty" json:"dayType,omitempty"`
+	IncludeDeparted     *CatalogBusCalendarNextParamsIncludeDeparted `form:"includeDeparted,omitempty" json:"includeDeparted,omitempty"`
+	Limit               *int64                                       `form:"limit,omitempty" json:"limit,omitempty"`
+	VersionKey          *string                                      `form:"versionKey,omitempty" json:"versionKey,omitempty"`
+	Locale              *CatalogBusCalendarNextParamsLocale          `form:"locale,omitempty" json:"locale,omitempty"`
+}
+
+// CatalogBusCalendarNextParamsDayType defines parameters for CatalogBusCalendarNext.
+type CatalogBusCalendarNextParamsDayType string
+
+// CatalogBusCalendarNextParamsIncludeDeparted defines parameters for CatalogBusCalendarNext.
+type CatalogBusCalendarNextParamsIncludeDeparted string
+
+// CatalogBusCalendarNextParamsLocale defines parameters for CatalogBusCalendarNext.
+type CatalogBusCalendarNextParamsLocale string
 
 // CatalogBusDepartureNextParams defines parameters for CatalogBusDepartureNext.
 type CatalogBusDepartureNextParams struct {
@@ -12217,6 +12811,9 @@ type CatalogBusRouteSearchParams struct {
 	DestinationCampusId *int64                             `form:"destinationCampusId,omitempty" json:"destinationCampusId,omitempty"`
 	VersionKey          *string                            `form:"versionKey,omitempty" json:"versionKey,omitempty"`
 	Locale              *CatalogBusRouteSearchParamsLocale `form:"locale,omitempty" json:"locale,omitempty"`
+
+	// ServiceDate Shanghai date (YYYY-MM-DD). Selects actual operating service, including holidays and extra trips. Omit for recurring patterns.
+	ServiceDate *openapi_types.Date `form:"serviceDate,omitempty" json:"serviceDate,omitempty"`
 }
 
 // CatalogBusRouteSearchParamsLocale defines parameters for CatalogBusRouteSearch.
@@ -17488,6 +18085,20 @@ type ClientInterface interface {
 	// Corresponds with GET /api/catalog/bus (the `CatalogBusTimetableGet` operationId).
 	CatalogBusTimetableGet(ctx context.Context, params *CatalogBusTimetableGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CatalogBusCalendarGet Query shuttle timetables with dated service and boarding notes
+	//
+	// Pass serviceDate for the actual Shanghai operating day. Without it, preview recurring patterns. Check service.status and service.tables for unpublished days and individual suspensions. Trip notes identify extras, boarding and intermediate stops.
+	//
+	// Corresponds with GET /api/catalog/bus/calendar (the `CatalogBusCalendarGet` operationId).
+	CatalogBusCalendarGet(ctx context.Context, params *CatalogBusCalendarGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CatalogBusCalendarNext Find upcoming shuttles with service dates and boarding notes
+	//
+	// Use atTime for the requested Shanghai date or instant. When the first available trip leaves on a later date, nextService describes its service and nextDeparture carries the boarding details. Explicit dayType is a recurring preview.
+	//
+	// Corresponds with GET /api/catalog/bus/calendar/next (the `CatalogBusCalendarNext` operationId).
+	CatalogBusCalendarNext(ctx context.Context, params *CatalogBusCalendarNextParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CatalogBusDepartureNext Get next shuttle bus departures for an origin and destination campus
 	//
 	// Read nextDeparture for the first upcoming trip, including the next service date when today's trips have ended. atTime accepts a date at midnight in Asia/Shanghai or an ISO date/time.
@@ -19014,6 +19625,40 @@ func (c *Client) WorkspaceCalendarFeedExport(ctx context.Context, credential str
 // Corresponds with GET /api/catalog/bus (the `CatalogBusTimetableGet` operationId).
 func (c *Client) CatalogBusTimetableGet(ctx context.Context, params *CatalogBusTimetableGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCatalogBusTimetableGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CatalogBusCalendarGet Query shuttle timetables with dated service and boarding notes
+//
+// Pass serviceDate for the actual Shanghai operating day. Without it, preview recurring patterns. Check service.status and service.tables for unpublished days and individual suspensions. Trip notes identify extras, boarding and intermediate stops.
+//
+// Corresponds with GET /api/catalog/bus/calendar (the `CatalogBusCalendarGet` operationId).
+func (c *Client) CatalogBusCalendarGet(ctx context.Context, params *CatalogBusCalendarGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCatalogBusCalendarGetRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CatalogBusCalendarNext Find upcoming shuttles with service dates and boarding notes
+//
+// Use atTime for the requested Shanghai date or instant. When the first available trip leaves on a later date, nextService describes its service and nextDeparture carries the boarding details. Explicit dayType is a recurring preview.
+//
+// Corresponds with GET /api/catalog/bus/calendar/next (the `CatalogBusCalendarNext` operationId).
+func (c *Client) CatalogBusCalendarNext(ctx context.Context, params *CatalogBusCalendarNextParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCatalogBusCalendarNextRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -22771,6 +23416,214 @@ func NewCatalogBusTimetableGetRequest(server string, params *CatalogBusTimetable
 
 		}
 
+		if params.ServiceDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "serviceDate", *params.ServiceDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCatalogBusCalendarGetRequest constructs an http.Request for the CatalogBusCalendarGet method
+func NewCatalogBusCalendarGetRequest(server string, params *CatalogBusCalendarGetParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/catalog/bus/calendar")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.VersionKey != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "versionKey", *params.VersionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ServiceDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "serviceDate", *params.ServiceDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCatalogBusCalendarNextRequest constructs an http.Request for the CatalogBusCalendarNext method
+func NewCatalogBusCalendarNextRequest(server string, params *CatalogBusCalendarNextParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/catalog/bus/calendar/next")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "originCampusId", params.OriginCampusId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "destinationCampusId", params.DestinationCampusId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.AtTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "atTime", *params.AtTime, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.DayType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "dayType", *params.DayType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.IncludeDeparted != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includeDeparted", *params.IncludeDeparted, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.VersionKey != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "versionKey", *params.VersionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Locale != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "locale", *params.Locale, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -22982,6 +23835,18 @@ func NewCatalogBusRouteSearchRequest(server string, params *CatalogBusRouteSearc
 		if params.Locale != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "locale", *params.Locale, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ServiceDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "serviceDate", *params.ServiceDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -30513,6 +31378,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/catalog/bus (the `CatalogBusTimetableGet` operationId).
 	CatalogBusTimetableGetWithResponse(ctx context.Context, params *CatalogBusTimetableGetParams, reqEditors ...RequestEditorFn) (*CatalogBusTimetableGetResponse, error)
 
+	// CatalogBusCalendarGetWithResponse Query shuttle timetables with dated service and boarding notes
+	//
+	// Pass serviceDate for the actual Shanghai operating day. Without it, preview recurring patterns. Check service.status and service.tables for unpublished days and individual suspensions. Trip notes identify extras, boarding and intermediate stops.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/catalog/bus/calendar (the `CatalogBusCalendarGet` operationId).
+	CatalogBusCalendarGetWithResponse(ctx context.Context, params *CatalogBusCalendarGetParams, reqEditors ...RequestEditorFn) (*CatalogBusCalendarGetResponse, error)
+
+	// CatalogBusCalendarNextWithResponse Find upcoming shuttles with service dates and boarding notes
+	//
+	// Use atTime for the requested Shanghai date or instant. When the first available trip leaves on a later date, nextService describes its service and nextDeparture carries the boarding details. Explicit dayType is a recurring preview.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/catalog/bus/calendar/next (the `CatalogBusCalendarNext` operationId).
+	CatalogBusCalendarNextWithResponse(ctx context.Context, params *CatalogBusCalendarNextParams, reqEditors ...RequestEditorFn) (*CatalogBusCalendarNextResponse, error)
+
 	// CatalogBusDepartureNextWithResponse Get next shuttle bus departures for an origin and destination campus
 	//
 	// Read nextDeparture for the first upcoming trip, including the next service date when today's trips have ended. atTime accepts a date at midnight in Asia/Shanghai or an ISO date/time.
@@ -33291,6 +34174,109 @@ func (r CatalogBusTimetableGetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CatalogBusTimetableGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CatalogBusCalendarGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BusCalendarResponseSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CatalogBusCalendarGetResponse) GetJSON200() *BusCalendarResponseSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CatalogBusCalendarGetResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetBody returns the raw response body bytes
+func (r CatalogBusCalendarGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CatalogBusCalendarGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CatalogBusCalendarGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CatalogBusCalendarGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CatalogBusCalendarNextResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BusCalendarNextResponseSchema
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CatalogBusCalendarNextResponse) GetJSON200() *BusCalendarNextResponseSchema {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CatalogBusCalendarNextResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CatalogBusCalendarNextResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r CatalogBusCalendarNextResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CatalogBusCalendarNextResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CatalogBusCalendarNextResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CatalogBusCalendarNextResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -41958,6 +42944,36 @@ func (c *ClientWithResponses) CatalogBusTimetableGetWithResponse(ctx context.Con
 	return ParseCatalogBusTimetableGetResponse(rsp)
 }
 
+// CatalogBusCalendarGetWithResponse Query shuttle timetables with dated service and boarding notes
+//
+// Pass serviceDate for the actual Shanghai operating day. Without it, preview recurring patterns. Check service.status and service.tables for unpublished days and individual suspensions. Trip notes identify extras, boarding and intermediate stops.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/catalog/bus/calendar (the `CatalogBusCalendarGet` operationId).
+func (c *ClientWithResponses) CatalogBusCalendarGetWithResponse(ctx context.Context, params *CatalogBusCalendarGetParams, reqEditors ...RequestEditorFn) (*CatalogBusCalendarGetResponse, error) {
+	rsp, err := c.CatalogBusCalendarGet(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCatalogBusCalendarGetResponse(rsp)
+}
+
+// CatalogBusCalendarNextWithResponse Find upcoming shuttles with service dates and boarding notes
+//
+// Use atTime for the requested Shanghai date or instant. When the first available trip leaves on a later date, nextService describes its service and nextDeparture carries the boarding details. Explicit dayType is a recurring preview.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/catalog/bus/calendar/next (the `CatalogBusCalendarNext` operationId).
+func (c *ClientWithResponses) CatalogBusCalendarNextWithResponse(ctx context.Context, params *CatalogBusCalendarNextParams, reqEditors ...RequestEditorFn) (*CatalogBusCalendarNextResponse, error) {
+	rsp, err := c.CatalogBusCalendarNext(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCatalogBusCalendarNextResponse(rsp)
+}
+
 // CatalogBusDepartureNextWithResponse Get next shuttle bus departures for an origin and destination campus
 //
 // Read nextDeparture for the first upcoming trip, including the next service date when today's trips have ended. atTime accepts a date at midnight in Asia/Shanghai or an ISO date/time.
@@ -45224,6 +46240,79 @@ func ParseCatalogBusTimetableGetResponse(rsp *http.Response) (*CatalogBusTimetab
 			return nil, err
 		}
 		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCatalogBusCalendarGetResponse parses an HTTP response from a CatalogBusCalendarGetWithResponse call
+func ParseCatalogBusCalendarGetResponse(rsp *http.Response) (*CatalogBusCalendarGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CatalogBusCalendarGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BusCalendarResponseSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCatalogBusCalendarNextResponse parses an HTTP response from a CatalogBusCalendarNextWithResponse call
+func ParseCatalogBusCalendarNextResponse(rsp *http.Response) (*CatalogBusCalendarNextResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CatalogBusCalendarNextResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BusCalendarNextResponseSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 

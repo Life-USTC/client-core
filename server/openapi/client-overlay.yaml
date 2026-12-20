@@ -10,3 +10,7 @@ actions:
     remove: true
   - target: "$.paths['/api/catalog/metadata'].get.parameters[?(@.name == 'locale')]"
     remove: true
+  # Null is represented by the optional Go pointer. Without this overlay
+  # the generator also treats the literal string "<nil>" as a valid enum.
+  - target: "$.components.schemas.busOperatingServiceSchema.properties['season','kind'].enum[?(@ == null)]"
+    remove: true
