@@ -463,6 +463,133 @@
         }
       }
     },
+    "/api": {
+      "get": {
+        "operationId": "getApiHelp",
+        "summary": "Browse API groups and inspect endpoint templates without invoking them",
+        "tags": [
+          "OpenAPI"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "help",
+            "description": "API group or exact path template. Omit to list top-level groups.",
+            "example": "/api/catalog/courses/{jwId}",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "API help",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "path",
+                    "documentation_url",
+                    "openapi_url",
+                    "help_url",
+                    "children",
+                    "operations",
+                    "components"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "usage": {
+                      "type": "string"
+                    },
+                    "protocol": {
+                      "type": "object"
+                    },
+                    "children": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "path",
+                          "help",
+                          "methods"
+                        ],
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "help": {
+                            "type": "string"
+                          },
+                          "methods": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "operations": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object"
+                      }
+                    },
+                    "components": {
+                      "type": "object"
+                    },
+                    "documentation_url": {
+                      "type": "string"
+                    },
+                    "openapi_url": {
+                      "type": "string"
+                    },
+                    "help_url": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "The root also provides named absolute resource URLs and URI templates, such as courses_url and course_url. Follow children[].help to discover the complete tree."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty or repeated help parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown path template",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "API documentation unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/openapi": {
       "get": {
         "operationId": "getOpenApiSpec",
@@ -535,12 +662,12 @@
             "in": "query",
             "name": "query",
             "schema": {
-              "description": "Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Other search terms must all match.",
+              "description": "Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Lexical results require all terms. Short Chinese searches without a keyword filter may also include related articles from Cloudflare Workers AI and Vectorize. Results are combined before folding and pagination.",
               "type": "string",
               "minLength": 1,
               "maxLength": 200
             },
-            "description": "Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Other search terms must all match."
+            "description": "Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Lexical results require all terms. Short Chinese searches without a keyword filter may also include related articles from Cloudflare Workers AI and Vectorize. Results are combined before folding and pagination."
           },
           {
             "in": "query",
@@ -603,8 +730,8 @@
     "/api/search": {
       "get": {
         "operationId": "get-api-search",
-        "summary": "Search the catalog, public news and notices, and optional workspace items",
-        "description": "Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.",
+        "summary": "Search the academic catalog, Second Classroom, room maps, links, news and optional workspace items",
+        "description": "Returns nonempty groups. Each public group includes a viewAllHref for its filtered directory. Activity descriptions include Shanghai time and current signup information when known. Room results link to verified maps. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.",
         "tags": [
           "Api"
         ],
@@ -689,7 +816,13 @@
                         "properties": {
                           "type": {
                             "type": "string",
-                            "example": "publications"
+                            "description": "Public groups include sections, teachers, courses, youngEvents, youngOrganizers, rooms, links and publications. A signed-in workspace search may also include homeworks and todos.",
+                            "example": "youngEvents"
+                          },
+                          "viewAllHref": {
+                            "type": "string",
+                            "description": "Relative Web URL for the full matching directory, including its search parameters.",
+                            "example": "/catalog/young-events?search=USTC"
                           },
                           "items": {
                             "type": "array",
@@ -8362,6 +8495,7 @@
       "get": {
         "operationId": "get-api-publications-images-hash",
         "summary": "Lazily fetch and cache an image referenced by a public publication's",
+        "description": "Advertises content-addressed image reference support with X-Publication-Image-References: sha256-v2 on 200, 304, and 404 responses for a valid hash.",
         "tags": [
           "Api"
         ],
@@ -8379,6 +8513,17 @@
         "responses": {
           "200": {
             "description": "Binary response",
+            "headers": {
+              "X-Publication-Image-References": {
+                "description": "Content-addressed image reference protocol supported by the reader",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
+                }
+              }
+            },
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -8389,7 +8534,18 @@
             }
           },
           "304": {
-            "description": "Response 304"
+            "description": "Response 304",
+            "headers": {
+              "X-Publication-Image-References": {
+                "description": "Content-addressed image reference protocol supported by the reader",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "Error response",
@@ -8403,6 +8559,17 @@
           },
           "404": {
             "description": "Error response",
+            "headers": {
+              "X-Publication-Image-References": {
+                "description": "Content-addressed image reference protocol supported by the reader",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -11771,11 +11938,12 @@
               }
             }
           }
-        }
+        },
+        "description": "Origin fetches by the Worker are limited to 10 MiB. For larger images use an authenticated byte upload."
       },
       "put": {
         "operationId": "put-api-ingestion-publications-images-hash",
-        "summary": "Archive crawler-verified raster bytes (Content-Length, Content-Type and",
+        "summary": "Archive crawler-verified raster image bytes through 64 MiB",
         "tags": [
           "Api"
         ],
@@ -11855,7 +12023,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Supply Content-Length, a raster Content-Type and X-Content-SHA256 (64 lowercase hexadecimal characters for the complete body). Uploads may contain up to 67,108,864 bytes inclusive. The first complete archive is retained. A larger JPEG can complete a truncated copy only when its bytes match the existing prefix."
       }
     },
     "/api/ingestion/publications/objects/plan": {
@@ -12004,6 +12173,24 @@
               "maxLength": 128
             },
             "required": false
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "description": "One closed, open-ended or suffix byte range for verified audio and video objects. Unsupported and multiple ranges use the ordinary response.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "header",
+            "name": "If-Range",
+            "description": "The current strong ETag for a partial response. A different or unsupported validator requests the full object.",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -12016,10 +12203,97 @@
                   "format": "binary"
                 }
               }
+            },
+            "headers": {
+              "Accept-Ranges": {
+                "description": "Advertises byte ranges on audio and video objects.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "bytes"
+                  ]
+                }
+              },
+              "ETag": {
+                "description": "The current object validator.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Publication-Media-Image-References": {
+                "description": "For media GET requests, advertises support for one-hop references to managed images.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Binary response containing the selected byte range",
+            "headers": {
+              "Accept-Ranges": {
+                "description": "Advertises byte ranges on audio and video objects.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "bytes"
+                  ]
+                }
+              },
+              "Content-Range": {
+                "description": "Inclusive byte range and total object size.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Length": {
+                "description": "Number of bytes in this response.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "ETag": {
+                "description": "The current object validator.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Publication-Media-Image-References": {
+                "description": "For media GET requests, advertises support for one-hop references to managed images.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
             }
           },
           "304": {
-            "description": "Response 304"
+            "description": "Response 304",
+            "headers": {
+              "X-Publication-Media-Image-References": {
+                "description": "For media GET requests, advertises support for one-hop references to managed images.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "Error response",
@@ -12037,6 +12311,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/openApiErrorSchema"
+                }
+              }
+            },
+            "headers": {
+              "X-Publication-Media-Image-References": {
+                "description": "For media GET requests, advertises support for one-hop references to managed images.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "The single byte range is unsatisfiable",
+            "headers": {
+              "Accept-Ranges": {
+                "description": "Advertises byte ranges on audio and video objects.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "bytes"
+                  ]
+                }
+              },
+              "Content-Range": {
+                "description": "Total object size as bytes */SIZE.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "The current object validator.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Publication-Media-Image-References": {
+                "description": "For media GET requests, advertises support for one-hop references to managed images.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "sha256-v2"
+                  ]
                 }
               }
             }
@@ -12646,7 +12966,7 @@
     "/api/ingestion/publications/objects/{batchId}/{kind}/{sha256}": {
       "put": {
         "operationId": "put-api-ingestion-publications-objects-batchId-kind-sha256",
-        "summary": "Stream and verify one content-addressed publication object through the",
+        "summary": "Upload a publication object or the next part of a large file",
         "tags": [
           "Api"
         ],
@@ -12689,6 +13009,26 @@
               "pattern": "^[a-f0-9]{64}$"
             },
             "required": true
+          },
+          {
+            "name": "Content-Range",
+            "in": "header",
+            "required": false,
+            "description": "Required for each part of a large object. Use bytes START-END/TOTAL with an inclusive end and the full manifest size.",
+            "schema": {
+              "type": "string",
+              "pattern": "^bytes [0-9]{1,10}-[0-9]{1,10}/[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "X-Publication-Chunk-Sha256",
+            "in": "header",
+            "required": false,
+            "description": "Lowercase SHA-256 of the exact bytes in this part. Required for each part of a large object.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
           }
         ],
         "responses": {
@@ -12698,6 +13038,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/publicationObjectUploadResponseSchema"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "This part is stored. Continue at nextOffset. No completed object is acknowledged by this response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "batchId": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "asset",
+                        "media"
+                      ]
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "partial"
+                      ]
+                    },
+                    "nextOffset": {
+                      "type": "integer",
+                      "minimum": 16777216,
+                      "maximum": 2130706432,
+                      "multipleOf": 16777216
+                    }
+                  },
+                  "required": [
+                    "batchId",
+                    "kind",
+                    "sha256",
+                    "status",
+                    "nextOffset"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -12770,7 +13156,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Use a single PUT through 32 MiB. For larger asset and media objects, send sequential 16 MiB PUTs to the same URL. Only the final part may be shorter. Each PUT uses the manifest Content-Type and its actual Content-Length. Each part requires both chunk headers. An intermediate acknowledgment covers only the submitted part. The complete object must pass verification before it is linked."
       }
     },
     "/api/workspace/notifications/qq": {
@@ -39138,7 +39525,8 @@
                           "size": {
                             "type": "integer",
                             "minimum": 0,
-                            "maximum": 33554432
+                            "maximum": 2147483647,
+                            "description": "Assets and media accept up to 2,147,483,647 bytes. Body HTML, body Markdown and raw pages accept up to 33,554,432 bytes."
                           },
                           "contentType": {
                             "type": "string",
