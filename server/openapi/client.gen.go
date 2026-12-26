@@ -4530,6 +4530,39 @@ func (e PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind) Valid() b
 	}
 }
 
+// Defines values for PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind.
+const (
+	PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKindAsset PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind = "asset"
+	PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKindMedia PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind = "media"
+)
+
+// Valid indicates whether the value is a known member of the PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind enum.
+func (e PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind) Valid() bool {
+	switch e {
+	case PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKindAsset:
+		return true
+	case PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKindMedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus.
+const (
+	Partial PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus = "partial"
+)
+
+// Valid indicates whether the value is a known member of the PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus enum.
+func (e PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case Partial:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetApiPublicationsParamsType.
 const (
 	GetApiPublicationsParamsTypeNews   GetApiPublicationsParamsType = "news"
@@ -11088,9 +11121,11 @@ type PublicationIngestionBatchRequestSchemaItems0 struct {
 		Filename    *string                                                 `json:"filename,omitempty"`
 		Kind        PublicationIngestionBatchRequestSchemaItems0ObjectsKind `json:"kind"`
 		Sha256      string                                                  `json:"sha256"`
-		Size        int                                                     `json:"size"`
-		SortOrder   *int                                                    `json:"sortOrder,omitempty"`
-		SourceUrl   *string                                                 `json:"sourceUrl,omitempty"`
+
+		// Size Assets and media accept up to 2,147,483,647 bytes. Body HTML, body Markdown and raw pages accept up to 33,554,432 bytes.
+		Size      int     `json:"size"`
+		SortOrder *int    `json:"sortOrder,omitempty"`
+		SourceUrl *string `json:"sourceUrl,omitempty"`
 	} `json:"objects"`
 	ObservedAt        string                                                      `json:"observedAt"`
 	OriginalPublisher *string                                                     `json:"originalPublisher,omitempty"`
@@ -13549,6 +13584,12 @@ type YoungOrganizerSummarySchema struct {
 	UpcomingCount  int     `json:"upcomingCount"`
 }
 
+// GetApiHelpParams defines parameters for GetApiHelp.
+type GetApiHelpParams struct {
+	// Help API group or exact path template. Omit to list top-level groups.
+	Help *string `form:"help,omitempty" json:"help,omitempty"`
+}
+
 // AccountClientActivityListParams defines parameters for AccountClientActivityList.
 type AccountClientActivityListParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -14068,8 +14109,23 @@ type PostApiIngestionPublicationsImagesHashSameHostParams struct {
 	XPublicationArchiveOriginHost string `json:"X-Publication-Archive-Origin-Host"`
 }
 
+// PutApiIngestionPublicationsObjectsBatchIdKindSha256Params defines parameters for PutApiIngestionPublicationsObjectsBatchIdKindSha256.
+type PutApiIngestionPublicationsObjectsBatchIdKindSha256Params struct {
+	// ContentRange Required for each part of a large object. Use bytes START-END/TOTAL with an inclusive end and the full manifest size.
+	ContentRange *string `json:"Content-Range,omitempty"`
+
+	// XPublicationChunkSha256 Lowercase SHA-256 of the exact bytes in this part. Required for each part of a large object.
+	XPublicationChunkSha256 *string `json:"X-Publication-Chunk-Sha256,omitempty"`
+}
+
 // PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind defines parameters for PutApiIngestionPublicationsObjectsBatchIdKindSha256.
 type PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind string
+
+// PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind defines parameters for PutApiIngestionPublicationsObjectsBatchIdKindSha256.
+type PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind string
+
+// PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus defines parameters for PutApiIngestionPublicationsObjectsBatchIdKindSha256.
+type PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus string
 
 // GetApiPublicationsParams defines parameters for GetApiPublications.
 type GetApiPublicationsParams struct {
@@ -14078,7 +14134,7 @@ type GetApiPublicationsParams struct {
 	Source            *string                       `form:"source,omitempty" json:"source,omitempty"`
 	OrganizationLevel *string                       `form:"organizationLevel,omitempty" json:"organizationLevel,omitempty"`
 
-	// Query Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Other search terms must all match.
+	// Query Search public titles, summaries or a source URL. Campus questions can combine topics, news or notice type and a Shanghai publication period. Explicit type takes precedence. Lexical results require all terms. Short Chinese searches without a keyword filter may also include related articles from Cloudflare Workers AI and Vectorize. Results are combined before folding and pagination.
 	Query    *string                       `form:"query,omitempty" json:"query,omitempty"`
 	Page     *int                          `form:"page,omitempty" json:"page,omitempty"`
 	PageSize *int                          `form:"pageSize,omitempty" json:"pageSize,omitempty"`
@@ -14095,6 +14151,12 @@ type GetApiPublicationsParamsFold string
 type GetApiPublicationsObjectsKindSha256Params struct {
 	// Publication For assets, require this public article to reference the file on its current revision and use its download name.
 	Publication *string `form:"publication,omitempty" json:"publication,omitempty"`
+
+	// Range One closed, open-ended or suffix byte range for verified audio and video objects. Unsupported and multiple ranges use the ordinary response.
+	Range *string `json:"Range,omitempty"`
+
+	// IfRange The current strong ETag for a partial response. A different or unsupported validator requests the full object.
+	IfRange *string `json:"If-Range,omitempty"`
 }
 
 // GetApiPublicationsObjectsKindSha256ParamsKind defines parameters for GetApiPublicationsObjectsKindSha256.
@@ -18830,6 +18892,11 @@ type ClientInterface interface {
 	// Corresponds with OPTIONS /.well-known/openid-configuration/api/auth (the `OptionsWellKnownOpenidConfigurationApiAuth` operationId).
 	OptionsWellKnownOpenidConfigurationApiAuth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetApiHelp Browse API groups and inspect endpoint templates without invoking them
+	//
+	// Corresponds with GET /api (the `GetApiHelp` operationId).
+	GetApiHelp(ctx context.Context, params *GetApiHelpParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AccountClientActivityList List activity performed by the current OAuth client for the current user
 	//
 	// Corresponds with GET /api/account/client-activity (the `AccountClientActivityList` operationId).
@@ -19393,10 +19460,14 @@ type ClientInterface interface {
 
 	// PostApiIngestionPublicationsImagesHash Fetch an eligible publication image from its validated origin and archive it
 	//
+	// Origin fetches by the Worker are limited to 10 MiB. For larger images use an authenticated byte upload.
+	//
 	// Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
 	PostApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutApiIngestionPublicationsImagesHash Archive crawler-verified raster bytes (Content-Length, Content-Type and
+	// PutApiIngestionPublicationsImagesHash Archive crawler-verified raster image bytes through 64 MiB
+	//
+	// Supply Content-Length, a raster Content-Type and X-Content-SHA256 (64 lowercase hexadecimal characters for the complete body). Uploads may contain up to 67,108,864 bytes inclusive. The first complete archive is retained. A larger JPEG can complete a truncated copy only when its bytes match the existing prefix.
 	//
 	// Corresponds with PUT /api/ingestion/publications/images/{hash} (the `PutApiIngestionPublicationsImagesHash` operationId).
 	PutApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -19420,10 +19491,12 @@ type ClientInterface interface {
 	// Corresponds with POST /api/ingestion/publications/objects/plan (the `PostApiIngestionPublicationsObjectsPlan` operationId).
 	PostApiIngestionPublicationsObjectsPlan(ctx context.Context, body PostApiIngestionPublicationsObjectsPlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutApiIngestionPublicationsObjectsBatchIdKindSha256 Stream and verify one content-addressed publication object through the
+	// PutApiIngestionPublicationsObjectsBatchIdKindSha256 Upload a publication object or the next part of a large file
+	//
+	// Use a single PUT through 32 MiB. For larger asset and media objects, send sequential 16 MiB PUTs to the same URL. Only the final part may be shorter. Each PUT uses the manifest Content-Type and its actual Content-Length. Each part requires both chunk headers. An intermediate acknowledgment covers only the submitted part. The complete object must pass verification before it is linked.
 	//
 	// Corresponds with PUT /api/ingestion/publications/objects/{batchId}/{kind}/{sha256} (the `PutApiIngestionPublicationsObjectsBatchIdKindSha256` operationId).
-	PutApiIngestionPublicationsObjectsBatchIdKindSha256(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PutApiIngestionPublicationsObjectsBatchIdKindSha256(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, params *PutApiIngestionPublicationsObjectsBatchIdKindSha256Params, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteApiMcp Close an MCP Streamable HTTP transport session
 	//
@@ -19457,6 +19530,8 @@ type ClientInterface interface {
 
 	// GetApiPublicationsImagesHash Lazily fetch and cache an image referenced by a public publication's
 	//
+	// Advertises content-addressed image reference support with X-Publication-Image-References: sha256-v2 on 200, 304, and 404 responses for a valid hash.
+	//
 	// Corresponds with GET /api/publications/images/{hash} (the `GetApiPublicationsImagesHash` operationId).
 	GetApiPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -19475,9 +19550,9 @@ type ClientInterface interface {
 	// Corresponds with GET /api/publications/{id} (the `GetApiPublicationsId` operationId).
 	GetApiPublicationsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetApiSearch Search the catalog, public news and notices, and optional workspace items
+	// GetApiSearch Search the academic catalog, Second Classroom, room maps, links, news and optional workspace items
 	//
-	// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
+	// Returns nonempty groups. Each public group includes a viewAllHref for its filtered directory. Activity descriptions include Shanghai time and current signup information when known. Room results link to verified maps. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 	//
 	// Corresponds with GET /api/search (the `GetApiSearch` operationId).
 	GetApiSearch(ctx context.Context, params *GetApiSearchParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -20194,6 +20269,21 @@ func (c *Client) GetWellKnownOpenidConfigurationApiAuth(ctx context.Context, req
 // Corresponds with OPTIONS /.well-known/openid-configuration/api/auth (the `OptionsWellKnownOpenidConfigurationApiAuth` operationId).
 func (c *Client) OptionsWellKnownOpenidConfigurationApiAuth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewOptionsWellKnownOpenidConfigurationApiAuthRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetApiHelp Browse API groups and inspect endpoint templates without invoking them
+//
+// Corresponds with GET /api (the `GetApiHelp` operationId).
+func (c *Client) GetApiHelp(ctx context.Context, params *GetApiHelpParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetApiHelpRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -21715,6 +21805,8 @@ func (c *Client) GetApiIngestionPublicationsImages(ctx context.Context, params *
 
 // PostApiIngestionPublicationsImagesHash Fetch an eligible publication image from its validated origin and archive it
 //
+// Origin fetches by the Worker are limited to 10 MiB. For larger images use an authenticated byte upload.
+//
 // Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
 func (c *Client) PostApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPostApiIngestionPublicationsImagesHashRequest(c.Server, hash)
@@ -21728,7 +21820,9 @@ func (c *Client) PostApiIngestionPublicationsImagesHash(ctx context.Context, has
 	return c.Client.Do(req)
 }
 
-// PutApiIngestionPublicationsImagesHash Archive crawler-verified raster bytes (Content-Length, Content-Type and
+// PutApiIngestionPublicationsImagesHash Archive crawler-verified raster image bytes through 64 MiB
+//
+// Supply Content-Length, a raster Content-Type and X-Content-SHA256 (64 lowercase hexadecimal characters for the complete body). Uploads may contain up to 67,108,864 bytes inclusive. The first complete archive is retained. A larger JPEG can complete a truncated copy only when its bytes match the existing prefix.
 //
 // Corresponds with PUT /api/ingestion/publications/images/{hash} (the `PutApiIngestionPublicationsImagesHash` operationId).
 func (c *Client) PutApiIngestionPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -21792,11 +21886,13 @@ func (c *Client) PostApiIngestionPublicationsObjectsPlan(ctx context.Context, bo
 	return c.Client.Do(req)
 }
 
-// PutApiIngestionPublicationsObjectsBatchIdKindSha256 Stream and verify one content-addressed publication object through the
+// PutApiIngestionPublicationsObjectsBatchIdKindSha256 Upload a publication object or the next part of a large file
+//
+// Use a single PUT through 32 MiB. For larger asset and media objects, send sequential 16 MiB PUTs to the same URL. Only the final part may be shorter. Each PUT uses the manifest Content-Type and its actual Content-Length. Each part requires both chunk headers. An intermediate acknowledgment covers only the submitted part. The complete object must pass verification before it is linked.
 //
 // Corresponds with PUT /api/ingestion/publications/objects/{batchId}/{kind}/{sha256} (the `PutApiIngestionPublicationsObjectsBatchIdKindSha256` operationId).
-func (c *Client) PutApiIngestionPublicationsObjectsBatchIdKindSha256(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPutApiIngestionPublicationsObjectsBatchIdKindSha256Request(c.Server, batchId, kind, sha256)
+func (c *Client) PutApiIngestionPublicationsObjectsBatchIdKindSha256(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, params *PutApiIngestionPublicationsObjectsBatchIdKindSha256Params, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutApiIngestionPublicationsObjectsBatchIdKindSha256Request(c.Server, batchId, kind, sha256, params)
 	if err != nil {
 		return nil, err
 	}
@@ -21899,6 +21995,8 @@ func (c *Client) GetApiPublications(ctx context.Context, params *GetApiPublicati
 
 // GetApiPublicationsImagesHash Lazily fetch and cache an image referenced by a public publication's
 //
+// Advertises content-addressed image reference support with X-Publication-Image-References: sha256-v2 on 200, 304, and 404 responses for a valid hash.
+//
 // Corresponds with GET /api/publications/images/{hash} (the `GetApiPublicationsImagesHash` operationId).
 func (c *Client) GetApiPublicationsImagesHash(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetApiPublicationsImagesHashRequest(c.Server, hash)
@@ -21957,9 +22055,9 @@ func (c *Client) GetApiPublicationsId(ctx context.Context, id string, reqEditors
 	return c.Client.Do(req)
 }
 
-// GetApiSearch Search the catalog, public news and notices, and optional workspace items
+// GetApiSearch Search the academic catalog, Second Classroom, room maps, links, news and optional workspace items
 //
-// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
+// Returns nonempty groups. Each public group includes a viewAllHref for its filtered directory. Activity descriptions include Shanghai time and current signup information when known. Room results link to verified maps. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 //
 // Corresponds with GET /api/search (the `GetApiSearch` operationId).
 func (c *Client) GetApiSearch(ctx context.Context, params *GetApiSearchParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23656,6 +23754,60 @@ func NewOptionsWellKnownOpenidConfigurationApiAuthRequest(server string) (*http.
 	}
 
 	req, err := http.NewRequest(http.MethodOptions, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetApiHelpRequest constructs an http.Request for the GetApiHelp method
+func NewGetApiHelpRequest(server string, params *GetApiHelpParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Help != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "help", *params.Help, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -29157,7 +29309,7 @@ func NewPostApiIngestionPublicationsObjectsPlanRequestWithBody(server string, co
 }
 
 // NewPutApiIngestionPublicationsObjectsBatchIdKindSha256Request constructs an http.Request for the PutApiIngestionPublicationsObjectsBatchIdKindSha256 method
-func NewPutApiIngestionPublicationsObjectsBatchIdKindSha256Request(server string, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string) (*http.Request, error) {
+func NewPutApiIngestionPublicationsObjectsBatchIdKindSha256Request(server string, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, params *PutApiIngestionPublicationsObjectsBatchIdKindSha256Params) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -29199,6 +29351,32 @@ func NewPutApiIngestionPublicationsObjectsBatchIdKindSha256Request(server string
 	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+
+		if params.ContentRange != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Content-Range", *params.ContentRange, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Content-Range", headerParam0)
+		}
+
+		if params.XPublicationChunkSha256 != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Publication-Chunk-Sha256", *params.XPublicationChunkSha256, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Publication-Chunk-Sha256", headerParam1)
+		}
+
 	}
 
 	return req, nil
@@ -29574,6 +29752,32 @@ func NewGetApiPublicationsObjectsKindSha256Request(server string, kind GetApiPub
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+
+		if params.Range != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Range", *params.Range, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Range", headerParam0)
+		}
+
+		if params.IfRange != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "If-Range", *params.IfRange, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Range", headerParam1)
+		}
+
 	}
 
 	return req, nil
@@ -32924,6 +33128,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with OPTIONS /.well-known/openid-configuration/api/auth (the `OptionsWellKnownOpenidConfigurationApiAuth` operationId).
 	OptionsWellKnownOpenidConfigurationApiAuthWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OptionsWellKnownOpenidConfigurationApiAuthResponse, error)
 
+	// GetApiHelpWithResponse Browse API groups and inspect endpoint templates without invoking them
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api (the `GetApiHelp` operationId).
+	GetApiHelpWithResponse(ctx context.Context, params *GetApiHelpParams, reqEditors ...RequestEditorFn) (*GetApiHelpResponse, error)
+
 	// AccountClientActivityListWithResponse List activity performed by the current OAuth client for the current user
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -33613,12 +33824,16 @@ type ClientWithResponsesInterface interface {
 
 	// PostApiIngestionPublicationsImagesHashWithResponse Fetch an eligible publication image from its validated origin and archive it
 	//
+	// Origin fetches by the Worker are limited to 10 MiB. For larger images use an authenticated byte upload.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
 	PostApiIngestionPublicationsImagesHashWithResponse(ctx context.Context, hash string, reqEditors ...RequestEditorFn) (*PostApiIngestionPublicationsImagesHashResponse, error)
 
-	// PutApiIngestionPublicationsImagesHashWithResponse Archive crawler-verified raster bytes (Content-Length, Content-Type and
+	// PutApiIngestionPublicationsImagesHashWithResponse Archive crawler-verified raster image bytes through 64 MiB
+	//
+	// Supply Content-Length, a raster Content-Type and X-Content-SHA256 (64 lowercase hexadecimal characters for the complete body). Uploads may contain up to 67,108,864 bytes inclusive. The first complete archive is retained. A larger JPEG can complete a truncated copy only when its bytes match the existing prefix.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -33646,12 +33861,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/ingestion/publications/objects/plan (the `PostApiIngestionPublicationsObjectsPlan` operationId).
 	PostApiIngestionPublicationsObjectsPlanWithResponse(ctx context.Context, body PostApiIngestionPublicationsObjectsPlanJSONRequestBody, reqEditors ...RequestEditorFn) (*PostApiIngestionPublicationsObjectsPlanResponse, error)
 
-	// PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse Stream and verify one content-addressed publication object through the
+	// PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse Upload a publication object or the next part of a large file
+	//
+	// Use a single PUT through 32 MiB. For larger asset and media objects, send sequential 16 MiB PUTs to the same URL. Only the final part may be shorter. Each PUT uses the manifest Content-Type and its actual Content-Length. Each part requires both chunk headers. An intermediate acknowledgment covers only the submitted part. The complete object must pass verification before it is linked.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/ingestion/publications/objects/{batchId}/{kind}/{sha256} (the `PutApiIngestionPublicationsObjectsBatchIdKindSha256` operationId).
-	PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*PutApiIngestionPublicationsObjectsBatchIdKindSha256Response, error)
+	PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, params *PutApiIngestionPublicationsObjectsBatchIdKindSha256Params, reqEditors ...RequestEditorFn) (*PutApiIngestionPublicationsObjectsBatchIdKindSha256Response, error)
 
 	// DeleteApiMcpWithResponse Close an MCP Streamable HTTP transport session
 	//
@@ -33697,6 +33914,8 @@ type ClientWithResponsesInterface interface {
 
 	// GetApiPublicationsImagesHashWithResponse Lazily fetch and cache an image referenced by a public publication's
 	//
+	// Advertises content-addressed image reference support with X-Publication-Image-References: sha256-v2 on 200, 304, and 404 responses for a valid hash.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/publications/images/{hash} (the `GetApiPublicationsImagesHash` operationId).
@@ -33723,9 +33942,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/publications/{id} (the `GetApiPublicationsId` operationId).
 	GetApiPublicationsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetApiPublicationsIdResponse, error)
 
-	// GetApiSearchWithResponse Search the catalog, public news and notices, and optional workspace items
+	// GetApiSearchWithResponse Search the academic catalog, Second Classroom, room maps, links, news and optional workspace items
 	//
-	// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
+	// Returns nonempty groups. Each public group includes a viewAllHref for its filtered directory. Activity descriptions include Shanghai time and current signup information when known. Room results link to verified maps. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -34692,6 +34911,96 @@ func (r OptionsWellKnownOpenidConfigurationApiAuthResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r OptionsWellKnownOpenidConfigurationApiAuthResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetApiHelpResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Children []struct {
+			Help    string   `json:"help"`
+			Methods []string `json:"methods"`
+			Path    string   `json:"path"`
+		} `json:"children"`
+		Components       map[string]interface{}            `json:"components"`
+		DocumentationUrl string                            `json:"documentation_url"`
+		HelpUrl          string                            `json:"help_url"`
+		OpenapiUrl       string                            `json:"openapi_url"`
+		Operations       map[string]map[string]interface{} `json:"operations"`
+		Path             string                            `json:"path"`
+		Protocol         *map[string]interface{}           `json:"protocol,omitempty"`
+		Usage            *string                           `json:"usage,omitempty"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *OpenApiErrorSchema
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *OpenApiErrorSchema
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *OpenApiErrorSchema
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetApiHelpResponse) GetJSON200() *struct {
+	Children []struct {
+		Help    string   `json:"help"`
+		Methods []string `json:"methods"`
+		Path    string   `json:"path"`
+	} `json:"children"`
+	Components       map[string]interface{}            `json:"components"`
+	DocumentationUrl string                            `json:"documentation_url"`
+	HelpUrl          string                            `json:"help_url"`
+	OpenapiUrl       string                            `json:"openapi_url"`
+	Operations       map[string]map[string]interface{} `json:"operations"`
+	Path             string                            `json:"path"`
+	Protocol         *map[string]interface{}           `json:"protocol,omitempty"`
+	Usage            *string                           `json:"usage,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetApiHelpResponse) GetJSON400() *OpenApiErrorSchema {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetApiHelpResponse) GetJSON404() *OpenApiErrorSchema {
+	return r.JSON404
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetApiHelpResponse) GetJSON503() *OpenApiErrorSchema {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetApiHelpResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetApiHelpResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetApiHelpResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetApiHelpResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -39937,6 +40246,14 @@ type PutApiIngestionPublicationsObjectsBatchIdKindSha256Response struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicationObjectUploadResponseSchema
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		BatchId    string                                                                       `json:"batchId"`
+		Kind       PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind   `json:"kind"`
+		NextOffset int                                                                          `json:"nextOffset"`
+		Sha256     string                                                                       `json:"sha256"`
+		Status     PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus `json:"status"`
+	}
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *OpenApiErrorSchema
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -39956,6 +40273,17 @@ type PutApiIngestionPublicationsObjectsBatchIdKindSha256Response struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r PutApiIngestionPublicationsObjectsBatchIdKindSha256Response) GetJSON200() *PublicationObjectUploadResponseSchema {
 	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PutApiIngestionPublicationsObjectsBatchIdKindSha256Response) GetJSON202() *struct {
+	BatchId    string                                                                       `json:"batchId"`
+	Kind       PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind   `json:"kind"`
+	NextOffset int                                                                          `json:"nextOffset"`
+	Sha256     string                                                                       `json:"sha256"`
+	Status     PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus `json:"status"`
+} {
+	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -40321,6 +40649,21 @@ func (r GetApiPublicationsResponse) ContentType() string {
 	return ""
 }
 
+// GetApiPublicationsImagesHashResponse200Headers the declared response headers of an HTTP 200 response for GetApiPublicationsImagesHash
+type GetApiPublicationsImagesHashResponse200Headers struct {
+	XPublicationImageReferences *string
+}
+
+// GetApiPublicationsImagesHashResponse304Headers the declared response headers of an HTTP 304 response for GetApiPublicationsImagesHash
+type GetApiPublicationsImagesHashResponse304Headers struct {
+	XPublicationImageReferences *string
+}
+
+// GetApiPublicationsImagesHashResponse404Headers the declared response headers of an HTTP 404 response for GetApiPublicationsImagesHash
+type GetApiPublicationsImagesHashResponse404Headers struct {
+	XPublicationImageReferences *string
+}
+
 // GetApiPublicationsImagesHashResponse503Headers the declared response headers of an HTTP 503 response for GetApiPublicationsImagesHash
 type GetApiPublicationsImagesHashResponse503Headers struct {
 	RetryAfter *int
@@ -40337,6 +40680,12 @@ type GetApiPublicationsImagesHashResponse struct {
 	JSON502 *OpenApiErrorSchema
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *OpenApiErrorSchema
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetApiPublicationsImagesHashResponse200Headers
+	// Headers304 the parsed response headers for an HTTP 304 response
+	Headers304 *GetApiPublicationsImagesHashResponse304Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetApiPublicationsImagesHashResponse404Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetApiPublicationsImagesHashResponse503Headers
 }
@@ -40390,6 +40739,40 @@ func (r GetApiPublicationsImagesHashResponse) ContentType() string {
 	return ""
 }
 
+// GetApiPublicationsObjectsKindSha256Response200Headers the declared response headers of an HTTP 200 response for GetApiPublicationsObjectsKindSha256
+type GetApiPublicationsObjectsKindSha256Response200Headers struct {
+	AcceptRanges                     *string
+	ETag                             *string
+	XPublicationMediaImageReferences *string
+}
+
+// GetApiPublicationsObjectsKindSha256Response206Headers the declared response headers of an HTTP 206 response for GetApiPublicationsObjectsKindSha256
+type GetApiPublicationsObjectsKindSha256Response206Headers struct {
+	AcceptRanges                     *string
+	ContentLength                    *int
+	ContentRange                     *string
+	ETag                             *string
+	XPublicationMediaImageReferences *string
+}
+
+// GetApiPublicationsObjectsKindSha256Response304Headers the declared response headers of an HTTP 304 response for GetApiPublicationsObjectsKindSha256
+type GetApiPublicationsObjectsKindSha256Response304Headers struct {
+	XPublicationMediaImageReferences *string
+}
+
+// GetApiPublicationsObjectsKindSha256Response404Headers the declared response headers of an HTTP 404 response for GetApiPublicationsObjectsKindSha256
+type GetApiPublicationsObjectsKindSha256Response404Headers struct {
+	XPublicationMediaImageReferences *string
+}
+
+// GetApiPublicationsObjectsKindSha256Response416Headers the declared response headers of an HTTP 416 response for GetApiPublicationsObjectsKindSha256
+type GetApiPublicationsObjectsKindSha256Response416Headers struct {
+	AcceptRanges                     *string
+	ContentRange                     *string
+	ETag                             *string
+	XPublicationMediaImageReferences *string
+}
+
 // GetApiPublicationsObjectsKindSha256Response503Headers the declared response headers of an HTTP 503 response for GetApiPublicationsObjectsKindSha256
 type GetApiPublicationsObjectsKindSha256Response503Headers struct {
 	RetryAfter *int
@@ -40404,6 +40787,16 @@ type GetApiPublicationsObjectsKindSha256Response struct {
 	JSON404 *OpenApiErrorSchema
 	// JSON503 the response for an HTTP 503 `application/json` response
 	JSON503 *OpenApiErrorSchema
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetApiPublicationsObjectsKindSha256Response200Headers
+	// Headers206 the parsed response headers for an HTTP 206 response
+	Headers206 *GetApiPublicationsObjectsKindSha256Response206Headers
+	// Headers304 the parsed response headers for an HTTP 304 response
+	Headers304 *GetApiPublicationsObjectsKindSha256Response304Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetApiPublicationsObjectsKindSha256Response404Headers
+	// Headers416 the parsed response headers for an HTTP 416 response
+	Headers416 *GetApiPublicationsObjectsKindSha256Response416Headers
 	// Headers503 the parsed response headers for an HTTP 503 response
 	Headers503 *GetApiPublicationsObjectsKindSha256Response503Headers
 }
@@ -40570,8 +40963,15 @@ type GetApiSearchResponse struct {
 				Title       string  `json:"title"`
 			} `json:"items"`
 
-			// Type Example: publications
+			// Type Public groups include sections, teachers, courses, youngEvents, youngOrganizers, rooms, links and publications. A signed-in workspace search may also include homeworks and todos.
+			//
+			// Example: youngEvents
 			Type string `json:"type"`
+
+			// ViewAllHref Relative Web URL for the full matching directory, including its search parameters.
+			//
+			// Example: /catalog/young-events?search=USTC
+			ViewAllHref *string `json:"viewAllHref,omitempty"`
 		} `json:"groups"`
 		Query string `json:"query"`
 	}
@@ -40591,8 +40991,15 @@ func (r GetApiSearchResponse) GetJSON200() *struct {
 			Title       string  `json:"title"`
 		} `json:"items"`
 
-		// Type Example: publications
+		// Type Public groups include sections, teachers, courses, youngEvents, youngOrganizers, rooms, links and publications. A signed-in workspace search may also include homeworks and todos.
+		//
+		// Example: youngEvents
 		Type string `json:"type"`
+
+		// ViewAllHref Relative Web URL for the full matching directory, including its search parameters.
+		//
+		// Example: /catalog/young-events?search=USTC
+		ViewAllHref *string `json:"viewAllHref,omitempty"`
 	} `json:"groups"`
 	Query string `json:"query"`
 } {
@@ -45122,6 +45529,19 @@ func (c *ClientWithResponses) OptionsWellKnownOpenidConfigurationApiAuthWithResp
 	return ParseOptionsWellKnownOpenidConfigurationApiAuthResponse(rsp)
 }
 
+// GetApiHelpWithResponse Browse API groups and inspect endpoint templates without invoking them
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api (the `GetApiHelp` operationId).
+func (c *ClientWithResponses) GetApiHelpWithResponse(ctx context.Context, params *GetApiHelpParams, reqEditors ...RequestEditorFn) (*GetApiHelpResponse, error) {
+	rsp, err := c.GetApiHelp(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetApiHelpResponse(rsp)
+}
+
 // AccountClientActivityListWithResponse List activity performed by the current OAuth client for the current user
 //
 // Returns a wrapper object for the known response body format(s).
@@ -46381,6 +46801,8 @@ func (c *ClientWithResponses) GetApiIngestionPublicationsImagesWithResponse(ctx 
 
 // PostApiIngestionPublicationsImagesHashWithResponse Fetch an eligible publication image from its validated origin and archive it
 //
+// Origin fetches by the Worker are limited to 10 MiB. For larger images use an authenticated byte upload.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /api/ingestion/publications/images/{hash} (the `PostApiIngestionPublicationsImagesHash` operationId).
@@ -46392,7 +46814,9 @@ func (c *ClientWithResponses) PostApiIngestionPublicationsImagesHashWithResponse
 	return ParsePostApiIngestionPublicationsImagesHashResponse(rsp)
 }
 
-// PutApiIngestionPublicationsImagesHashWithResponse Archive crawler-verified raster bytes (Content-Length, Content-Type and
+// PutApiIngestionPublicationsImagesHashWithResponse Archive crawler-verified raster image bytes through 64 MiB
+//
+// Supply Content-Length, a raster Content-Type and X-Content-SHA256 (64 lowercase hexadecimal characters for the complete body). Uploads may contain up to 67,108,864 bytes inclusive. The first complete archive is retained. A larger JPEG can complete a truncated copy only when its bytes match the existing prefix.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -46444,13 +46868,15 @@ func (c *ClientWithResponses) PostApiIngestionPublicationsObjectsPlanWithRespons
 	return ParsePostApiIngestionPublicationsObjectsPlanResponse(rsp)
 }
 
-// PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse Stream and verify one content-addressed publication object through the
+// PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse Upload a publication object or the next part of a large file
+//
+// Use a single PUT through 32 MiB. For larger asset and media objects, send sequential 16 MiB PUTs to the same URL. Only the final part may be shorter. Each PUT uses the manifest Content-Type and its actual Content-Length. Each part requires both chunk headers. An intermediate acknowledgment covers only the submitted part. The complete object must pass verification before it is linked.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /api/ingestion/publications/objects/{batchId}/{kind}/{sha256} (the `PutApiIngestionPublicationsObjectsBatchIdKindSha256` operationId).
-func (c *ClientWithResponses) PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, reqEditors ...RequestEditorFn) (*PutApiIngestionPublicationsObjectsBatchIdKindSha256Response, error) {
-	rsp, err := c.PutApiIngestionPublicationsObjectsBatchIdKindSha256(ctx, batchId, kind, sha256, reqEditors...)
+func (c *ClientWithResponses) PutApiIngestionPublicationsObjectsBatchIdKindSha256WithResponse(ctx context.Context, batchId string, kind PutApiIngestionPublicationsObjectsBatchIdKindSha256ParamsKind, sha256 string, params *PutApiIngestionPublicationsObjectsBatchIdKindSha256Params, reqEditors ...RequestEditorFn) (*PutApiIngestionPublicationsObjectsBatchIdKindSha256Response, error) {
+	rsp, err := c.PutApiIngestionPublicationsObjectsBatchIdKindSha256(ctx, batchId, kind, sha256, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -46537,6 +46963,8 @@ func (c *ClientWithResponses) GetApiPublicationsWithResponse(ctx context.Context
 
 // GetApiPublicationsImagesHashWithResponse Lazily fetch and cache an image referenced by a public publication's
 //
+// Advertises content-addressed image reference support with X-Publication-Image-References: sha256-v2 on 200, 304, and 404 responses for a valid hash.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/publications/images/{hash} (the `GetApiPublicationsImagesHash` operationId).
@@ -46587,9 +47015,9 @@ func (c *ClientWithResponses) GetApiPublicationsIdWithResponse(ctx context.Conte
 	return ParseGetApiPublicationsIdResponse(rsp)
 }
 
-// GetApiSearchWithResponse Search the catalog, public news and notices, and optional workspace items
+// GetApiSearchWithResponse Search the academic catalog, Second Classroom, room maps, links, news and optional workspace items
 //
-// Returns nonempty groups. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
+// Returns nonempty groups. Each public group includes a viewAllHref for its filtered directory. Activity descriptions include Shanghai time and current signup information when known. Room results link to verified maps. The publications group uses the same campus questions and folded reprints as the public news list. Its internal links open the current article with a return link to the filtered list. Only a signed-in viewer with workspace scope can receive personal results.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -47919,6 +48347,67 @@ func ParseOptionsWellKnownOpenidConfigurationApiAuthResponse(rsp *http.Response)
 	response := &OptionsWellKnownOpenidConfigurationApiAuthResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
+	}
+
+	return response, nil
+}
+
+// ParseGetApiHelpResponse parses an HTTP response from a GetApiHelpWithResponse call
+func ParseGetApiHelpResponse(rsp *http.Response) (*GetApiHelpResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetApiHelpResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Children []struct {
+				Help    string   `json:"help"`
+				Methods []string `json:"methods"`
+				Path    string   `json:"path"`
+			} `json:"children"`
+			Components       map[string]interface{}            `json:"components"`
+			DocumentationUrl string                            `json:"documentation_url"`
+			HelpUrl          string                            `json:"help_url"`
+			OpenapiUrl       string                            `json:"openapi_url"`
+			Operations       map[string]map[string]interface{} `json:"operations"`
+			Path             string                            `json:"path"`
+			Protocol         *map[string]interface{}           `json:"protocol,omitempty"`
+			Usage            *string                           `json:"usage,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest OpenApiErrorSchema
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -52155,6 +52644,19 @@ func ParsePutApiIngestionPublicationsObjectsBatchIdKindSha256Response(rsp *http.
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			BatchId    string                                                                       `json:"batchId"`
+			Kind       PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyKind   `json:"kind"`
+			NextOffset int                                                                          `json:"nextOffset"`
+			Sha256     string                                                                       `json:"sha256"`
+			Status     PutApiIngestionPublicationsObjectsBatchIdKindSha256202JSONResponseBodyStatus `json:"status"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest OpenApiErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -52506,6 +53008,36 @@ func ParseGetApiPublicationsImagesHashResponse(rsp *http.Response) (*GetApiPubli
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetApiPublicationsImagesHashResponse200Headers
+		if values := rsp.Header.Values("X-Publication-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationImageReferences = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 304:
+		var headers GetApiPublicationsImagesHashResponse304Headers
+		if values := rsp.Header.Values("X-Publication-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationImageReferences = &value
+		}
+		response.Headers304 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetApiPublicationsImagesHashResponse404Headers
+		if values := rsp.Header.Values("X-Publication-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationImageReferences = &value
+		}
+		response.Headers404 = &headers
 	case rsp.StatusCode == 503:
 		var headers GetApiPublicationsImagesHashResponse503Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -52552,6 +53084,9 @@ func ParseGetApiPublicationsObjectsKindSha256Response(rsp *http.Response) (*GetA
 		}
 		response.JSON404 = &dest
 
+	case rsp.StatusCode == 416:
+		break // No content-type
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest OpenApiErrorSchema
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -52562,6 +53097,119 @@ func ParseGetApiPublicationsObjectsKindSha256Response(rsp *http.Response) (*GetA
 	}
 
 	switch {
+	case rsp.StatusCode == 200:
+		var headers GetApiPublicationsObjectsKindSha256Response200Headers
+		if values := rsp.Header.Values("Accept-Ranges"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Accept-Ranges", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.AcceptRanges = &value
+		}
+		if values := rsp.Header.Values("ETag"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "ETag", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ETag = &value
+		}
+		if values := rsp.Header.Values("X-Publication-Media-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Media-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationMediaImageReferences = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 206:
+		var headers GetApiPublicationsObjectsKindSha256Response206Headers
+		if values := rsp.Header.Values("Accept-Ranges"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Accept-Ranges", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.AcceptRanges = &value
+		}
+		if values := rsp.Header.Values("Content-Length"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Length", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentLength = &value
+		}
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("ETag"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "ETag", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ETag = &value
+		}
+		if values := rsp.Header.Values("X-Publication-Media-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Media-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationMediaImageReferences = &value
+		}
+		response.Headers206 = &headers
+	case rsp.StatusCode == 304:
+		var headers GetApiPublicationsObjectsKindSha256Response304Headers
+		if values := rsp.Header.Values("X-Publication-Media-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Media-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationMediaImageReferences = &value
+		}
+		response.Headers304 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetApiPublicationsObjectsKindSha256Response404Headers
+		if values := rsp.Header.Values("X-Publication-Media-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Media-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationMediaImageReferences = &value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 416:
+		var headers GetApiPublicationsObjectsKindSha256Response416Headers
+		if values := rsp.Header.Values("Accept-Ranges"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Accept-Ranges", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.AcceptRanges = &value
+		}
+		if values := rsp.Header.Values("Content-Range"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Range", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentRange = &value
+		}
+		if values := rsp.Header.Values("ETag"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "ETag", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ETag = &value
+		}
+		if values := rsp.Header.Values("X-Publication-Media-Image-References"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Publication-Media-Image-References", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XPublicationMediaImageReferences = &value
+		}
+		response.Headers416 = &headers
 	case rsp.StatusCode == 503:
 		var headers GetApiPublicationsObjectsKindSha256Response503Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
@@ -52676,8 +53324,15 @@ func ParseGetApiSearchResponse(rsp *http.Response) (*GetApiSearchResponse, error
 					Title       string  `json:"title"`
 				} `json:"items"`
 
-				// Type Example: publications
+				// Type Public groups include sections, teachers, courses, youngEvents, youngOrganizers, rooms, links and publications. A signed-in workspace search may also include homeworks and todos.
+				//
+				// Example: youngEvents
 				Type string `json:"type"`
+
+				// ViewAllHref Relative Web URL for the full matching directory, including its search parameters.
+				//
+				// Example: /catalog/young-events?search=USTC
+				ViewAllHref *string `json:"viewAllHref,omitempty"`
 			} `json:"groups"`
 			Query string `json:"query"`
 		}
