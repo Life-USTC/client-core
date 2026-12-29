@@ -8,11 +8,15 @@ import (
 
 type Credentials struct {
 	// PortalToken selects token-only authentication; Identity must be explicit.
-	PortalToken string
-	Identity    string
-	Username    string
-	Password    string
-	TOTP        string
+	PortalToken    string
+	Identity       string
+	Username       string
+	Password       string
+	TOTP           string
+	TrustDevice    bool
+	CaptchaCode    string
+	CaptchaToken   string
+	CaptchaPayload map[string]string
 }
 
 type Semester struct {

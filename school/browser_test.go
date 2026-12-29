@@ -124,7 +124,7 @@ func TestCASClientTargetsAndAlreadyAuthenticatedPriming(t *testing.T) {
 	}
 }
 
-func TestCASAuthenticationPreservesFormRedirectCookiesAndPriming(t *testing.T) {
+func TestCASAuthenticationStartsEmptyAndPreservesFormRedirectCookiesAndPriming(t *testing.T) {
 	const pageURL = "https://id.ustc.edu.cn/cas/login?flow=selected"
 	const homeURL = "https://jw.ustc.edu.cn/home"
 	const courseURL = "https://jw.ustc.edu.cn/for-std/course-table"
@@ -133,7 +133,7 @@ func TestCASAuthenticationPreservesFormRedirectCookiesAndPriming(t *testing.T) {
 		t.Fatal(err)
 	}
 	client.Transport = casFixtureTransport(t, []casRequestFixture{
-		{url: casTestJWLogin, status: http.StatusFound, location: pageURL, cookies: []*http.Cookie{{Name: "CAS_SEED", Value: "seed", Path: "/cas", Secure: true}}},
+		{url: casTestJWLogin, status: http.StatusFound, location: pageURL, headers: map[string]string{"Cookie": ""}, cookies: []*http.Cookie{{Name: "CAS_SEED", Value: "seed", Path: "/cas", Secure: true}}},
 		{url: pageURL, headers: map[string]string{"Cookie": "CAS_SEED=seed"}, body: `<span id="login-croypto"> <b>MDEyMzQ1Njc4OWFiY2RlZg==</b> </span><div id="login-croypto">ignored</div><div id="login-page-flowkey"> flow&amp;2
 </div>`},
 		{method: http.MethodPost, url: pageURL, status: http.StatusFound, location: homeURL,
