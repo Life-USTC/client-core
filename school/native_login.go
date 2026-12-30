@@ -6,6 +6,7 @@ import (
 	"net/http/cookiejar"
 	"net/url"
 	"sort"
+	"sync"
 	"time"
 
 	"golang.org/x/net/publicsuffix"
@@ -13,6 +14,7 @@ import (
 
 type schoolCookieJar struct {
 	*cookiejar.Jar
+	mu     sync.Mutex
 	values map[string]*http.Cookie
 }
 
@@ -26,6 +28,8 @@ func newSchoolCookieJar() (*schoolCookieJar, error) {
 
 func (j *schoolCookieJar) SetCookies(u *url.URL, cookies []*http.Cookie) {
 	j.Jar.SetCookies(u, cookies)
+	j.mu.Lock()
+	defer j.mu.Unlock()
 	for _, cookie := range cookies {
 		copy := *cookie
 		if copy.Domain == "" {
@@ -44,6 +48,8 @@ func (j *schoolCookieJar) SetCookies(u *url.URL, cookies []*http.Cookie) {
 }
 
 func (j *schoolCookieJar) allCookies() []*http.Cookie {
+	j.mu.Lock()
+	defer j.mu.Unlock()
 	keys := make([]string, 0, len(j.values))
 	for key := range j.values {
 		keys = append(keys, key)
