@@ -37,6 +37,8 @@ jobs:
           repository: Life-USTC/server
           ref: main
           fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /public/openapi.generated.json
           path: .server
           persist-credentials: false
 
@@ -115,6 +117,6 @@ jobs:
             `Life-USTC/server@${{ steps.source.outputs.sha }}`.
 
             The [sync run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) verified provenance, build, race tests and vet.
-            Review the generated diff, then check **Go** and **Apple** on the latest
+            Review the generated diff, then check **Go** on the latest
             commit. A pending CI run may need approval. [Find the run before
             starting another one](${{ github.server_url }}/${{ github.repository }}/blob/main/README.md#review-an-openapi-sync).

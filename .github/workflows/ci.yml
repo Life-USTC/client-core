@@ -27,6 +27,8 @@ jobs:
           repository: Life-USTC/server
           ref: main
           fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /public/openapi.generated.json
           path: .server
           persist-credentials: false
       - name: Set up Go
@@ -51,63 +53,3 @@ jobs:
         run: |
           git ls-files -z '*.go' | xargs -0 gofmt -w
           git diff --exit-code -- '*.go'
-
-  apple:
-    name: Apple
-    runs-on: macos-26
-    timeout-minutes: 60
-    env:
-      GOCACHE: ${{ github.workspace }}/ios-binding/Packages/LifeClientCore/.build/go-cache
-      GOMODCACHE: ${{ github.workspace }}/ios-binding/Packages/LifeClientCore/.build/go-mod-cache
-    steps:
-      - name: Checkout Core
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Checkout iOS consumer
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: Life-USTC/Life-USTC
-          ref: 7646395fbfa8c9a30a66354b06b7f5db72063dfc
-          path: ios-binding
-          persist-credentials: false
-      - name: Set up Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            ios-binding/Packages/LifeClientCore/Mobile/go.sum
-      - name: Build iOS bindings against this Core revision
-        working-directory: ios-binding
-        run: |
-          binding_module=Packages/LifeClientCore/Mobile
-          go -C "$binding_module" mod edit -replace "github.com/Life-USTC/client-core=$GITHUB_WORKSPACE"
-          go -C "$binding_module" mod tidy
-          scripts/prepare-client-core.sh
-          go -C "$binding_module" test -race -count=1 ./...
-          go -C "$binding_module" vet ./...
-      - name: Test iOS consumer binding on macOS
-        working-directory: ios-binding/Packages/LifeClientCore
-        run: swift test
-      - name: Test iOS consumer binding on the simulator
-        working-directory: ios-binding/Packages/LifeClientCore
-        shell: bash
-        run: |
-          xcrun simctl list runtimes
-          simulator=$(xcrun simctl create "LifeClientCore $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "iPhone 17")
-          if [[ ! "$simulator" =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ ]]; then
-            echo "simctl did not return a simulator UUID" >&2
-            exit 1
-          fi
-          dispose_core_simulator() {
-            # Xcode may already have shut this simulator down.
-            xcrun simctl shutdown "$simulator" || true
-            xcrun simctl delete "$simulator"
-          }
-          trap dispose_core_simulator EXIT
-
-          xcrun simctl bootstatus "$simulator" -b
-          xcodebuild test -scheme LifeClientCore \
-            -destination "platform=iOS Simulator,id=$simulator,arch=arm64" \
-            -resultBundlePath "$RUNNER_TEMP/apple-tests.xcresult" -quiet

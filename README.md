@@ -73,13 +73,10 @@ go -C Packages/LifeClientCore/Mobile test -race -count=1 ./...
 go -C Packages/LifeClientCore/Mobile vet ./...
 ```
 
-Core's [Apple CI job](.github/workflows/ci.yml) checks a fixed iOS revision.
-From this repository, find the exact adapter pin with
-`git grep -A1 'repository: Life-USTC/Life-USTC' -- .github/workflows/ci.yml`.
-CI temporarily replaces the adapter's Go dependency with the Core checkout,
-builds the bindings and tests them on macOS and the iOS simulator. This
-checks compatibility with that adapter. Check the app's own pin and CI
-separately for delivery.
+The iOS repository builds and tests the adapter on macOS and the simulator
+against the Core revision in its own `Mobile/go.mod`. When changing APIs or
+fixtures used by the adapter, test the intended Core revision in an iOS
+checkout before upgrading the app. Core CI does not check Swift compatibility.
 
 ## Verify a Core change
 
@@ -116,6 +113,5 @@ gh run list --workflow ci.yml --commit "$sha" --json event,status,conclusion,url
 
 Open the run URL if approval is pending. Review the proposed changes before
 approving the run. If no CI run exists, start one with
-`gh workflow run ci.yml --ref "$branch"`. Confirm that both **Go** and
-**Apple** pass on the latest commit. A newer sync can change the head while
-checks are running.
+`gh workflow run ci.yml --ref "$branch"`. Confirm that **Go** passes on the latest
+commit. A newer sync can change the head while checks are running.
