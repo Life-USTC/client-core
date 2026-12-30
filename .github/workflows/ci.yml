@@ -47,7 +47,10 @@ jobs:
       - name: Vet root module
         run: go vet ./...
       - name: Check Go formatting
-        run: test -z "$(git ls-files -z '*.go' | xargs -0 gofmt -l)"
+        shell: bash
+        run: |
+          git ls-files -z '*.go' | xargs -0 gofmt -w
+          git diff --exit-code -- '*.go'
 
   apple:
     name: Apple
