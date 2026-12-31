@@ -2,8 +2,9 @@
 
 [Core #21](https://github.com/Life-USTC/client-core/issues/21) covers the final
 portable authentication protocol slice of [Task #12](https://github.com/Life-USTC/client-core/issues/12).
-It moves existing university request and response rules. It does not replace
-WebKit login with HTTP login or add an OTP flow.
+It moves existing university request and response rules. The compatibility
+fixtures preserve the original API while the native client now also supports
+HTTP OTP, fingerprint/risk fields and anti-bot proof-of-work.
 
 ## CLI profile
 
@@ -22,13 +23,17 @@ fields after reaching another host return the parsed page and
 It deliberately compares `URL.Host`, not `Hostname()`. The caller supplies the
 non-nil response URL already required by its existing code.
 
-`CASLoginForm` takes that page and transient username/password strings. It keeps
-the existing Base64 key decoding, AES block encryption with PKCS7 padding, and
-seven form fields: `username`, `password`, `type`, `_eventId`, `geolocation`,
-`execution` and `croypto`. The encoded form and encryption errors match the
-original CLI. The package neither loads nor stores credentials. Password
-transformation is private; the public function is the form the actual caller
-needs.
+`CASLoginForm` preserves the original seven-field form for legacy pages.
+`CASLoginFormWithRisk` additionally consumes the page's risk-system declaration
+and caller-supplied CAPTCHA values. Modern pages add `captcha_code`,
+`captcha_payload`, `risk_payload`, `targetSystem`, `siteId` and `riskEngine`.
+Risk payloads reuse the existing Base64 key decoding, AES block encryption and
+PKCS7 padding. The package neither loads nor stores credentials.
+
+The native school client obtains `/fp` tokens, maintains device cookies,
+performs anti-bot collection and proof-of-work, verifies OTP and exports the
+resulting session cookies through `NativeLogin`. The `ustc-passport native`
+command exposes the same flow to Static without duplicating its protocol.
 
 `CheckCASLoginResult` first accepts the existing case-insensitive expected-host
 match. Otherwise it retains the existing OTP-required error before examining

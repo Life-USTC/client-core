@@ -93,10 +93,17 @@ func run(input io.Reader, output io.Writer) error {
 
 func main() {
 	command := run
-	if len(os.Args) == 2 && os.Args[1] == "collector" {
-		command = runCollector
-	} else if len(os.Args) == 2 && os.Args[1] == "portal" {
-		command = runPortal
+	if len(os.Args) == 2 {
+		switch os.Args[1] {
+		case "collector":
+			command = runCollector
+		case "portal":
+			command = runPortal
+		case "native":
+			command = runNative
+		default:
+			os.Exit(1)
+		}
 	} else if len(os.Args) != 1 {
 		os.Exit(1)
 	}

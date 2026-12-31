@@ -41,10 +41,11 @@ consumer's `go.mod` and `go.sum` together when updating its pin.
 
 The [iOS repository](https://github.com/Life-USTC/Life-USTC) owns
 its Go mobile shim, Swift wrappers and XCFramework build. Static uses the
-`cmd/ustc-passport` helper through local pipes for browser sign-in, school
-request descriptions and response validation. Static owns browser and HTTP
-sessions, scheduling and SQLite snapshots. Credentials belong to the
-application or its caller-provided authenticator.
+`cmd/ustc-passport` helper through local pipes for native HTTP sign-in, browser
+sign-in, school request descriptions and response validation. The native flow
+includes device fingerprints, CAS risk fields, anti-bot proof-of-work and OTP.
+Static owns browser and HTTP sessions, scheduling and SQLite snapshots.
+Credentials belong to the application or its caller-provided authenticator.
 
 ## Check the iOS adapter
 

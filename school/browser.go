@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/http/cookiejar"
 	"net/url"
 	"strings"
 	"time"
@@ -16,7 +15,6 @@ import (
 	"github.com/Life-USTC/client-core/passport/portal"
 	"github.com/Life-USTC/client-core/ustc"
 	"github.com/PuerkitoBio/goquery"
-	"golang.org/x/net/publicsuffix"
 )
 
 const authAttempts = 3
@@ -166,7 +164,12 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 	if err != nil || !trustedCASURL(formURL) {
 		return fmt.Errorf("school login returned a form outside USTC CAS")
 	}
-	form, err := ustc.CASLoginForm(loginPage, creds.Username, creds.Password)
+	antiBotDefense(ctx, client, loginPage)
+	risk := fingerprintRisk(ctx, client, loginPage)
+	risk.CaptchaCode = creds.CaptchaCode
+	risk.CaptchaToken = creds.CaptchaToken
+	risk.CaptchaPayload = creds.CaptchaPayload
+	form, err := ustc.CASLoginFormWithRisk(loginPage, creds.Username, creds.Password, risk)
 	if err != nil {
 		return err
 	}
@@ -176,6 +179,20 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 		return err
 	}
 	if err := ustc.CheckCASLoginResult(finalURL, body, target.ExpectedHost); err != nil {
+		if errors.Is(err, ustc.ErrCASOTPRequired) && strings.TrimSpace(creds.TOTP) != "" {
+			otpPage, parseErr := ustc.ParseCASLoginPage(body, finalURL)
+			if parseErr == nil {
+				otpFinal, otpBody, otpErr := completeCASOTP(ctx, client, otpPage, creds)
+				if otpErr != nil {
+					return otpErr
+				}
+				finalURL, body = otpFinal, otpBody
+				err = ustc.CheckCASLoginResult(finalURL, body, target.ExpectedHost)
+			}
+		}
+		if err == nil {
+			return primeAuthenticatedSession(ctx, client, target.PostLoginURLs)
+		}
 		if challenge := classifyOTPChallenge(finalURL, body, errors.Is(err, ustc.ErrCASOTPRequired)); challenge != nil {
 			return challenge
 		}
@@ -191,7 +208,7 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 }
 
 func (c *Client) newSchoolHTTPClient() (*http.Client, error) {
-	jar, err := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
+	jar, err := newSchoolCookieJar()
 	if err != nil {
 		return nil, fmt.Errorf("create cookie jar: %w", err)
 	}

@@ -35,10 +35,12 @@ an additional product capability and needs its own acceptance.
 | Server | Life@USTC OAuth, permissions, canonical records and persisted mutations |
 
 University CAS and Life@USTC server OAuth are separate authentication systems.
-Server production OAuth acceptance is outside this extraction. Existing CLI CAS
-code submits the username/password form but reports an error for an OTP
-challenge; accepting a TOTP argument does not establish complete OTP support.
-The first slice does not change either client's login behavior.
+The native CAS client submits username/password forms with device fingerprint
+and risk fields when declared by the page, performs the current anti-bot
+collection and SHA-256/PBKDF2/scrypt/Argon2id proof-of-work protocols, and can
+complete OTP verification over HTTP. Interactive CAPTCHA tokens or payloads are
+supplied by the caller. Canvas/WebGL values that cannot be measured without a
+browser use the school script's documented fallback values.
 
 The iOS `USTC*Service` classes initially had fixture tests but no production
 callers. Actual imports lived in `Schools/USTC/Helpers`. Migration must reach
@@ -132,10 +134,10 @@ live university response evidence.
 5. **Remaining university protocol rules.** Share portable CAS/service request
    and response rules where both clients need them, with representative login
    responses and native integration evidence. Keep platform interaction,
-   credential storage and session lifecycle at the edge. Any additional OTP
-   capability must be specified and verified explicitly.
-   The [CAS/service extraction](ustc-cas.md) retains the existing CLI form and
-   native browser/service profiles without adding OTP submission.
+   credential storage and session lifecycle at the edge. Native OTP, fingerprint
+   and anti-bot support is covered by encrypted API fixtures and local
+   proof-of-work verification. The [CAS/service extraction](ustc-cas.md) records
+   the compatibility boundary and the newer native defenses.
 
 Preserved client contract differences:
 
