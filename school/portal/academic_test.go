@@ -19,6 +19,43 @@ func (f academicTestTransport) RoundTrip(req *http.Request) (*http.Response, err
 	return f(req)
 }
 
+func TestCheckBlackboardOnlyReadsCalendarIndex(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		body   string
+		want   error
+	}{
+		{200, `{"calendars":[]}`, nil},
+		{200, `{"calendars":[{"id":"course_123"}]}`, nil},
+		{403, "private-info", school.ErrPermissionDenied},
+		{200, "<html>private-info</html>", school.ErrSchemaChanged},
+	} {
+		calls := 0
+		auth := func(context.Context, school.Credentials, []school.LoginTarget) (*http.Client, error) {
+			return &http.Client{Transport: academicTestTransport(func(r *http.Request) (*http.Response, error) {
+				calls++
+				if r.Method != "GET" || r.URL.Path != "/webapps/calendar/calendarData/calendars" {
+					t.Fatal("unexpected request during Blackboard check")
+				}
+				return &http.Response{StatusCode: tc.status, Body: io.NopCloser(strings.NewReader(tc.body)), Request: r}, nil
+			})}, nil
+		}
+		s := school.NewClientWithOptions(school.Credentials{}, school.ProgramUndergraduate, school.Options{Authenticator: auth})
+		err := NewClient(nil, "").WithSchool(s).CheckBlackboard(t.Context())
+		if calls != 1 || !errors.Is(err, tc.want) || (err != nil && strings.Contains(err.Error(), "private-info")) {
+			t.Fatalf("status %d, calls %d, err %v", tc.status, calls, err)
+		}
+	}
+}
+
+func TestCatalogLoginPreservesSchoolFailure(t *testing.T) {
+	failure := &school.Failure{Service: "Catalog", Operation: "sign-in", Kind: school.ErrIdentityRequired}
+	err := sessionError(t.Context(), failure)
+	if !errors.Is(err, ErrSession) || !errors.Is(err, school.ErrIdentityRequired) {
+		t.Fatalf("unexpected session error: %v", err)
+	}
+}
+
 func TestAcademicErrorsKeepSanitizedSchoolFailures(t *testing.T) {
 	for _, tc := range []struct {
 		name, landing, body string

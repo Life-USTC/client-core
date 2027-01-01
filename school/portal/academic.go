@@ -69,6 +69,14 @@ func (c *Client) Scores(ctx context.Context, _ Empty) ([]school.ScoreItem, error
 	return result.Items, academicError(ctx, err)
 }
 
+// CheckBlackboard verifies calendar access for the selected school session.
+func (c *Client) CheckBlackboard(ctx context.Context) error {
+	if c.academic == nil {
+		return ErrSession
+	}
+	return academicError(ctx, c.academic.CheckBlackboard(ctx))
+}
+
 func (c *Client) Homework(ctx context.Context, _ Empty) ([]school.HomeworkItem, error) {
 	if c.academic == nil {
 		return nil, ErrSession

@@ -39,3 +39,10 @@ grade-status association.
 `ustc/testdata/blackboard_cases.json` documents URLs, batching, selectors,
 duplicate handling, scalar conversion, missing values and invalid input with
 synthetic responses.
+
+For an access check, use `school.Client.CheckBlackboard(ctx)` or
+`school/portal.Client.CheckBlackboard(ctx)`. Blackboard authenticates its
+proxy and application in separate steps. A proxy callback and an intermediate
+application sign-in page may appear during the first step. After application
+sign-in the check requires a readable calendar index, which may be empty.
+It does not download events or grades.

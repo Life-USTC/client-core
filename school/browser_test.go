@@ -25,6 +25,33 @@ const (
 	casTestASCIIForm     = "_eventId=submit&croypto=MDEyMzQ1Njc4OWFiY2RlZg%3D%3D&execution=flow-1&geolocation=&password=c7K9hoi6vxbILr1diHv57A%3D%3D&type=UsernamePassword&username=test-user"
 )
 
+func TestBlackboardLoginPageOnlyValidWhileEnteringProxy(t *testing.T) {
+	for _, tc := range []struct {
+		login, final string
+		status       int
+		want         error
+	}{
+		{casTestNginxLogin, "https://www.bb.ustc.edu.cn/webapps/login/", 200, nil},
+		{casTestNginxLogin, "https://www.bb.ustc.edu.cn/nginx_auth/login.php", 200, nil},
+		{casTestBBLogin, "https://www.bb.ustc.edu.cn/nginx_auth/login.php", 200, ErrSessionExpired},
+		{casTestNginxLogin, "https://www.bb.ustc.edu.cn/webapps/login/", 403, ErrPermissionDenied},
+		{casTestNginxLogin, "https://id.ustc.edu.cn/cas/login", 200, ErrSessionExpired},
+		{casTestBBLogin, "https://www.bb.ustc.edu.cn/webapps/login/", 200, ErrSessionExpired},
+		{casTestBBLogin, casTestCalendar, 200, nil},
+	} {
+		r, err := http.NewRequestWithContext(t.Context(), http.MethodGet, tc.final, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res := importParserResponse(r, tc.status, "")
+		err = loginResponseError(res, serviceBlackboard, LoginTarget{LoginURL: tc.login})
+		_ = res.Body.Close()
+		if !errors.Is(err, tc.want) {
+			t.Fatalf("status %d for %s: got %v, want %v", tc.status, tc.final, err, tc.want)
+		}
+	}
+}
+
 type casRequestFixture struct {
 	method, url, body, wantBody, location string
 	headers                               map[string]string

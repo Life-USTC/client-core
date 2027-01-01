@@ -112,7 +112,7 @@ func (c *Client) newAuthenticatedClientForTargets(ctx context.Context, targets [
 					return nil, err
 				}
 				for _, target := range targets {
-					if err := primeAuthenticatedSession(ctx, client, target.PostLoginURLs); err != nil {
+					if err := primeAuthenticatedSession(ctx, client, target); err != nil {
 						return nil, err
 					}
 				}
@@ -197,7 +197,7 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 			if parseErr != nil || !strings.EqualFold(finalURL.Host, target.ExpectedHost) {
 				return fmt.Errorf("school login did not reach %s", target.ExpectedHost)
 			}
-			return primeAuthenticatedSession(ctx, client, target.PostLoginURLs)
+			return primeAuthenticatedSession(ctx, client, target)
 		}
 		return err
 	}
@@ -224,7 +224,7 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 		}
 		return failureWithCause(serviceForHost(target.ExpectedHost), "sign-in", ErrPermissionDenied, err)
 	}
-	if err := primeAuthenticatedSession(ctx, client, target.PostLoginURLs); err != nil {
+	if err := primeAuthenticatedSession(ctx, client, target); err != nil {
 		return err
 	}
 	return nil
@@ -368,8 +368,24 @@ func submitCASLogin(ctx context.Context, client *http.Client, page ustc.CASLogin
 	return responseURL(res), body, nil
 }
 
-func primeAuthenticatedSession(ctx context.Context, client *http.Client, urls []string) error {
-	for _, rawURL := range urls {
+func loginResponseError(res *http.Response, service string, target LoginTarget) error {
+	// Blackboard first signs in to its proxy, then to the application. The
+	// proxy can finish on its callback or hand off to the application login.
+	// Neither result establishes calendar access. That needs the second
+	// sign-in and a successful authenticated read.
+	if service == serviceBlackboard && res.StatusCode == http.StatusOK &&
+		target.LoginURL == ustc.BlackboardNginxAuthLoginURL(ustc.BlackboardCalendarPageURL) {
+		u := responseURL(res)
+		if u != nil && u.User == nil && u.Host == "www.bb.ustc.edu.cn" &&
+			(u.Path == "/nginx_auth/login.php" || strings.TrimSuffix(u.Path, "/") == "/webapps/login") {
+			return nil
+		}
+	}
+	return schoolResponseError(res, service)
+}
+
+func primeAuthenticatedSession(ctx context.Context, client *http.Client, target LoginTarget) error {
+	for _, rawURL := range target.PostLoginURLs {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 		if err != nil {
 			return requestFailure(ctx, serviceSchool, "build session check request", err)
@@ -381,7 +397,7 @@ func primeAuthenticatedSession(ctx context.Context, client *http.Client, urls []
 		if err != nil {
 			return requestFailure(ctx, service, "check authenticated session", err)
 		}
-		if err := schoolResponseError(res, service); err != nil {
+		if err := loginResponseError(res, service, target); err != nil {
 			_ = res.Body.Close()
 			return err
 		}
@@ -448,7 +464,7 @@ func authenticateTokenTarget(ctx context.Context, client *http.Client, target Lo
 		if err != nil {
 			return requestFailure(ctx, service, "establish portal session", err)
 		}
-		err = schoolResponseError(response, service)
+		err = loginResponseError(response, service, target)
 		_ = response.Body.Close()
 		if err != nil {
 			return err

@@ -135,6 +135,9 @@ func sessionError(ctx context.Context, err error) error {
 	if cause := requestError(ctx, err); cause != ErrTransport {
 		return cause
 	}
+	if _, ok := errors.AsType[*school.Failure](err); ok {
+		return academicError(ctx, err)
+	}
 	if errors.Is(err, login.ErrTransport) || errors.Is(err, login.ErrUpstream) {
 		return ErrTransport
 	}

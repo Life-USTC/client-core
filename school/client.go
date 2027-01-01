@@ -225,6 +225,17 @@ func (c *Client) FetchScores(ctx context.Context) (ScoreReport, error) {
 	return report, nil
 }
 
+// CheckBlackboard verifies access to the calendar index without fetching
+// individual courses, events or grades. An empty calendar list is valid.
+func (c *Client) CheckBlackboard(ctx context.Context) error {
+	client, err := c.newBlackboardClient(ctx)
+	if err != nil {
+		return err
+	}
+	_, err = fetchBlackboardCourseCalendarIDs(ctx, client)
+	return err
+}
+
 func (c *Client) FetchHomework(ctx context.Context) ([]HomeworkItem, error) {
 	if c.program.IsGraduate() {
 		return c.fetchGraduateHomework(ctx)
