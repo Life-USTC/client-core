@@ -2,14 +2,13 @@ package school
 
 import (
 	"reflect"
-	"strings"
 	"testing"
 )
 
 func TestParseExamsHTMLEmptyTableReturnsEmptySlice(t *testing.T) {
 	t.Parallel()
 
-	items, err := parseExamsHTML(strings.NewReader(`
+	items, err := parseExamsHTML([]byte(`
 		<table>
 			<tbody></tbody>
 		</table>
@@ -28,7 +27,7 @@ func TestParseExamsHTMLEmptyTableReturnsEmptySlice(t *testing.T) {
 func TestParseExamsHTMLParsesAndSortsRows(t *testing.T) {
 	t.Parallel()
 
-	items, err := parseExamsHTML(strings.NewReader(`
+	items, err := parseExamsHTML([]byte(`
 		<table>
 			<tbody>
 				<tr>

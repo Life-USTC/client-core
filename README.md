@@ -1,7 +1,7 @@
 # Life@USTC Client Core
 
-Client Core is the Go library for integration with the Life@USTC Server and the
-USTC academic systems. Applications acquire and persist their own credentials and
+Client Core integrates Go programs with the Life@USTC Server, USTC academic
+systems and the mobile portal. Callers manage their own credentials and
 present the results. The Server remains authoritative for permissions and
 persisted records.
 
@@ -9,8 +9,7 @@ persisted records.
 
 Use a [published release](https://github.com/Life-USTC/client-core/releases)
 for a stable dependency. To compare the latest Core version with the one a
-consumer actually builds, run these read-only checks from the CLI or Bot
-module root.
+consumer actually builds, run these read-only checks from the importing Go module's root.
 
 ```sh
 go list -m github.com/Life-USTC/client-core@latest
@@ -28,58 +27,26 @@ consumer's `go.mod` and `go.sum` together when updating its pin.
 
 | Package | Responsibility |
 | --- | --- |
+| [`life`](docs/sdk.md) | Typed account, catalog, workspace and campus queries, pagination and read policies |
 | `server` | REST and OAuth request transport, bearer authentication and refresh |
 | `server/openapi` | Canonical Server contract and generated Go client |
 | `server/mcp` | MCP session and tool requests to the Server |
 | `school` | Authenticated undergraduate and graduate queries, including JW, YJS1, Blackboard and static course imports |
-| `school/collector` | Catalog, JW, Young and Blackboard request descriptions and response validation for Static collectors |
+| [`school/portal`](docs/portal.md) | Read-only mobile portal and campus queries, feature directory and JSON Schemas |
+| `school/collector` | Catalog, JW, Young and Blackboard request descriptions and response validation for data collectors |
 | `ustc` | USTC request construction, decoding and TOTP primitives |
 | `passport` | Shared USTC browser sign-in flow and form controls |
+| [`passport/portal`](docs/portal.md#会话和权限) | Existing portal grants and teaching identity discovery |
 | `passport/chromium` | Optional browser adapter for Go clients when CAS issues an OTP challenge |
 | `bus` | Exact and estimated stop times within a single shuttle trip |
 | `calendar`, `young`, `pagination` | Shared date windows, activity filters and pagination progress |
 
-The [iOS repository](https://github.com/Life-USTC/Life-USTC) owns
-its Go mobile shim, Swift wrappers and XCFramework build. Static uses the
-`cmd/ustc-passport` helper through local pipes for browser sign-in, school
-request descriptions and response validation. Static owns browser and HTTP
-sessions, scheduling and SQLite snapshots. Credentials belong to the
-application or its caller-provided authenticator.
+`cmd/ustc-passport` exposes browser sign-in, school request descriptions and
+response validation over local pipes. Callers own their credentials, session
+persistence, platform adapters and presentation.
 
-## Check the iOS adapter
-
-In your iOS checkout, inspect the app's `LifeClientCore` dependency before
-choosing a build path.
-
-```sh
-grep -A2 '^  LifeClientCore:' project.yml
-if test -f Packages/LifeClientCore/Mobile/go.mod; then
-  go -C Packages/LifeClientCore/Mobile list -m -json github.com/Life-USTC/client-core
-fi
-```
-
-An external `url` and `revision` identify the earlier Swift package. A local
-`path` identifies the [iOS-owned adapter](https://github.com/Life-USTC/Life-USTC/pull/200).
-That checkout builds the XCFramework using the Core version selected by
-`Mobile/go.mod`. Follow its README for the native build.
-
-For a local adapter checkout, prepare the shared fixtures before running the
-Go tests. This step copies test data from the selected Core module without
-building an XCFramework.
-
-```sh
-scripts/prepare-client-core.sh --fixtures-only
-go -C Packages/LifeClientCore/Mobile test -race -count=1 ./...
-go -C Packages/LifeClientCore/Mobile vet ./...
-```
-
-Core's [Apple CI job](.github/workflows/ci.yml) checks a fixed iOS revision.
-From this repository, find the exact adapter pin with
-`git grep -A1 'repository: Life-USTC/Life-USTC' -- .github/workflows/ci.yml`.
-CI temporarily replaces the adapter's Go dependency with the Core checkout,
-builds the bindings and tests them on macOS and the iOS simulator. This
-checks compatibility with that adapter. Check the app's own pin and CI
-separately for delivery.
+See the [portal package guide](docs/portal.md) for typed queries, session
+reuse, and offline discovery of features and operation schemas.
 
 ## Verify a Core change
 
@@ -116,6 +83,5 @@ gh run list --workflow ci.yml --commit "$sha" --json event,status,conclusion,url
 
 Open the run URL if approval is pending. Review the proposed changes before
 approving the run. If no CI run exists, start one with
-`gh workflow run ci.yml --ref "$branch"`. Confirm that both **Go** and
-**Apple** pass on the latest commit. A newer sync can change the head while
-checks are running.
+`gh workflow run ci.yml --ref "$branch"`. Confirm that **Go** passes on the latest
+commit. A newer sync can change the head while checks are running.

@@ -4,7 +4,9 @@ package ustc
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -16,7 +18,7 @@ const CourseTablePageURL = "https://jw.ustc.edu.cn/for-std/course-table"
 // ScheduleTableURL serves authenticated student tables and lesson schedules.
 const ScheduleTableURL = "https://jw.ustc.edu.cn/ws/schedule-table/datum"
 
-var studentIDPattern = regexp.MustCompile(`/course-table/(?:info/)?(\d+)`)
+var studentIDPattern = regexp.MustCompile(`/course-table/(?:info/)?([0-9]+)/?$`)
 
 // CourseTableDataURL identifies the undergraduate table for the selected semester.
 // StudentID is the numeric identifier returned by StudentIDFromCourseTableURL.
@@ -27,11 +29,12 @@ func CourseTableDataURL(semesterID int, studentID string) string {
 // StudentIDFromCourseTableURL reads the student identifier from the final
 // course-table redirect, rather than from an unrelated number in the URL.
 func StudentIDFromCourseTableURL(rawURL string) (string, error) {
-	match := studentIDPattern.FindStringSubmatch(rawURL)
-	if len(match) != 2 {
-		return "", fmt.Errorf("could not extract jw student id from %s", rawURL)
+	if target, err := url.Parse(rawURL); err == nil {
+		if match := studentIDPattern.FindStringSubmatch(target.EscapedPath()); len(match) == 2 {
+			return match[1], nil
+		}
 	}
-	return match[1], nil
+	return "", errors.New("could not extract jw student id from course table redirect")
 }
 
 // CourseTable contains the selected lesson identifiers and any embedded details.
@@ -41,8 +44,8 @@ type CourseTable struct {
 	Lessons   []Lesson
 }
 
-// ParseCourseTable preserves the JW response precedence used by the CLI:
-// studentTableVm fields, then top-level fields, then details indexed by lesson ID.
+// ParseCourseTable reads studentTableVm first, then top-level fields, then
+// details indexed by lesson ID.
 // Identifiers are sorted and deduplicated; embedded details retain their order.
 func ParseCourseTable(data []byte) (CourseTable, error) {
 	var payload struct {

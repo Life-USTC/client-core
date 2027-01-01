@@ -198,11 +198,11 @@ func TestOAuthPublicGrantBrowserAuthorizationAndExchange(t *testing.T) {
 }
 
 func TestOAuthAuthorizationCodeFormForNativeTransport(t *testing.T) {
-	form := OAuthAuthorizationCodeForm("client-1", "lifeustc://oauth/callback", "code-1", "verifier-1")
+	form := OAuthAuthorizationCodeForm("client-1", "app://auth/callback", "code-1", "verifier-1")
 	want := url.Values{
 		"grant_type":    {"authorization_code"},
 		"client_id":     {"client-1"},
-		"redirect_uri":  {"lifeustc://oauth/callback"},
+		"redirect_uri":  {"app://auth/callback"},
 		"code":          {"code-1"},
 		"code_verifier": {"verifier-1"},
 	}

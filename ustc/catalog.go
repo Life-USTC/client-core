@@ -13,8 +13,7 @@ func CatalogLessonsURL(semesterID, page, pageSize int) string {
 	return fmt.Sprintf("https://catalog.ustc.edu.cn/api/teach/lesson/list-for-teach/%d?page=%d&pageSize=%d", semesterID, page, pageSize)
 }
 
-// UndergraduateSemester is the existing catalog and JW score-metadata profile.
-// Selection, display-name precedence and fallback remain client policies.
+// UndergraduateSemester contains term metadata from the teaching catalog and grade sheet.
 type UndergraduateSemester struct {
 	ID         int    `json:"id"`
 	Code       string `json:"code,omitempty"`
@@ -45,8 +44,8 @@ func ParseScoreSheetTypes(data []byte) ([]ScoreSheetType, error) {
 	return types, nil
 }
 
-// CatalogLessonPage distinguishes a direct array/null response from a page.
-// A direct response replaces earlier pages in the existing CLI consumer.
+// CatalogLessonPage distinguishes a complete array or null response from
+// a paginated response.
 type CatalogLessonPage struct {
 	Rows      []Lesson `json:"rows"`
 	TotalPage int      `json:"totalPage"`

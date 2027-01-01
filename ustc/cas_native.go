@@ -22,26 +22,24 @@ const (
 	NativeGraduateAppCASLoginURL = "https://id.ustc.edu.cn/cas/login?service=https://app.ustc.edu.cn/a_ustc/api/cas/index?redirect=https%3A%2F%2Fapp.ustc.edu.cn%2Fsite%2FtimeTableQuery%2Findex&from=wap"
 )
 
-// NativeCASIsBrowserSuccess receives the original Foundation URL fields. It
-// preserves the WebKit delegate's case-sensitive host and absolute URL prefix.
+// NativeCASIsBrowserSuccess matches the CAS success page by host and URL prefix.
 func NativeCASIsBrowserSuccess(host, absoluteURL string) bool {
 	return host == "id.ustc.edu.cn" && strings.HasPrefix(absoluteURL, "https://id.ustc.edu.cn/gate/cas-success")
 }
 
-// NativeCASIsLoginPage preserves the native page predicate, including its path
-// prefix and lack of a scheme restriction. URL parsing remains in Foundation.
+// NativeCASIsLoginPage matches the CAS login host and path prefix.
 func NativeCASIsLoginPage(host, path string) bool {
 	return host == "id.ustc.edu.cn" && strings.HasPrefix(path, "/cas/login")
 }
 
-// NativeBlackboardLink is a candidate for Foundation URL(string:), not a parsed
-// or validated URL. A non-nil link can contain an empty or relative target.
+// NativeBlackboardLink holds an unvalidated anchor target. The target may
+// be empty or relative.
 type NativeBlackboardLink struct {
 	Target string
 }
 
-// ParseNativeBlackboardLoginLink examines only the first anchor. The native
-// client follows it only when its href starts with the literal login.php.
+// ParseNativeBlackboardLoginLink resolves the first anchor when its href
+// starts with login.php.
 func ParseNativeBlackboardLoginLink(data []byte) (*NativeBlackboardLink, error) {
 	link, err := ParseNativeBlackboardFinalLink(data)
 	if err != nil || link == nil {
@@ -53,9 +51,8 @@ func ParseNativeBlackboardLoginLink(data []byte) (*NativeBlackboardLink, error) 
 	return &NativeBlackboardLink{Target: "https://www.bb.ustc.edu.cn/nginx_auth/" + link.Target}, nil
 }
 
-// ParseNativeBlackboardFinalLink returns the first anchor's href without
-// trimming, resolving or validating it. Like String(data:encoding:.utf8) ?? "",
-// an invalid UTF-8 response becomes an empty document. A missing href is empty.
+// ParseNativeBlackboardFinalLink returns the first anchor's raw href.
+// Invalid UTF-8 is treated as an empty document. A missing href is empty.
 func ParseNativeBlackboardFinalLink(data []byte) (*NativeBlackboardLink, error) {
 	html := ""
 	if utf8.Valid(data) {

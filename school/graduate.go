@@ -34,19 +34,27 @@ func (c *Client) fetchGraduateCurriculum(ctx context.Context, semesterID int) (S
 	if err != nil {
 		return Semester{}, nil, err
 	}
-	data, err := fetchGraduateYJS1JSON(ctx, client, ustc.YJS1ScheduleAppURL, ustc.YJS1ScheduleRowsURL, ustc.YJS1ScheduleRowsForm(selected.Code))
+	items, err := fetchGraduateCurriculumRows(ctx, client, selected)
 	if err != nil {
 		return Semester{}, nil, err
 	}
+	return selected, items, nil
+}
+
+func fetchGraduateCurriculumRows(ctx context.Context, client *http.Client, selected Semester) ([]CurriculumItem, error) {
+	data, err := fetchGraduateYJS1JSON(ctx, client, ustc.YJS1ScheduleAppURL, ustc.YJS1ScheduleRowsURL, ustc.YJS1ScheduleRowsForm(selected.Code))
+	if err != nil {
+		return nil, err
+	}
 	rows, err := ustc.ParseYJS1Curriculum(data, selected.ID)
 	if err != nil {
-		return Semester{}, nil, err
+		return nil, schemaFailure(serviceYJS1, "decode curriculum", err)
 	}
 	items := make([]CurriculumItem, 0, len(rows))
 	for _, row := range rows {
 		items = append(items, CurriculumItem(row))
 	}
-	return selected, items, nil
+	return items, nil
 }
 
 func (c *Client) graduateScheduleSession(ctx context.Context) (*http.Client, []ustc.YJS1Semester, error) {
@@ -95,7 +103,7 @@ func fetchGraduateYJS1Exams(ctx context.Context, client *http.Client, semesterID
 	}
 	rows, err := ustc.ParseYJS1Exams(data)
 	if err != nil {
-		return nil, err
+		return nil, schemaFailure(serviceYJS1, "decode exams", err)
 	}
 	items := make([]ExamItem, 0, len(rows))
 	for _, row := range rows {
@@ -119,7 +127,7 @@ func fetchGraduateYJS1ScoreReport(ctx context.Context, client *http.Client) (Sco
 	}
 	info, err := ustc.ParseYJS1ScoreInfo(infoData)
 	if err != nil {
-		return ScoreReport{}, err
+		return ScoreReport{}, schemaFailure(serviceYJS1, "decode score information", err)
 	}
 	profileData, err := fetchGraduateYJS1JSON(ctx, client, ustc.YJS1ScoreAppURL, ustc.YJS1ScoreProfileURL, nil)
 	if err != nil {
@@ -127,7 +135,7 @@ func fetchGraduateYJS1ScoreReport(ctx context.Context, client *http.Client) (Sco
 	}
 	profile, err := ustc.ParseYJS1ScoreProfile(profileData)
 	if err != nil {
-		return ScoreReport{}, err
+		return ScoreReport{}, schemaFailure(serviceYJS1, "decode score profile", err)
 	}
 	data, err := fetchGraduateYJS1JSON(ctx, client, ustc.YJS1ScoreAppURL, ustc.YJS1ScoreRowsURL, ustc.YJS1ScoreRowsForm())
 	if err != nil {
@@ -135,7 +143,7 @@ func fetchGraduateYJS1ScoreReport(ctx context.Context, client *http.Client) (Sco
 	}
 	parsed, err := ustc.ParseYJS1Scores(data, info, profile)
 	if err != nil {
-		return ScoreReport{}, err
+		return ScoreReport{}, schemaFailure(serviceYJS1, "decode score list", err)
 	}
 	report := ScoreReport{Summary: parsed.Summary, Items: make([]ScoreItem, 0, len(parsed.Items))}
 	for _, item := range parsed.Items {
@@ -171,7 +179,7 @@ func fetchGraduateYJS1Homework(ctx context.Context, client *http.Client) ([]Home
 	}
 	rows, err := ustc.ParseYJS1Homework(data, time.Now(), time.Local)
 	if err != nil {
-		return nil, err
+		return nil, schemaFailure(serviceYJS1, "decode homework", err)
 	}
 	items := make([]HomeworkItem, 0, len(rows))
 	for _, row := range rows {
@@ -188,7 +196,11 @@ func fetchGraduateYJS1Terms(ctx context.Context, client *http.Client, appPageURL
 	if err != nil {
 		return nil, err
 	}
-	return ustc.ParseYJS1Terms(data)
+	terms, err := ustc.ParseYJS1Terms(data)
+	if err != nil {
+		return nil, schemaFailure(serviceYJS1, "decode semesters", err)
+	}
+	return terms, nil
 }
 
 func fetchGraduateYJS1JSON(ctx context.Context, client *http.Client, appPageURL, rawURL string, form url.Values) (json.RawMessage, error) {
@@ -215,7 +227,7 @@ func postGraduateYJS1FormJSON(ctx context.Context, client *http.Client, appPageU
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, rawURL, strings.NewReader(body))
 	if err != nil {
-		return err
+		return requestFailure(ctx, serviceYJS1, "build data request", err)
 	}
 	req.Header.Set("Accept", "application/json, text/javascript, */*; q=0.01")
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
@@ -226,40 +238,47 @@ func postGraduateYJS1FormJSON(ctx context.Context, client *http.Client, appPageU
 
 	res, err := client.Do(req)
 	if err != nil {
-		return err
+		return requestFailure(ctx, serviceYJS1, "fetch data", err)
 	}
 	defer func() { _ = res.Body.Close() }()
 
-	if res.StatusCode < http.StatusOK || res.StatusCode >= http.StatusMultipleChoices {
-		return responseError(res)
+	if err := schoolResponseError(res, serviceYJS1); err != nil {
+		return err
 	}
-	return json.NewDecoder(res.Body).Decode(dest)
+	if err := json.NewDecoder(res.Body).Decode(dest); err != nil {
+		return schemaFailure(serviceYJS1, "decode data", err)
+	}
+	return nil
 }
 
 func fetchGraduateYJS1UserID(ctx context.Context, client *http.Client, appPageURL string) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, appPageURL, nil)
 	if err != nil {
-		return "", err
+		return "", requestFailure(ctx, serviceYJS1, "build homework page request", err)
 	}
 	req.Header.Set("Referer", appPageURL)
 	req.Header.Set("User-Agent", schoolUserAgent)
 
 	res, err := client.Do(req)
 	if err != nil {
-		return "", err
+		return "", requestFailure(ctx, serviceYJS1, "fetch homework page", err)
 	}
 	defer func() { _ = res.Body.Close() }()
 
-	if res.StatusCode < http.StatusOK || res.StatusCode >= http.StatusMultipleChoices {
-		return "", responseError(res)
+	if err := schoolResponseError(res, serviceYJS1); err != nil {
+		return "", err
 	}
 
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		return "", err
+		return "", requestFailure(ctx, serviceYJS1, "read homework page", err)
 	}
 
-	return ustc.ParseYJS1UserID(body, appPageURL)
+	id, err := ustc.ParseYJS1UserID(body, appPageURL)
+	if err != nil {
+		return "", schemaFailure(serviceYJS1, "decode homework page", err)
+	}
+	return id, nil
 }
 
 func pickGraduateYJS1Term(terms []ustc.YJS1Semester, semesterID int) (Semester, error) {

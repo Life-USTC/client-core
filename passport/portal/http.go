@@ -28,12 +28,45 @@ func Authenticate(ctx context.Context, client *http.Client, token, identity stri
 	if err != nil {
 		return err
 	}
-	entry, err := EntryURL(token)
+	initial, err := startSession(ctx, client, token)
 	if err != nil {
 		return err
 	}
+	s, user := initial.session, initial.principal
+	selected, err := Select(initial.identities, category)
+	if err != nil {
+		return at("identity selection", err)
+	}
+	if !Matches(user, selected) {
+		if err = s.switchIdentity(ctx, selected); err != nil {
+			return at("identity switch", err)
+		}
+	}
+	user, err = s.user(ctx)
+	if err != nil {
+		return at("verify user", err)
+	}
+	if !s.hasTGC() || !Matches(user, selected) {
+		return at("verify identity", ErrSwitch)
+	}
+	return nil
+}
+
+type initialSession struct {
+	session    session
+	principal  User
+	identities json.RawMessage
+}
+
+// startSession reads the current principal and linked identities without
+// selecting a different identity.
+func startSession(ctx context.Context, client *http.Client, token string) (initialSession, error) {
+	entry, err := EntryURL(token)
+	if err != nil {
+		return initialSession{}, err
+	}
 	if client == nil || client.Jar == nil {
-		return ErrTransport
+		return initialSession{}, ErrTransport
 	}
 	c := *client
 	jar := &loginJar{CookieJar: client.Jar}
@@ -52,36 +85,20 @@ func Authenticate(ctx context.Context, client *http.Client, token, identity stri
 	}
 	s := session{&c}
 	if _, _, err = s.request(ctx, "GET", entry, nil, nil); err != nil {
-		return at("bootstrap", err)
+		return initialSession{}, at("bootstrap", err)
 	}
 	user, err := s.user(ctx)
 	if err != nil {
-		return at("bootstrap user", err)
+		return initialSession{}, at("bootstrap user", err)
 	}
 	if !s.hasTGC() {
-		return at("bootstrap cookie", ErrSession)
+		return initialSession{}, at("bootstrap cookie", ErrSession)
 	}
 	body, _, err := s.request(ctx, "GET", Origin+"/cas/api/user/identity/find/"+url.PathEscape(user.ID), nil, nil)
 	if err != nil {
-		return at("identity list", err)
+		return initialSession{}, at("identity list", err)
 	}
-	selected, err := Select(body, category)
-	if err != nil {
-		return at("identity selection", err)
-	}
-	if !Matches(user, selected) {
-		if err = s.switchIdentity(ctx, selected); err != nil {
-			return at("identity switch", err)
-		}
-	}
-	user, err = s.user(ctx)
-	if err != nil {
-		return at("verify user", err)
-	}
-	if !s.hasTGC() || !Matches(user, selected) {
-		return at("verify identity", ErrSwitch)
-	}
-	return nil
+	return initialSession{session: s, principal: user, identities: body}, nil
 }
 
 func (s session) request(ctx context.Context, method, target string, body []byte, headers http.Header) ([]byte, *url.URL, error) {
@@ -124,6 +141,9 @@ func (s session) request(ctx context.Context, method, target string, body []byte
 			kind = ErrSession
 		}
 		return nil, nil, &Failure{Kind: kind, StatusCode: resp.StatusCode}
+	}
+	if resp.Request == nil || resp.Request.URL == nil {
+		return nil, nil, ErrResponse
 	}
 	return data, resp.Request.URL, nil
 }

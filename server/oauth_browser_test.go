@@ -13,7 +13,7 @@ func TestBrowserOAuthAuthorizationWithPKCE(t *testing.T) {
 	if got := OAuthCodeChallenge(verifier); got != challenge {
 		t.Fatalf("challenge %q", got)
 	}
-	target, err := OAuthAuthorizationURL("https://example.test/mount?unused=1", "ios", "app://auth/callback",
+	target, err := OAuthAuthorizationURL("https://example.test/mount?unused=1", "client-1", "app://auth/callback",
 		"state", challenge, "openid profile")
 	if err != nil {
 		t.Fatal(err)

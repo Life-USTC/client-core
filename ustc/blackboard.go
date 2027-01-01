@@ -17,14 +17,14 @@ const (
 	BlackboardCalendarsURL    = "https://www.bb.ustc.edu.cn/webapps/calendar/calendarData/calendars?mode=personal&course_id="
 	BlackboardCoursesURL      = "https://www.bb.ustc.edu.cn/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1"
 
-	// BlackboardSelectedCalendarEventsURL retains the existing iOS request,
-	// including its repeated query fragment. It does not select CLI calendars.
-	BlackboardSelectedCalendarEventsURL = "https://www.bb.ustc.edu.cn/webapps/calendar/calendarData/selectedCalendarEvents?start=&end=&course_id=&mode=personal?start=&end=&course_id=&mode=personal"
+	// BlackboardSelectedCalendarEventsURL reads events for the current personal calendar selection.
+	BlackboardSelectedCalendarEventsURL = "https://www.bb.ustc.edu.cn/webapps/calendar/calendarData/selectedCalendarEvents?start=&end=&course_id=&mode=personal"
 
 	BlackboardCalendarIDsPerRequestMax = 1800
 )
 
-// BlackboardCalendarEventsURL preserves the CLI's complete calendar window.
+// BlackboardCalendarEventsURL requests the supplied calendars from the Unix
+// epoch to the start of 2100.
 func BlackboardCalendarEventsURL(calendarIDs []string) string {
 	return "https://www.bb.ustc.edu.cn/webapps/calendar/calendarData/events?start=0&end=4102444800000&course_id=&calendarIds=" + strings.Join(calendarIDs, ",")
 }
@@ -34,7 +34,7 @@ func BlackboardGradesURL(courseID string) string {
 }
 
 // ParseBlackboardCalendarIDs removes personal/institution calendars and returns
-// sorted unique identifiers, preserving the CLI calendar-list response profile.
+// sorted unique identifiers for course calendars.
 func ParseBlackboardCalendarIDs(data []byte) ([]string, error) {
 	var payload struct {
 		Calendars []struct {
@@ -55,7 +55,7 @@ func ParseBlackboardCalendarIDs(data []byte) ([]string, error) {
 }
 
 // BlackboardCalendarEvent contains the fields read from the explicit-calendar
-// events endpoint. Start and End remain unmodified strings for the CLI adapter.
+// events endpoint. Start and End retain their original date strings.
 type BlackboardCalendarEvent struct {
 	ID           string `json:"id"`
 	CalendarID   string `json:"calendarId"`
@@ -75,17 +75,16 @@ func ParseBlackboardCalendarEvents(data []byte) ([]BlackboardCalendarEvent, erro
 	return events, nil
 }
 
-// BlackboardSelectedCalendarEvent contains only the existing iOS homework
-// projection. The native adapter converts EndDate with its DateFormatter.
+// BlackboardSelectedCalendarEvent contains the title, localized calendar name
+// and raw end date from the selected-calendar response.
 type BlackboardSelectedCalendarEvent struct {
 	Title      string `json:"title"`
 	CourseName string `json:"courseName"`
 	EndDate    string `json:"endDate"`
 }
 
-// ParseBlackboardSelectedCalendarEvents preserves the iOS helper's arrayValue
-// and stringValue behavior. It retains order, duplicates and raw dates, and does
-// not substitute fields from the CLI event profile or infer completion status.
+// ParseBlackboardSelectedCalendarEvents preserves the source order, duplicates
+// and raw dates. Missing scalar fields become empty strings.
 func ParseBlackboardSelectedCalendarEvents(data []byte) ([]BlackboardSelectedCalendarEvent, error) {
 	value, err := decodeScalarJSON(data)
 	if err != nil {
@@ -130,8 +129,8 @@ func ParseBlackboardCourseIDs(reader io.Reader) (map[string]string, error) {
 	return out, nil
 }
 
-// ParseBlackboardGradeStatuses retains the activity-status precedence and item
-// ID projection used by the CLI. An unreadable document retains its nil result.
+// ParseBlackboardGradeStatuses prefers the activity type to the grade status
+// and returns statuses keyed by calendar item ID.
 func ParseBlackboardGradeStatuses(reader io.Reader) map[string]string {
 	doc, err := goquery.NewDocumentFromReader(reader)
 	if err != nil {
@@ -176,8 +175,7 @@ func SplitBlackboardCalendarID(calendarID string) (lessonCode, semesterCode stri
 	}
 }
 
-// BatchBlackboardCalendarIDs retains the CLI's comma-separated query budget.
-// Network execution and per-course grade request caching remain in its adapter.
+// BatchBlackboardCalendarIDs groups IDs using the length of each comma-separated list.
 func BatchBlackboardCalendarIDs(calendarIDs []string, maxQueryLength int) [][]string {
 	if len(calendarIDs) == 0 {
 		return nil

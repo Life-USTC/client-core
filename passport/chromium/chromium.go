@@ -193,7 +193,7 @@ func (s settings) isService(u *url.URL, expectedHost string) bool {
 }
 
 // JW and Catalog may still be handing the browser back to CAS after reaching
-// the service origin. Use the login paths observed by the static collector.
+// the service origin. Keep these intermediate routes in the sign-in flow.
 func serviceLoginPath(host, path string) bool {
 	switch strings.ToLower(host) {
 	case "jw.ustc.edu.cn":

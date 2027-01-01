@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Life-USTC/client-core/ustc"
 )
 
 const (
@@ -22,6 +24,33 @@ const (
 	casTestLoginHTML     = `<div id="login-croypto">MDEyMzQ1Njc4OWFiY2RlZg==</div><div id="login-page-flowkey">flow-1</div>`
 	casTestASCIIForm     = "_eventId=submit&croypto=MDEyMzQ1Njc4OWFiY2RlZg%3D%3D&execution=flow-1&geolocation=&password=c7K9hoi6vxbILr1diHv57A%3D%3D&type=UsernamePassword&username=test-user"
 )
+
+func TestBlackboardLoginPageOnlyValidWhileEnteringProxy(t *testing.T) {
+	for _, tc := range []struct {
+		login, final string
+		status       int
+		want         error
+	}{
+		{casTestNginxLogin, "https://www.bb.ustc.edu.cn/webapps/login/", 200, nil},
+		{casTestNginxLogin, "https://www.bb.ustc.edu.cn/nginx_auth/login.php", 200, nil},
+		{casTestBBLogin, "https://www.bb.ustc.edu.cn/nginx_auth/login.php", 200, ErrSessionExpired},
+		{casTestNginxLogin, "https://www.bb.ustc.edu.cn/webapps/login/", 403, ErrPermissionDenied},
+		{casTestNginxLogin, "https://id.ustc.edu.cn/cas/login", 200, ErrSessionExpired},
+		{casTestBBLogin, "https://www.bb.ustc.edu.cn/webapps/login/", 200, ErrSessionExpired},
+		{casTestBBLogin, casTestCalendar, 200, nil},
+	} {
+		r, err := http.NewRequestWithContext(t.Context(), http.MethodGet, tc.final, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res := importParserResponse(r, tc.status, "")
+		err = loginResponseError(res, serviceBlackboard, LoginTarget{LoginURL: tc.login})
+		_ = res.Body.Close()
+		if !errors.Is(err, tc.want) {
+			t.Fatalf("status %d for %s: got %v, want %v", tc.status, tc.final, err, tc.want)
+		}
+	}
+}
 
 type casRequestFixture struct {
 	method, url, body, wantBody, location string
@@ -185,10 +214,7 @@ func TestCASAuthenticationKeepsCredentialRedirectsOnFormOrigin(t *testing.T) {
 				}
 				return
 			}
-			want := fmt.Sprintf("submit login form returned %d %s", tc.status, http.StatusText(tc.status))
-			if err == nil || err.Error() != want {
-				t.Fatalf("login error = %v, want %q", err, want)
-			}
+			assertSchoolFailure(t, err, ErrSchemaChanged, serviceCAS, tc.status, tc.location)
 		})
 	}
 }
@@ -207,9 +233,7 @@ func TestCASAuthenticationRetainsHTTPRedirectPolicy(t *testing.T) {
 		}
 		client := &http.Client{Transport: casFixtureTransport(t, fixtures)}
 		err := authenticateClient(context.Background(), client, credentials, target)
-		if err == nil || !strings.HasSuffix(err.Error(), ": stopped after 10 redirects") {
-			t.Fatalf("login error = %v, want default redirect limit", err)
-		}
+		assertSchoolFailure(t, err, ErrTransport, serviceCAS, 0, casTestPageURL)
 	})
 	t.Run("caller redirect policy", func(t *testing.T) {
 		denied := errors.New("caller blocked redirect")
@@ -249,29 +273,33 @@ func TestCASAuthenticationProtocolAndHTTPFailuresStopRequests(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
 		requests []casRequestFixture
-		want     string
+		want     error
+		service  string
+		status   int
 		cause    error
 	}{
-		{"open network", []casRequestFixture{{url: casTestPageURL, networkError: networkError}}, fmt.Sprintf("open login page: Get %q: disconnected", casTestPageURL), networkError},
-		{"open status", []casRequestFixture{{url: casTestPageURL, status: 502, body: " unavailable "}}, "GET " + casTestPageURL + " returned 502 Bad Gateway: unavailable", nil},
-		{"open read", []casRequestFixture{{url: casTestPageURL, readError: readError}}, "read login page: short read", readError},
-		{"missing fields", []casRequestFixture{{url: casTestPageURL, body: "Login"}}, "parse login page " + casTestPageURL + ": missing auth fields", nil},
-		{"invalid base64 key", []casRequestFixture{{url: casTestPageURL, body: strings.Replace(casTestLoginHTML, "MDEyMzQ1Njc4OWFiY2RlZg==", "!", 1)}}, "encrypt CAS password: illegal base64 data at input byte 0", nil},
-		{"invalid AES key", []casRequestFixture{{url: casTestPageURL, body: strings.Replace(casTestLoginHTML, "MDEyMzQ1Njc4OWFiY2RlZg==", "c2hvcnQ=", 1)}}, "encrypt CAS password: crypto/aes: invalid key size 5", nil},
-		{"submit network", login(casRequestFixture{networkError: networkError}), fmt.Sprintf("submit login form: Post %q: disconnected", casTestPageURL), networkError},
-		{"submit read precedes status", login(casRequestFixture{status: 503, readError: readError}), "read login response: short read", readError},
-		{"submit status precedes page error", login(casRequestFixture{status: 503, body: "DYNAMIC PASSWORD"}), "submit login form returned 503 Service Unavailable", nil},
-		{"OTP precedes selector error", login(casRequestFixture{body: `<div class="error">failed</div>DYNAMIC PASSWORD`}), "school login requires an OTP challenge that the HTTP client could not complete", nil},
-		{"selector priority and whitespace", login(casRequestFixture{body: `<div class="message">later</div><div class="alert-error">middle</div><div class="ant-form-item-explain-error"> Wrong <b>password</b> </div>`}), "school login failed: Wrong password", nil},
-		{"unexpected host", login(casRequestFixture{body: "Login"}), "school login did not reach jw.ustc.edu.cn; ended at id.ustc.edu.cn", nil},
+		{"open network", []casRequestFixture{{url: casTestPageURL, networkError: networkError}}, ErrTransport, serviceCAS, 0, networkError},
+		{"open status", []casRequestFixture{{url: casTestPageURL, status: 502, body: "private-response"}}, ErrUpstreamUnavailable, serviceCAS, 502, nil},
+		{"open read", []casRequestFixture{{url: casTestPageURL, readError: readError}}, ErrTransport, serviceCAS, 0, readError},
+		{"missing fields", []casRequestFixture{{url: casTestPageURL, body: "Login"}}, ErrSchemaChanged, serviceCAS, 0, nil},
+		{"invalid base64 key", []casRequestFixture{{url: casTestPageURL, body: strings.Replace(casTestLoginHTML, "MDEyMzQ1Njc4OWFiY2RlZg==", "!", 1)}}, ErrSchemaChanged, serviceCAS, 0, nil},
+		{"invalid AES key", []casRequestFixture{{url: casTestPageURL, body: strings.Replace(casTestLoginHTML, "MDEyMzQ1Njc4OWFiY2RlZg==", "c2hvcnQ=", 1)}}, ErrSchemaChanged, serviceCAS, 0, nil},
+		{"submit network", login(casRequestFixture{networkError: networkError}), ErrTransport, serviceCAS, 0, networkError},
+		{"submit read precedes status", login(casRequestFixture{status: 503, readError: readError}), ErrTransport, serviceCAS, 0, readError},
+		{"submit status precedes page error", login(casRequestFixture{status: 503, body: "DYNAMIC PASSWORD"}), ErrUpstreamUnavailable, serviceCAS, 503, nil},
+		{"OTP precedes selector error", login(casRequestFixture{body: "<div class=error>failed</div>DYNAMIC PASSWORD"}), ustc.ErrCASOTPRequired, "", 0, nil},
+		{"selector priority and whitespace", login(casRequestFixture{body: "<div class=message>later</div><div class=alert-error>middle</div><div class=ant-form-item-explain-error> Wrong <b>password</b> private-response</div>"}), ErrPermissionDenied, serviceJW, 0, nil},
+		{"unexpected host", login(casRequestFixture{body: "Login"}), ErrPermissionDenied, serviceJW, 0, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			client := &http.Client{Transport: casFixtureTransport(t, tc.requests)}
 			err := authenticateClient(context.Background(), client, Credentials{Username: "test-user", Password: "test-password"}, LoginTarget{
 				LoginURL: casTestPageURL, ExpectedHost: "jw.ustc.edu.cn", PostLoginURLs: []string{"https://jw.ustc.edu.cn/home"},
 			})
-			if err == nil || err.Error() != tc.want {
-				t.Fatalf("login error = %v, want %q", err, tc.want)
+			if tc.service != "" {
+				assertSchoolFailure(t, err, tc.want, tc.service, tc.status, casTestPageURL, "private-response")
+			} else if !errors.Is(err, tc.want) {
+				t.Fatalf("login error = %v, want %v", err, tc.want)
 			}
 			if tc.cause != nil && !errors.Is(err, tc.cause) {
 				t.Fatalf("login error lost cause: %v", err)
@@ -290,25 +318,22 @@ func TestCASAuthenticationPrimingStopsAtFirstFailure(t *testing.T) {
 			t.Run(fmt.Sprintf("prime%d/%s", stage+1, kind), func(t *testing.T) {
 				fixtures := casAlreadyAuthenticatedRequests(casTestPageURL, homeURL, homeURL, courseURL)[:3+stage]
 				failed := &fixtures[len(fixtures)-1]
-				var want string
+				want := ErrTransport
+				status := 0
 				switch kind {
 				case "network":
 					failed.networkError = networkError
-					want = fmt.Sprintf("prime authenticated session with %s: Get %q: disconnected", failed.url, failed.url)
 				case "status":
-					failed.status, failed.body = 503, " unavailable "
-					want = "GET " + failed.url + " returned 503 Service Unavailable: unavailable"
+					failed.status, failed.body = 503, "private-response"
+					want, status = ErrUpstreamUnavailable, 503
 				case "read":
 					failed.readError = readError
-					want = "read " + failed.url + ": short read"
 				}
 				client := &http.Client{Transport: casFixtureTransport(t, fixtures)}
 				err := authenticateClient(context.Background(), client, Credentials{}, LoginTarget{
 					LoginURL: casTestPageURL, ExpectedHost: "jw.ustc.edu.cn", PostLoginURLs: []string{homeURL, courseURL},
 				})
-				if err == nil || err.Error() != want {
-					t.Fatalf("priming error = %v, want %q", err, want)
-				}
+				assertSchoolFailure(t, err, want, serviceJW, status, failed.url, "private-response")
 			})
 		}
 	}
@@ -318,9 +343,10 @@ func TestCASClientRetainsRetryAndCancellationPolicy(t *testing.T) {
 	transport := casFixtureTransport(t, []casRequestFixture{{url: casTestJWLogin}, {url: casTestJWLogin}, {url: casTestJWLogin}})
 	school := NewClientWithOptions(Credentials{}, ProgramUndergraduate, Options{Transport: transport})
 	client, err := school.newJWClient(context.Background())
-	if client != nil || err == nil || err.Error() != "parse login page "+casTestJWLogin+": missing auth fields" {
-		t.Fatalf("retry result = %v, %v", client, err)
+	if client != nil {
+		t.Fatal("retry returned a session")
 	}
+	assertSchoolFailure(t, err, ErrSchemaChanged, serviceCAS, 0, casTestJWLogin)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	client, err = school.newJWClient(ctx)

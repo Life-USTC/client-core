@@ -94,7 +94,7 @@
       "loginURL": null
     },
     {
-      "name": "invalid-foundation-url-candidate",
+      "name": "malformed-url-target",
       "response": "<a href=\"https://[broken\">Broken</a>",
       "loginTarget": null,
       "finalTarget": "https://[broken",

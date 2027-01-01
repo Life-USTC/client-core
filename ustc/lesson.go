@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// Lesson retains the JW/catalog fields needed by the existing curriculum adapter.
+// Lesson is a teaching section from JW or the teaching catalog.
 type Lesson struct {
 	ID                      int                 `json:"id"`
 	Code                    string              `json:"code"`
@@ -38,7 +38,7 @@ type Course struct {
 }
 
 // LocalizedText accepts a plain string or a cn/en object. A nonempty Chinese
-// value takes priority over English, matching the existing CLI adapter.
+// value takes priority over English.
 type LocalizedText struct {
 	Value string
 }

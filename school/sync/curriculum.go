@@ -3,6 +3,7 @@ package schoolsync
 import (
 	"context"
 	"fmt"
+	"iter"
 	"slices"
 
 	"github.com/Life-USTC/client-core/school"
@@ -135,37 +136,16 @@ type Curriculum struct {
 }
 
 func (s *Synchronizer) fetchAllCurricula(ctx context.Context, source Source) ([]Curriculum, []map[string]any, error) {
-	var semesters []school.Semester
-	if err := s.withStep(fmt.Sprintf("%s fetch semesters", source.Program), func() error {
-		var err error
-		semesters, err = source.Client.FetchSemesters(ctx)
-		return err
-	}); err != nil {
-		return nil, nil, err
-	}
-	s.debug("%s semesters=%d", source.Program, len(semesters))
-
+	defer s.step(fmt.Sprintf("%s fetch curricula", source.Program))()
 	var curricula []Curriculum
 	var skipped []map[string]any
-	seen := map[int]struct{}{}
-	for _, semester := range semesters {
-		if _, ok := seen[semester.ID]; ok {
-			continue
-		}
-		seen[semester.ID] = struct{}{}
-
-		var selected school.Semester
-		var items []school.CurriculumItem
-		stepName := fmt.Sprintf("%s fetch curriculum semester=%d", source.Program, semester.ID)
-		if err := s.withStep(stepName, func() error {
-			var err error
-			selected, items, err = source.Client.FetchCurriculum(ctx, semester.ID)
-			return err
-		}); err != nil {
-			if school.IsNoLessonData(err) {
+	for result, err := range s.curricula(ctx, source) {
+		selected, items := result.Semester, result.Items
+		if err != nil {
+			if school.IsNoLessonData(err) && selected.ID != 0 {
 				skipped = append(skipped, map[string]any{
 					"program":  source.Program,
-					"semester": semester,
+					"semester": selected,
 					"reason":   err.Error(),
 				})
 				continue
@@ -188,6 +168,52 @@ func (s *Synchronizer) fetchAllCurricula(ctx context.Context, source Source) ([]
 		})
 	}
 	return curricula, skipped, nil
+}
+
+// A caller may supply its own Reader. Use a batched iterator when available
+// while keeping the existing one-semester contract for other Readers.
+func (s *Synchronizer) curricula(ctx context.Context, source Source) iter.Seq2[school.Curriculum, error] {
+	if reader, ok := source.Client.(interface {
+		Curricula(context.Context) iter.Seq2[school.Curriculum, error]
+	}); ok {
+		return reader.Curricula(ctx)
+	}
+	return func(yield func(school.Curriculum, error) bool) {
+		var semesters []school.Semester
+		if err := s.withStep(fmt.Sprintf("%s fetch semesters", source.Program), func() error {
+			var err error
+			semesters, err = source.Client.FetchSemesters(ctx)
+			return err
+		}); err != nil {
+			yield(school.Curriculum{}, err)
+			return
+		}
+		s.debug("%s semesters=%d", source.Program, len(semesters))
+		seen := make(map[int]struct{}, len(semesters))
+		for _, semester := range semesters {
+			if err := ctx.Err(); err != nil {
+				yield(school.Curriculum{Semester: semester}, err)
+				return
+			}
+			if _, exists := seen[semester.ID]; exists {
+				continue
+			}
+			seen[semester.ID] = struct{}{}
+
+			var result school.Curriculum
+			err := s.withStep(fmt.Sprintf("%s fetch curriculum semester=%d", source.Program, semester.ID), func() error {
+				var err error
+				result.Semester, result.Items, err = source.Client.FetchCurriculum(ctx, semester.ID)
+				return err
+			})
+			if err != nil {
+				result.Semester = semester
+			}
+			if !yield(result, err) || (err != nil && !school.IsNoLessonData(err)) {
+				return
+			}
+		}
+	}
 }
 
 func newMatchSectionCodesBody(codes []string, semesterID string) openapi.MatchSectionCodesJSONRequestBody {

@@ -1,11 +1,11 @@
 # Undergraduate catalog and score metadata
 
-This extraction completes the remaining CLI catalog protocol slice of core #19
-under Task #12. It adds no iOS catalog capability or mobile bindings.
+Core #19 under Task #12 extracted the catalog and score metadata protocols into
+`ustc`.
 
-`CatalogSemestersURL` and `CatalogLessonsURL(semesterID, page, pageSize)` retain
-the existing paths. The CLI continues to request 500 rows per page, starting at
-page 1. Existing `ScoreSemestersURL` and `ScoreTypesURL` remain unchanged.
+`CatalogSemestersURL` and `CatalogLessonsURL(semesterID, page, pageSize)` construct the
+catalog requests. The school client starts at page 1 and requests 500 rows per
+page. JW score metadata uses `ScoreSemestersURL` and `ScoreTypesURL`.
 
 `ParseUndergraduateSemesters` handles the exact seven-field array consumed by
 both catalog semester listing and JW score metadata. `ParseScoreSheetTypes`
@@ -17,17 +17,14 @@ arrays. Neither chooses a semester, display name or transcript type.
 `{rows,totalPage}` object, using strict whole-document JSON decoding for both
 attempts. It reuses the existing `Lesson` fields and localized-text decoding.
 The `Direct` flag also covers JSON null, which succeeds as a nil direct array.
-The CLI preserves its existing behavior: a direct response returns immediately
-and replaces any previously accumulated pages; a page appends rows, stopping
-when totalPage is zero or the requested page reaches it. The parser neither
-merges pages nor changes that policy.
+The school client returns a direct response immediately, replacing accumulated
+pages. It appends rows from page envelopes until `totalPage` is zero or the
+requested page reaches it. Page decoding and accumulation are separate.
 
-Authentication, HTTP headers/status/body handling, error prefixes, catalog-to-JW
-fallback and curriculum/semester selection remain in CLI. Parser errors preserve
-their JSON error types; the native adapter supplies endpoint context.
+Callers choose the semester and transcript type. Request execution owns HTTP
+headers, status handling and catalog-to-JW fallback. The parser preserves JSON
+error types so the caller can supply endpoint context.
 
-`ustc/testdata/catalog_cases.json` contains synthetic fixtures derived from the
-current CLI code. Tests cover both lesson shapes, nil/empty/order/duplicates,
-strict versus first-value framing, typed fields and exact URL construction.
-Acceptance also requires the real CLI consumer and its request-chain tests to
-use the released Go module; source tests alone do not complete Task #12.
+`ustc/testdata/catalog_cases.json` contains synthetic fixtures for both lesson
+shapes, nil and empty results, order, duplicates, JSON framing, field types and
+URL construction.

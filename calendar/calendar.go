@@ -4,7 +4,7 @@ package calendar
 import (
 	"fmt"
 	"time"
-	_ "time/tzdata" // Apple builds must not depend on host zoneinfo files.
+	_ "time/tzdata" // Keep Shanghai calendar rules available without host zoneinfo files.
 )
 
 type Period string

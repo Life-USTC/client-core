@@ -1,5 +1,5 @@
 {
-  "selectedEventsURL": "https://www.bb.ustc.edu.cn/webapps/calendar/calendarData/selectedCalendarEvents?start=&end=&course_id=&mode=personal?start=&end=&course_id=&mode=personal",
+  "selectedEventsURL": "https://www.bb.ustc.edu.cn/webapps/calendar/calendarData/selectedCalendarEvents?start=&end=&course_id=&mode=personal",
   "pageURL": "https://www.bb.ustc.edu.cn/webapps/calendar/viewPersonal",
   "calendarsURL": "https://www.bb.ustc.edu.cn/webapps/calendar/calendarData/calendars?mode=personal&course_id=",
   "coursesURL": "https://www.bb.ustc.edu.cn/webapps/portal/execute/tabs/tabAction?tab_tab_group_id=_1_1",
@@ -72,7 +72,7 @@
   ],
   "calendarEvents": [
     {
-      "name": "all-cli-fields-preserved",
+      "name": "all-event-fields-preserved",
       "response": "[{\"id\":\"evt-1\",\"calendarId\":\"MATH3011.01.2023FA\",\"itemSourceId\":\"_77235_1\",\"title\":\" Homework 1 \",\"start\":\"2026-03-01T00:00:00Z\",\"end\":\"2026-03-15T23:59:59Z\",\"eventType\":\"Assignment\",\"calendarName\":\" Linear Algebra \",\"endDate\":\"ignored\",\"calendarNameLocalizable\":{\"rawValue\":\"ignored\"}}]",
       "events": [
         {
@@ -103,7 +103,7 @@
       ]
     },
     {
-      "name": "selected-profile-does-not-fill-cli-fields",
+      "name": "selected-profile-does-not-fill-event-fields",
       "response": "[{\"endDate\":\"2026-03-15T00:00:00.000Z\",\"calendarNameLocalizable\":{\"rawValue\":\"Math\"}}]",
       "events": [
         {}
@@ -153,11 +153,11 @@
       ]
     },
     {
-      "name": "cli-profile-fields-are-not-fallbacks",
-      "response": "[{\"title\":\"CLI event\",\"start\":\"start\",\"end\":\"2026-03-15T00:00:00Z\",\"calendarName\":\"Math\"}]",
+      "name": "event-fields-are-not-fallbacks",
+      "response": "[{\"title\":\"Calendar event\",\"start\":\"start\",\"end\":\"2026-03-15T00:00:00Z\",\"calendarName\":\"Math\"}]",
       "events": [
         {
-          "title": "CLI event",
+          "title": "Calendar event",
           "courseName": "",
           "endDate": ""
         }

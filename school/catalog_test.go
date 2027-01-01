@@ -27,7 +27,7 @@ func TestCatalogSemesterRequestAndMetadataProjection(t *testing.T) {
 		}
 		return importParserResponse(r, http.StatusOK, body), nil
 	})}
-	got, err := fetchCatalogSemesters(context.Background(), client, func() (*http.Client, error) { t.Fatal("unexpected JW fallback"); return nil, nil })
+	got, err := fetchCatalogSemesters(context.Background(), client)
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("semesters = %#v, %v; want %#v", got, err, want)
 	}
@@ -50,14 +50,15 @@ func TestCatalogSemesterFallbackRemainsLazy(t *testing.T) {
 		status    int
 		body      string
 		authError bool
-		wantError string
+		wantError error
 		wantCalls int
 	}{
 		{name: "success", status: 200, body: `[]`, wantCalls: 1},
-		{name: "invalid JSON is not a fallback", status: 200, body: `!`, wantError: "decode semesters:", wantCalls: 1},
-		{name: "wrong shape is not a fallback", status: 200, body: `{}`, wantError: "decode semesters:", wantCalls: 1},
+		{name: "invalid JSON is not a fallback", status: 200, body: `!`, wantError: ErrSchemaChanged, wantCalls: 1},
+		{name: "wrong shape is not a fallback", status: 200, body: `{}`, wantError: ErrSchemaChanged, wantCalls: 1},
 		{name: "HTTP fallback", status: 403, body: "catalog denied", wantCalls: 2},
-		{name: "fallback login failure retains catalog error", status: 403, body: "catalog denied", authError: true, wantError: "GET " + catalogTestSemestersURL + " returned 403 Forbidden: catalog denied", wantCalls: 1},
+		{name: "rate limit is not a fallback", status: 429, body: "too many requests", wantError: ErrRateLimited, wantCalls: 1},
+		{name: "fallback login failure retains catalog error", status: 403, body: "catalog denied", authError: true, wantError: ErrPermissionDenied, wantCalls: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var requests []string
@@ -73,21 +74,31 @@ func TestCatalogSemesterFallbackRemainsLazy(t *testing.T) {
 			})
 			client := &http.Client{Transport: transport}
 			factories := 0
-			items, err := fetchCatalogSemesters(context.Background(), client, func() (*http.Client, error) {
-				factories++
-				if len(requests) != 1 {
-					t.Fatalf("fallback invoked before catalog request: %v", requests)
-				}
-				if tc.authError {
-					return nil, errors.New("login failed")
-				}
-				return client, nil
+			school := NewClientWithOptions(Credentials{}, ProgramUndergraduate, Options{
+				Authenticator: func(_ context.Context, _ Credentials, targets []LoginTarget) (*http.Client, error) {
+					if targets[0].ExpectedHost == "catalog.ustc.edu.cn" {
+						return client, nil
+					}
+					factories++
+					if targets[0].ExpectedHost != "jw.ustc.edu.cn" || len(requests) != 1 {
+						t.Fatalf("unexpected fallback target or requests: %v, %v", targets, requests)
+					}
+					if tc.authError {
+						return nil, errors.New("login failed")
+					}
+					return client, nil
+				},
 			})
-			if len(requests) != tc.wantCalls || (tc.status >= 300 && factories != 1) || (tc.status < 300 && factories != 0) {
+			items, err := school.FetchSemesters(t.Context())
+			wantFactories := 0
+			if tc.status == http.StatusForbidden {
+				wantFactories = 1
+			}
+			if len(requests) != tc.wantCalls || factories != wantFactories {
 				t.Fatalf("fallback requests=%v factories=%d", requests, factories)
 			}
-			if tc.wantError != "" {
-				if err == nil || !strings.HasPrefix(err.Error(), tc.wantError) || items != nil {
+			if tc.wantError != nil {
+				if !errors.Is(err, tc.wantError) || items != nil || strings.Contains(err.Error(), tc.body) {
 					t.Fatalf("fallback error = %#v, %v", items, err)
 				}
 			} else if err != nil {
@@ -104,7 +115,7 @@ func TestCatalogAndScoreMetadataEmptyArrays(t *testing.T) {
 	for _, body := range []string{`null`, `[]`} {
 		t.Run(body, func(t *testing.T) {
 			client := &http.Client{Transport: courseTableTransport(func(r *http.Request) (*http.Response, error) { return importParserResponse(r, 200, body), nil })}
-			catalog, err := fetchCatalogSemesters(context.Background(), client, func() (*http.Client, error) { t.Fatal("unexpected fallback"); return nil, nil })
+			catalog, err := fetchCatalogSemesters(context.Background(), client)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -190,7 +201,7 @@ func TestCatalogLessonFieldsReachCLIProjection(t *testing.T) {
 	}
 	for i, lesson := range lessons {
 		if got := lesson.toCurriculumItem(301); !reflect.DeepEqual(got, want[i]) {
-			t.Fatalf("CLI lesson = %#v, want %#v", got, want[i])
+			t.Fatalf("lesson = %#v, want %#v", got, want[i])
 		}
 	}
 	if lessons[0].Course.CN != "CN" || lessons[0].TeacherAssignmentList[0].EN != " E " || lessons[0].TeacherAssignmentList[0].Teacher.NameEn != " English " {
@@ -201,17 +212,17 @@ func TestCatalogLessonFieldsReachCLIProjection(t *testing.T) {
 func TestCatalogAndMetadataFailuresKeepContext(t *testing.T) {
 	t.Parallel()
 	for _, endpoint := range []struct {
-		name, prefix, url string
-		fetch             func(*http.Client) error
-		catalogPage       bool
+		name, service, url string
+		fetch              func(*http.Client) error
+		catalogPage        bool
 	}{
-		{"catalog semesters", "decode semesters: ", catalogTestSemestersURL, func(c *http.Client) error {
-			_, err := fetchCatalogSemesters(context.Background(), c, func() (*http.Client, error) { t.Fatal("unexpected fallback"); return nil, nil })
+		{"catalog semesters", serviceCatalog, catalogTestSemestersURL, func(c *http.Client) error {
+			_, err := fetchCatalogSemesters(context.Background(), c)
 			return err
 		}, false},
-		{"score semesters", "fetch score semesters: decode https://jw.ustc.edu.cn/for-std/grade/sheet/getSemesters: ", "https://jw.ustc.edu.cn/for-std/grade/sheet/getSemesters", func(c *http.Client) error { _, err := fetchJWScoreSemesters(context.Background(), c); return err }, false},
-		{"score types", "fetch score transcript types: decode https://jw.ustc.edu.cn/for-std/grade/sheet/getGradeSheetTypes: ", "https://jw.ustc.edu.cn/for-std/grade/sheet/getGradeSheetTypes", func(c *http.Client) error { _, err := fetchJWScoreTypes(context.Background(), c); return err }, false},
-		{"catalog page", "decode catalog lessons: ", "https://catalog.ustc.edu.cn/api/teach/lesson/list-for-teach/301?page=2&pageSize=500", func(c *http.Client) error {
+		{"score semesters", serviceJW, "https://jw.ustc.edu.cn/for-std/grade/sheet/getSemesters", func(c *http.Client) error { _, err := fetchJWScoreSemesters(context.Background(), c); return err }, false},
+		{"score types", serviceJW, "https://jw.ustc.edu.cn/for-std/grade/sheet/getGradeSheetTypes", func(c *http.Client) error { _, err := fetchJWScoreTypes(context.Background(), c); return err }, false},
+		{"catalog page", serviceCatalog, "https://catalog.ustc.edu.cn/api/teach/lesson/list-for-teach/301?page=2&pageSize=500", func(c *http.Client) error {
 			rows, err := fetchCatalogLessons(context.Background(), c, 301)
 			if err != nil && rows != nil {
 				t.Errorf("returned partial lessons on failure: %#v", rows)
@@ -258,18 +269,22 @@ func TestCatalogAndMetadataFailuresKeepContext(t *testing.T) {
 				if endpoint.catalogPage && calls != 2 {
 					t.Fatalf("page calls = %d", calls)
 				}
+				var serviceErr *Failure
+				if !errors.As(err, &serviceErr) || serviceErr.Service != endpoint.service || strings.Contains(err.Error(), endpoint.url) {
+					t.Fatalf("missing safe service context: %v", err)
+				}
 				switch failure {
 				case "network", "read":
-					if !errors.Is(err, sentinel) {
-						t.Fatalf("lost failure cause: %v", err)
+					if !errors.Is(err, sentinel) || strings.Contains(err.Error(), sentinel.Error()) {
+						t.Fatalf("lost failure cause or displayed driver details: %v", err)
 					}
 				case "syntax", "type", "trailing document":
-					if !strings.HasPrefix(err.Error(), endpoint.prefix) {
-						t.Fatalf("decode context = %v, want %s", err, endpoint.prefix)
+					if !errors.Is(err, ErrSchemaChanged) {
+						t.Fatalf("missing schema failure category: %v", err)
 					}
 				case "HTTP":
-					if err.Error() != "GET "+endpoint.url+" returned 503 Service Unavailable: unavailable" {
-						t.Fatalf("HTTP context = %v", err)
+					if !errors.Is(err, ErrUpstreamUnavailable) || serviceErr.StatusCode != 503 {
+						t.Fatalf("missing HTTP status category: %v", err)
 					}
 				}
 			})
