@@ -119,4 +119,4 @@ jobs:
             The [sync run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) verified provenance, build, race tests and vet.
             Review the generated diff, then check **Go** on the latest
             commit. A pending CI run may need approval. [Find the run before
-            starting another one](${{ github.server_url }}/${{ github.repository }}/blob/main/README.md#review-an-openapi-sync).
+            starting another one](${{ github.server_url }}/${{ github.repository }}/blob/main/docs/architecture.md#verification).

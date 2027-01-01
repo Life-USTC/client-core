@@ -20,7 +20,7 @@
 
 <a name="verification"></a>
 
-## 验证
+## 核对 OpenAPI 同步结果
 
 先确认本地服务端仓库的 `origin/main` 包含[锁定的提交](../server/openapi/provenance.json)。在 SDK 模块根目录运行以下命令，并将 `/path/to/server` 换成服务端仓库路径。
 

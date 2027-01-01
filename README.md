@@ -1,18 +1,19 @@
 # Life@USTC Core SDK
 
-在 Go 中访问 [Life@USTC](https://life-ustc.tiankaima.dev) 和中国科大校园服务。
-用 `life.NewClient` 查公共目录和个人工作台，用 `life.NewCampus` 查校方教务数据。
+用 Go 查询中国科大的课表和考试安排，读取 Life@USTC 待办。
 
-使用 Go 1.26 及以上版本安装主分支。[早期版本](https://github.com/Life-USTC/core-sdk/releases)沿用原模块路径。
+## 安装
+
+需要 Go 1.26 或更高版本。在项目根目录运行以下命令。如果从空目录开始，先执行 `go mod init example.com/semester`。
 
 ```sh
-go get github.com/Life-USTC/core-sdk@main
+go get github.com/Life-USTC/core-sdk@7632aa58e3f8
 ```
 
-在仓库根目录运行 `go run ./examples/semester` 即可[查询当前学期](examples/semester/main.go)，无需登录。
+## 查询当前学期
 
-[使用指南](docs/sdk.md) · [移动门户](docs/portal.md) · [命令行工具](https://github.com/Life-USTC/cli) · [MIT 许可证](LICENSE)
+在同一目录运行[示例程序](examples/semester/main.go)。它会调用 `client.Catalog.CurrentSemester` 并打印学期名称，无需登录。
 
-<a name="review-an-openapi-sync"></a>
-
-审阅 OpenAPI 同步时，请[核对服务端契约版本和 CI 结果](docs/architecture.md#验证)。
+```sh
+go run github.com/Life-USTC/core-sdk/examples/semester
+```
