@@ -27,6 +27,10 @@ func TestCheckBlackboardOnlyReadsCalendarIndex(t *testing.T) {
 	}{
 		{200, `{"calendars":[]}`, nil},
 		{200, `{"calendars":[{"id":"course_123"}]}`, nil},
+		{200, `{"error":"private-info"}`, school.ErrSchemaChanged},
+		{200, `{}`, school.ErrSchemaChanged},
+		{200, `null`, school.ErrSchemaChanged},
+		{200, `{"calendars":null}`, school.ErrSchemaChanged},
 		{403, "private-info", school.ErrPermissionDenied},
 		{200, "<html>private-info</html>", school.ErrSchemaChanged},
 	} {

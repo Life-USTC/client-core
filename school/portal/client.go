@@ -100,6 +100,23 @@ func requestError(ctx context.Context, err error) error {
 	return ErrTransport
 }
 
+// A temporary failure can occur at the CAS handoff or at the final service.
+// Neither is a reason to discard a session or ask the caller to sign in again.
+func transientStatus(status int) error {
+	var kind error
+	switch {
+	case status == http.StatusTooManyRequests:
+		kind = school.ErrRateLimited
+	case status == http.StatusRequestTimeout || status == http.StatusGatewayTimeout:
+		kind = context.DeadlineExceeded
+	case status >= 500 && status < 600:
+		kind = school.ErrUpstreamUnavailable
+	default:
+		return nil
+	}
+	return academicFailure{detail: &school.Failure{Service: "Portal", StatusCode: status, Kind: kind}, kind: ErrTransport}
+}
+
 // Only package-defined routes reach this transport. Never include upstream
 // errors, redirect locations, HTML sign-in pages or query strings in diagnostics.
 func (c *Client) fetch(ctx context.Context, method, host, path string, q url.Values, accept string) ([]byte, error) {
@@ -186,6 +203,9 @@ func (c *Client) fetch(ctx context.Context, method, host, path string, q url.Val
 				(strings.Contains(failure.Message, "失效") || strings.Contains(failure.Message, "过期")) {
 				return reject()
 			}
+		}
+		if err := transientStatus(resp.StatusCode); err != nil {
+			return nil, err
 		}
 		return nil, fmt.Errorf("%w: HTTP %d", ErrResponse, resp.StatusCode)
 	}

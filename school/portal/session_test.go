@@ -1,6 +1,7 @@
 package portal
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -10,8 +11,10 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	login "github.com/Life-USTC/client-core/passport/portal"
+	"github.com/Life-USTC/client-core/school"
 )
 
 const authSessionToken = "portal-fixture"
@@ -224,6 +227,91 @@ func TestAuthenticatedClientRetriesAfterSessionFailure(t *testing.T) {
 	}
 	if entries != 3 || queries != 3 || fixture.bootstraps.Load() != 3 {
 		t.Fatalf("entries = %d, queries = %d, bootstraps = %d, want 3 of each", entries, queries, fixture.bootstraps.Load())
+	}
+}
+
+func TestAuthenticatedClientUsesHTTPTimeoutForCatalogSession(t *testing.T) {
+	const timeout = 2 * time.Second
+	client, err := NewAuthenticatedClient(&http.Client{
+		Timeout: timeout,
+		Transport: authSessionTransport(func(req *http.Request) (*http.Response, error) {
+			if req.URL.Host != homeHost || req.URL.Path != "/common/direct-third-url" {
+				t.Fatal("expected Catalog to establish its own campus portal session")
+			}
+			deadline, ok := req.Context().Deadline()
+			if !ok || time.Until(deadline) > timeout {
+				t.Fatal("Catalog authentication ignored the caller's HTTP timeout")
+			}
+			return nil, context.DeadlineExceeded
+		}),
+	}, authSessionToken, "graduate")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Semesters(t.Context(), Empty{}); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("unexpected Catalog query error: %v", err)
+	}
+}
+
+func TestAuthenticatedClientKeepsBootstrapErrorCategories(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		path   string
+		status int
+		body   string
+		want   error
+		kind   error
+	}{
+		{"missing identity", "/cas/api/user/identity/find/graduate", http.StatusOK,
+			`{"code":200,"data":{"identities":[]}}`, ErrSession, login.ErrIdentity},
+		{"malformed profile", "/gate/getUser", http.StatusOK, "private-profile-body", ErrResponse, login.ErrResponse},
+		{"upstream outage", "/gate/getUser", http.StatusServiceUnavailable, "private-upstream-body", ErrTransport, login.ErrUpstream},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture := &authSessionFixture{t: t}
+			transport := authSessionTransport(func(req *http.Request) (*http.Response, error) {
+				if req.URL.Path == tc.path {
+					return authSessionResponse(req, tc.status, nil, tc.body)
+				}
+				return fixture.RoundTrip(req)
+			})
+			client, err := NewAuthenticatedClient(&http.Client{Transport: transport}, authSessionToken, "graduate")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = client.HomeSections(t.Context(), Empty{}); !errors.Is(err, tc.want) || !errors.Is(err, tc.kind) {
+				t.Fatalf("query error = %v, want %v and %v", err, tc.want, tc.kind)
+			}
+			if strings.Contains(err.Error(), authSessionToken) || strings.Contains(err.Error(), "private-") {
+				t.Fatal("query error includes request or response data")
+			}
+		})
+	}
+}
+
+func TestTransientServiceStatusDoesNotInvalidateLogin(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		want   error
+	}{
+		{http.StatusTooManyRequests, school.ErrRateLimited},
+		{http.StatusServiceUnavailable, school.ErrUpstreamUnavailable},
+		{http.StatusGatewayTimeout, context.DeadlineExceeded},
+	} {
+		hc := http.Client{Transport: authSessionTransport(func(req *http.Request) (*http.Response, error) {
+			return authSessionResponse(req, tc.status, nil, "private-upstream-body")
+		})}
+		_, queryErr := NewClient(&hc, authSessionToken).HomeSections(t.Context(), Empty{})
+		for _, err := range []error{
+			queryErr,
+			enterService(t.Context(), hc, homeHost),
+			sessionError(t.Context(), &login.Failure{Stage: "private-stage", StatusCode: tc.status, Kind: login.ErrUpstream}),
+		} {
+			if !errors.Is(err, tc.want) || !errors.Is(err, ErrTransport) || errors.Is(err, ErrSession) ||
+				strings.Contains(err.Error(), "private-") || strings.Contains(err.Error(), authSessionToken) {
+				t.Fatalf("HTTP %d misclassified: %v", tc.status, err)
+			}
+		}
 	}
 }
 

@@ -134,6 +134,10 @@ func TestJWEmptyCourseTableDiffersFromInvalidSchema(t *testing.T) {
 		want       error
 	}{
 		{"empty", `{"studentTableVm":{"lessonIds":[]}}`, ErrNoLessonData},
+		{"error envelope", `{"error":"private-student"}`, ErrSchemaChanged},
+		{"missing lesson IDs", `{"studentTableVm":{}}`, ErrSchemaChanged},
+		{"null lesson IDs", `{"lessonIds":null}`, ErrSchemaChanged},
+		{"null record", `null`, ErrSchemaChanged},
 		{"invalid", `{"lessonIds":["private-student"]}`, ErrSchemaChanged},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

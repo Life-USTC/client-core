@@ -194,6 +194,59 @@ func TestPagedCatalog(t *testing.T) {
 	}
 }
 
+func TestCourseListRejectsMissingAndRepeatedJWIDs(t *testing.T) {
+	t.Parallel()
+	for _, data := range []string{`[{},{"jwId":8}]`, `[{"jwId":8},{"jwId":8}]`} {
+		host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			sendJSON(w, fmt.Sprintf(`{"data":%s,"pagination":{"page":1,"pageSize":2,"total":2,"totalPages":1}}`, data))
+		}))
+		t.Cleanup(host.Close)
+		c, err := life.NewClient(life.Options{BaseURL: host.URL})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := c.Catalog.Courses.List(t.Context(), life.CourseListOptions{}); !errors.Is(err, life.ErrInvalidResponse) {
+			t.Fatalf("list accepted invalid course IDs: %v", err)
+		}
+	}
+}
+
+func TestCoursePagesRejectRepeatedJWIDsAcrossPages(t *testing.T) {
+	t.Parallel()
+	host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page := r.URL.Query().Get("page")
+		if page != "1" && page != "2" {
+			t.Error("unexpected course page", page)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		sendJSON(w, fmt.Sprintf(`{"data":[{"jwId":8}],"pagination":{"page":%s,"pageSize":1,"total":2,"totalPages":2}}`, page))
+	}))
+	t.Cleanup(host.Close)
+	c, err := life.NewClient(life.Options{BaseURL: host.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pages := c.Catalog.Courses.Pages(t.Context(), life.CourseListOptions{}, 0)
+	for range 2 {
+		var accepted int
+		var gotError bool
+		for _, err := range pages {
+			if err != nil {
+				if !errors.Is(err, life.ErrInvalidResponse) {
+					t.Fatalf("unexpected pagination error: %v", err)
+				}
+				gotError = true
+			} else {
+				accepted++
+			}
+		}
+		if accepted != 1 || !gotError {
+			t.Fatalf("accepted %d pages, rejected repeated ID = %v", accepted, gotError)
+		}
+	}
+}
+
 func TestTodoShapes(t *testing.T) {
 	t.Parallel()
 	const task = `{"id":"study 1/2?%","title":"Read","completed":true,"priority":"high"}`

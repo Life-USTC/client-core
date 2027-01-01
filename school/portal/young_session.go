@@ -59,6 +59,9 @@ func youngSession(ctx context.Context, hc *http.Client) (string, error) {
 		return "", fmt.Errorf("Young CAS navigation: %w", requestError(ctx, err))
 	}
 	_ = res.Body.Close()
+	if err := transientStatus(res.StatusCode); err != nil {
+		return "", err
+	}
 	if res.StatusCode != http.StatusOK || res.Request == nil || res.Request.URL == nil {
 		return "", fmt.Errorf("Young CAS callback: %w", ErrSession)
 	}
@@ -90,6 +93,9 @@ func youngSession(ctx context.Context, hc *http.Client) (string, error) {
 		return "", fmt.Errorf("Young session exchange: %w", requestError(ctx, err))
 	}
 	defer res.Body.Close()
+	if err := transientStatus(res.StatusCode); err != nil {
+		return "", err
+	}
 	if res.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("Young session exchange: %w", ErrSession)
 	}

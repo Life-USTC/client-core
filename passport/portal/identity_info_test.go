@@ -77,6 +77,8 @@ func TestInspectIdentityRejectedSession(t *testing.T) {
 		{"external redirect", ErrTransport},
 		{"expired session", ErrSession},
 		{"no session cookie", ErrSession},
+		{"missing final request", ErrResponse},
+		{"missing final URL", ErrResponse},
 	} {
 		t.Run(tc.mode, func(t *testing.T) {
 			info, err := InspectIdentity(t.Context(), identityInspectionTransport(t, inspectionGrad, tc.mode), inspectionToken)
@@ -111,6 +113,12 @@ func identityInspectionTransport(t *testing.T, identities, mode string) roundTri
 		case "id.ustc.edu.cn/gate/cas-success":
 			if mode != "no session cookie" {
 				resp.Header.Set("Set-Cookie", "SOURCEID_TGC=synthetic; Path=/cas/; Secure; HttpOnly")
+			}
+			switch mode {
+			case "missing final request":
+				resp.Request = nil
+			case "missing final URL":
+				resp.Request = &http.Request{}
 			}
 		case "id.ustc.edu.cn/gate/getUser":
 			body = inspectionUser

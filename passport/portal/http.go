@@ -142,6 +142,9 @@ func (s session) request(ctx context.Context, method, target string, body []byte
 		}
 		return nil, nil, &Failure{Kind: kind, StatusCode: resp.StatusCode}
 	}
+	if resp.Request == nil || resp.Request.URL == nil {
+		return nil, nil, ErrResponse
+	}
 	return data, resp.Request.URL, nil
 }
 func (s session) user(ctx context.Context) (User, error) {

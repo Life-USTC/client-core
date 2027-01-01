@@ -235,9 +235,13 @@ func (c *Client) newSchoolHTTPClient() (*http.Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("create cookie jar: %w", err)
 	}
+	timeout := c.options.HTTPTimeout
+	if timeout == 0 {
+		timeout = time.Minute
+	}
 	return &http.Client{
 		Jar:       jar,
-		Timeout:   60 * time.Second,
+		Timeout:   timeout,
 		Transport: c.options.Transport,
 	}, nil
 }

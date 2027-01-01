@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/Life-USTC/client-core/ustc"
 	"github.com/PuerkitoBio/goquery"
@@ -47,6 +48,9 @@ type Options struct {
 	OTPAuthenticator Authenticator
 	Transport        http.RoundTripper
 	DebugLog         func(format string, args ...any)
+	// HTTPTimeout sets the timeout of HTTP clients created by school itself.
+	// Zero selects the default of one minute.
+	HTTPTimeout time.Duration
 }
 
 // NewClient uses the default authenticator for the selected academic program.
@@ -348,6 +352,16 @@ func fetchBlackboardCourseCalendarIDs(ctx context.Context, client *http.Client) 
 	if err != nil {
 		return nil, requestFailure(ctx, serviceBlackboard, "read calendars", err)
 	}
+	// A failed login or an error envelope can have HTTP 200. Require an
+	// explicit calendar array here while keeping the general parser compatible
+	// with older responses that omit calendars.
+	var payload struct {
+		Calendars json.RawMessage `json:"calendars"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil ||
+		!bytes.HasPrefix(bytes.TrimSpace(payload.Calendars), []byte("[")) {
+		return nil, schemaFailure(serviceBlackboard, "decode calendars", err)
+	}
 	ids, err := ustc.ParseBlackboardCalendarIDs(body)
 	if err != nil {
 		return nil, schemaFailure(serviceBlackboard, "decode calendars", err)
@@ -470,6 +484,18 @@ func fetchCurrentCourseTable(ctx context.Context, client *http.Client, semesterI
 		return nil, nil, schemaFailure(serviceJW, "decode course table data", err)
 	}
 	if len(table.LessonIDs) == 0 {
+		// Distinguish a confirmed empty semester from an unrelated JSON
+		// document that the compatibility parser would also return as empty.
+		var payload struct {
+			LessonIDs      []int `json:"lessonIds"`
+			StudentTableVM struct {
+				LessonIDs []int `json:"lessonIds"`
+			} `json:"studentTableVm"`
+		}
+		if err := json.Unmarshal(data, &payload); err != nil ||
+			(payload.LessonIDs == nil && payload.StudentTableVM.LessonIDs == nil) {
+			return nil, nil, schemaFailure(serviceJW, "decode course table data", err)
+		}
 		return nil, nil, &Failure{Service: serviceJW, Operation: "read course table data", Kind: ErrNoLessonData}
 	}
 	lessons := make([]catalogLesson, len(table.Lessons))

@@ -3,6 +3,7 @@ package life
 import (
 	"context"
 	"errors"
+	"fmt"
 	"iter"
 
 	"github.com/Life-USTC/client-core/server/openapi"
@@ -49,20 +50,37 @@ func (s CourseService) List(ctx context.Context, opts CourseListOptions) (*opena
 	if err := validatePage(PageInfo(result.Pagination), len(result.Data), opts.Page); err != nil {
 		return nil, err
 	}
+	seen := make(map[int]bool, len(result.Data))
+	for _, course := range result.Data {
+		if course.JwId <= 0 || seen[course.JwId] {
+			return nil, fmt.Errorf("%w: missing or repeated course JW ID", ErrInvalidResponse)
+		}
+		seen[course.JwId] = true
+	}
 	return result, nil
 }
 
 // Pages yields successive course pages starting at opts.Page, or at page one
 // when omitted. A zero maxPages uses pagination.DefaultMaxPages.
 func (s CourseService) Pages(ctx context.Context, opts CourseListOptions, maxPages int) iter.Seq2[*openapi.PaginatedCourseResponseSchema, error] {
-	return iteratePages(ctx, opts.Page, maxPages, func(ctx context.Context, page int64) (*openapi.PaginatedCourseResponseSchema, *PageInfo, error) {
-		request := opts
-		request.Page = &page
-		result, err := s.List(ctx, request)
-		if err != nil {
-			return nil, nil, err
-		}
-		info := PageInfo(result.Pagination)
-		return result, &info, nil
-	})
+	return func(yield func(*openapi.PaginatedCourseResponseSchema, error) bool) {
+		seen := make(map[int]bool)
+		pages := iteratePages(ctx, opts.Page, maxPages, func(ctx context.Context, page int64) (*openapi.PaginatedCourseResponseSchema, *PageInfo, error) {
+			request := opts
+			request.Page = &page
+			result, err := s.List(ctx, request)
+			if err != nil {
+				return nil, nil, err
+			}
+			for _, course := range result.Data {
+				if seen[course.JwId] {
+					return nil, nil, fmt.Errorf("%w: repeated course JW ID across pages", ErrInvalidResponse)
+				}
+				seen[course.JwId] = true
+			}
+			info := PageInfo(result.Pagination)
+			return result, &info, nil
+		})
+		pages(yield)
+	}
 }

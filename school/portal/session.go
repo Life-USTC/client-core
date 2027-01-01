@@ -3,6 +3,7 @@ package portal
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
@@ -53,13 +54,16 @@ func NewAuthenticatedClient(hc *http.Client, token, identity string) (*Client, e
 	c := NewClient(hc, "")
 	c.httpClient.Jar = nil
 	creds := school.Credentials{PortalToken: token, Identity: identity}
-	c.academic = school.NewClientWithOptions(creds, school.Program(identity), school.Options{Transport: c.httpClient.Transport})
 	// Authentication follows multiple redirects. Match the school CAS timeout
 	// unless the caller supplied a different timeout for its HTTP client.
-	timeout := 60 * time.Second
+	timeout := time.Minute
 	if hc != nil && hc.Timeout != 0 {
 		timeout = hc.Timeout
 	}
+	c.academic = school.NewClientWithOptions(creds, school.Program(identity), school.Options{
+		Transport:   c.httpClient.Transport,
+		HTTPTimeout: timeout,
+	})
 	c.sessions = &serviceSessions{token: token, identity: identity, timeout: timeout}
 	return c, nil
 }
@@ -138,10 +142,23 @@ func sessionError(ctx context.Context, err error) error {
 	if _, ok := errors.AsType[*school.Failure](err); ok {
 		return academicError(ctx, err)
 	}
-	if errors.Is(err, login.ErrTransport) || errors.Is(err, login.ErrUpstream) {
+	switch {
+	case errors.Is(err, login.ErrIdentity):
+		return fmt.Errorf("%w: %w", ErrSession, login.ErrIdentity)
+	case errors.Is(err, login.ErrResponse):
+		return fmt.Errorf("%w: %w", ErrResponse, login.ErrResponse)
+	case errors.Is(err, login.ErrUpstream):
+		if f, ok := errors.AsType[*login.Failure](err); ok {
+			if cause := transientStatus(f.StatusCode); cause != nil {
+				return fmt.Errorf("%w: %w", cause, login.ErrUpstream)
+			}
+		}
+		return fmt.Errorf("%w: %w", ErrTransport, login.ErrUpstream)
+	case errors.Is(err, login.ErrTransport):
 		return ErrTransport
+	default:
+		return ErrSession
 	}
-	return ErrSession
 }
 
 func (c *Client) needsSession(host string) bool {
@@ -195,6 +212,9 @@ func enterService(ctx context.Context, hc http.Client, host string) error {
 		return requestError(ctx, err)
 	}
 	defer res.Body.Close()
+	if err := transientStatus(res.StatusCode); err != nil {
+		return err
+	}
 	if res.StatusCode != http.StatusOK || res.Request == nil || res.Request.URL == nil || res.Request.URL.Host != host {
 		return ErrSession
 	}
