@@ -3,6 +3,7 @@ package ustc
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -36,6 +37,16 @@ func BlackboardGradesURL(courseID string) string {
 // ParseBlackboardCalendarIDs removes personal/institution calendars and returns
 // sorted unique identifiers for course calendars.
 func ParseBlackboardCalendarIDs(data []byte) ([]string, error) {
+	return parseBlackboardCalendarIDs(data, false)
+}
+
+// ParseBlackboardCalendarIndex requires an explicit calendars array.
+// An empty array is a successful response with no course calendars.
+func ParseBlackboardCalendarIndex(data []byte) ([]string, error) {
+	return parseBlackboardCalendarIDs(data, true)
+}
+
+func parseBlackboardCalendarIDs(data []byte, requireCalendars bool) ([]string, error) {
 	var payload struct {
 		Calendars []struct {
 			ID string `json:"id"`
@@ -43,6 +54,9 @@ func ParseBlackboardCalendarIDs(data []byte) ([]string, error) {
 	}
 	if err := json.Unmarshal(data, &payload); err != nil {
 		return nil, err
+	}
+	if requireCalendars && payload.Calendars == nil {
+		return nil, errors.New("missing Blackboard calendars array")
 	}
 	ids := make([]string, 0, len(payload.Calendars))
 	for _, calendar := range payload.Calendars {

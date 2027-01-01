@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/Life-USTC/client-core/pagination"
 	"github.com/Life-USTC/client-core/school"
 	"github.com/Life-USTC/client-core/ustc"
 )
@@ -117,6 +118,7 @@ func academicError(ctx context.Context, err error) error {
 		{context.DeadlineExceeded, ErrTransport},
 		{school.ErrNoLessonData, ErrResponse},
 		{school.ErrSchemaChanged, ErrResponse},
+		{pagination.ErrPageLimit, ErrResponse},
 	} {
 		if errors.Is(err, category.schoolKind) {
 			detail := category.schoolKind

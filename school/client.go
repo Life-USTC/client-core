@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Life-USTC/client-core/pagination"
 	"github.com/Life-USTC/client-core/ustc"
 	"github.com/PuerkitoBio/goquery"
 )
@@ -352,17 +353,7 @@ func fetchBlackboardCourseCalendarIDs(ctx context.Context, client *http.Client) 
 	if err != nil {
 		return nil, requestFailure(ctx, serviceBlackboard, "read calendars", err)
 	}
-	// A failed login or an error envelope can have HTTP 200. Require an
-	// explicit calendar array here while keeping the general parser compatible
-	// with older responses that omit calendars.
-	var payload struct {
-		Calendars json.RawMessage `json:"calendars"`
-	}
-	if err := json.Unmarshal(body, &payload); err != nil ||
-		!bytes.HasPrefix(bytes.TrimSpace(payload.Calendars), []byte("[")) {
-		return nil, schemaFailure(serviceBlackboard, "decode calendars", err)
-	}
-	ids, err := ustc.ParseBlackboardCalendarIDs(body)
+	ids, err := ustc.ParseBlackboardCalendarIndex(body)
 	if err != nil {
 		return nil, schemaFailure(serviceBlackboard, "decode calendars", err)
 	}
@@ -479,23 +470,11 @@ func fetchCurrentCourseTable(ctx context.Context, client *http.Client, semesterI
 	if err != nil {
 		return nil, nil, requestFailure(ctx, serviceJW, "read course table data", err)
 	}
-	table, err := ustc.ParseCourseTable(data)
+	table, err := ustc.ParseCourseTableResponse(data)
 	if err != nil {
 		return nil, nil, schemaFailure(serviceJW, "decode course table data", err)
 	}
 	if len(table.LessonIDs) == 0 {
-		// Distinguish a confirmed empty semester from an unrelated JSON
-		// document that the compatibility parser would also return as empty.
-		var payload struct {
-			LessonIDs      []int `json:"lessonIds"`
-			StudentTableVM struct {
-				LessonIDs []int `json:"lessonIds"`
-			} `json:"studentTableVm"`
-		}
-		if err := json.Unmarshal(data, &payload); err != nil ||
-			(payload.LessonIDs == nil && payload.StudentTableVM.LessonIDs == nil) {
-			return nil, nil, schemaFailure(serviceJW, "decode course table data", err)
-		}
 		return nil, nil, &Failure{Service: serviceJW, Operation: "read course table data", Kind: ErrNoLessonData}
 	}
 	lessons := make([]catalogLesson, len(table.Lessons))
@@ -507,7 +486,7 @@ func fetchCurrentCourseTable(ctx context.Context, client *http.Client, semesterI
 
 func fetchCatalogLessons(ctx context.Context, client *http.Client, semesterID int) ([]catalogLesson, error) {
 	var lessons []catalogLesson
-	for page := 1; ; page++ {
+	for page := 1; page <= pagination.DefaultMaxPages; page++ {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, ustc.CatalogLessonsURL(semesterID, page, 500), nil)
 		if err != nil {
 			return nil, err
@@ -543,10 +522,10 @@ func fetchCatalogLessons(ctx context.Context, client *http.Client, semesterID in
 		}
 		lessons = append(lessons, rows...)
 		if payload.TotalPage == 0 || page >= payload.TotalPage {
-			break
+			return lessons, nil
 		}
 	}
-	return lessons, nil
+	return nil, &Failure{Service: serviceCatalog, Operation: "read lesson pages", Kind: pagination.ErrPageLimit}
 }
 
 func fetchJWScoreReport(ctx context.Context, client *http.Client) (ScoreReport, error) {
