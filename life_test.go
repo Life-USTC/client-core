@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	life "github.com/Life-USTC/client-core"
-	"github.com/Life-USTC/client-core/pagination"
-	"github.com/Life-USTC/client-core/server"
+	life "github.com/Life-USTC/core-sdk"
+	"github.com/Life-USTC/core-sdk/pagination"
+	"github.com/Life-USTC/core-sdk/server"
 )
 
 type localTransport func(*http.Request) (*http.Response, error)

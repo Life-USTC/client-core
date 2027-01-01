@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	login "github.com/Life-USTC/client-core/passport/portal"
-	"github.com/Life-USTC/client-core/school/collector"
+	login "github.com/Life-USTC/core-sdk/passport/portal"
+	"github.com/Life-USTC/core-sdk/school/collector"
 )
 
 const maxYoungSessionResponse = 1 << 20

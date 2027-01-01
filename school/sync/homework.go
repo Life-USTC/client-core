@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Life-USTC/client-core/school"
-	"github.com/Life-USTC/client-core/server/openapi"
+	"github.com/Life-USTC/core-sdk/school"
+	"github.com/Life-USTC/core-sdk/server/openapi"
 )
 
 type HomeworkResult struct {

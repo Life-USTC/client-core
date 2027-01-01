@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Life-USTC/client-core/passport"
-	"github.com/Life-USTC/client-core/passport/portal"
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/passport"
+	"github.com/Life-USTC/core-sdk/passport/portal"
+	"github.com/Life-USTC/core-sdk/ustc"
 	"github.com/PuerkitoBio/goquery"
 	"golang.org/x/net/publicsuffix"
 )

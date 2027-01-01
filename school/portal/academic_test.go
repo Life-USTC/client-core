@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Life-USTC/client-core/pagination"
-	"github.com/Life-USTC/client-core/school"
+	"github.com/Life-USTC/core-sdk/pagination"
+	"github.com/Life-USTC/core-sdk/school"
 )
 
 type academicTestTransport func(*http.Request) (*http.Response, error)

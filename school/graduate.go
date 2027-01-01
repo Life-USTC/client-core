@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 func (c *Client) fetchGraduateSemesters(ctx context.Context) ([]Semester, error) {

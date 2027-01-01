@@ -3,7 +3,7 @@ package life
 import (
 	"context"
 
-	"github.com/Life-USTC/client-core/server/openapi"
+	"github.com/Life-USTC/core-sdk/server/openapi"
 )
 
 // WorkspaceService reads personal Life@USTC workspace data.

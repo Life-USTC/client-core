@@ -3,7 +3,7 @@ package pagination_test
 import (
 	"fmt"
 
-	"github.com/Life-USTC/client-core/pagination"
+	"github.com/Life-USTC/core-sdk/pagination"
 )
 
 func ExampleProgress() {

@@ -10,7 +10,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Life-USTC/client-core/server/openapi"
+	"github.com/Life-USTC/core-sdk/server/openapi"
 )
 
 // Existing consumers use both the generated interfaces and bare builder.

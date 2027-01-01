@@ -1,9 +1,9 @@
-# Client Core architecture
+# Core SDK architecture
 
 | Owner | Responsibilities |
 | --- | --- |
 | Life@USTC Server | Records, authorization, persisted changes and the API contract |
-| Client Core | Typed Go clients, university protocols, response validation and shared calculations |
+| Core SDK | Typed Go clients, university protocols, response validation and shared calculations |
 | Caller | Credentials, account changes, persistence, synchronization decisions and presentation |
 
 Use [`life`](sdk.md) for common queries and [`server/openapi`](../server/openapi)

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 type blackboardCalendarEventExpectation struct {

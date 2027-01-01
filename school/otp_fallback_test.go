@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 func TestCASOTPMarkerUsesBrowserOnlyWithSuppliedOTP(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Life-USTC/client-core/calendar"
+	"github.com/Life-USTC/core-sdk/calendar"
 )
 
 type fixtures struct {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/Life-USTC/client-core/calendar"
+	"github.com/Life-USTC/core-sdk/calendar"
 	"github.com/oapi-codegen/runtime/types"
 )
 

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/Life-USTC/client-core/server"
+	"github.com/Life-USTC/core-sdk/server"
 )
 
 // ErrInvalidResponse identifies a successful HTTP response with unusable data.

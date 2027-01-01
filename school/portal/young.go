@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/Life-USTC/client-core/school/collector"
+	"github.com/Life-USTC/core-sdk/school/collector"
 )
 
 const youngHost = "young.ustc.edu.cn"

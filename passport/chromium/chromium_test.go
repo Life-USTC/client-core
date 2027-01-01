@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Life-USTC/client-core/school"
+	"github.com/Life-USTC/core-sdk/school"
 )
 
 func testExecutable(t *testing.T) string {

@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/Life-USTC/client-core/pagination"
-	"github.com/Life-USTC/client-core/school"
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/pagination"
+	"github.com/Life-USTC/core-sdk/school"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 // WithSchool returns a copy that can also dispatch the existing authenticated

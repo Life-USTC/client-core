@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Life-USTC/client-core/school/portal"
+	"github.com/Life-USTC/core-sdk/school/portal"
 )
 
 func ExampleLookup() {

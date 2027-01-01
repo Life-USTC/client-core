@@ -7,7 +7,7 @@ import (
 	"log"
 	"time"
 
-	life "github.com/Life-USTC/client-core"
+	life "github.com/Life-USTC/core-sdk"
 )
 
 func main() {

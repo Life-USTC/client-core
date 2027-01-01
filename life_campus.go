@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Life-USTC/client-core/school"
-	"github.com/Life-USTC/client-core/school/portal"
+	"github.com/Life-USTC/core-sdk/school"
+	"github.com/Life-USTC/core-sdk/school/portal"
 )
 
 // CampusOptions configures direct queries to USTC services. PortalToken and

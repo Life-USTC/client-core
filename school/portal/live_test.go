@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Life-USTC/client-core/school"
+	"github.com/Life-USTC/core-sdk/school"
 )
 
 type liveQuery struct {

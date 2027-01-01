@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"iter"
 
-	"github.com/Life-USTC/client-core/server/openapi"
+	"github.com/Life-USTC/core-sdk/server/openapi"
 )
 
 // CatalogService reads public campus information from Life@USTC.

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Life-USTC/client-core/pagination"
+	"github.com/Life-USTC/core-sdk/pagination"
 )
 
 const catalogTestSemestersURL = "https://catalog.ustc.edu.cn/api/teach/semester/list"

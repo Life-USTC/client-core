@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Life-USTC/client-core/pagination"
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/pagination"
+	"github.com/Life-USTC/core-sdk/ustc"
 	"github.com/PuerkitoBio/goquery"
 )
 

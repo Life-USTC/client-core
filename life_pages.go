@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"iter"
 
-	"github.com/Life-USTC/client-core/pagination"
+	"github.com/Life-USTC/core-sdk/pagination"
 )
 
 // PageInfo is pagination metadata from the Server.

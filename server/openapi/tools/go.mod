@@ -1,4 +1,4 @@
-module github.com/Life-USTC/client-core/server/openapi/tools
+module github.com/Life-USTC/core-sdk/server/openapi/tools
 
 go 1.26.10
 

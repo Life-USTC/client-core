@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"io"
 
-	"github.com/Life-USTC/client-core/school/collector"
+	"github.com/Life-USTC/core-sdk/school/collector"
 )
 
 func runCollector(input io.Reader, output io.Writer) error {

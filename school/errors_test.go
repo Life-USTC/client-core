@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 func assertSchoolFailure(t *testing.T, err, kind error, service string, status int, private ...string) {

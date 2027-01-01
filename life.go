@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Life-USTC/client-core/server"
-	"github.com/Life-USTC/client-core/server/openapi"
+	"github.com/Life-USTC/core-sdk/server"
+	"github.com/Life-USTC/core-sdk/server/openapi"
 )
 
 // Options configures a Life@USTC Server client. BaseURL must be an absolute
