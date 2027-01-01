@@ -1,40 +1,47 @@
 # Client Core architecture
 
-Client Core provides shared Go implementations of Life@USTC and university
-protocols. Packages expose typed Go APIs for request construction, response
-decoding, calculations and data projections. Consumers manage their credentials,
-account lifecycle, persistence and presentation. Binding and packaging decisions
-belong to consumers.
-
 | Owner | Responsibilities |
 | --- | --- |
-| Life@USTC Server | Canonical records, scopes, authorization, persisted mutations and upstream integration |
-| Client Core | Go clients, university protocols, request construction, response decoding and shared calculations |
-| Caller | Credential acquisition and storage, platform integration, synchronization decisions and presentation |
+| Life@USTC Server | Records, authorization, persisted changes and the API contract |
+| Client Core | Typed Go clients, university protocols, response validation and shared calculations |
+| Caller | Credentials, account changes, persistence, synchronization decisions and presentation |
 
-Changes to the Server contract follow the pinned provenance and regeneration
-process in the repository README. Protocol changes belong in the package that
-owns the request and response behavior. [Core #32](https://github.com/Life-USTC/client-core/issues/32)
-records the consolidation of the shared clients.
+Use [`life`](sdk.md) for common queries and [`server/openapi`](../server/openapi)
+for the generated Server client. University integrations live in [`school`](../school),
+with [`passport`](../passport) for sign-in and [`ustc`](../ustc) for protocol parsing.
 
 ## Calendar calculations
 
-The calendar package accepts explicit timestamps or ISO civil dates, a
-day/week/month period and a first weekday. It returns inclusive `from` and `to`
-dates and partitions them into contiguous request windows of at most 366 days.
-It bundles Asia/Shanghai timezone data for environments without host zoneinfo.
-
-Callers select the calendar convention explicitly, including Sunday or Monday
-week starts. The calculation uses the supplied clock and performs no I/O.
-Callers manage cancellation, account changes and stale results around requests.
+[`calendar`](../calendar) uses the caller's clock and first weekday. It splits
+inclusive date ranges into request windows and bundles Asia/Shanghai timezone data.
 
 ## Response and data boundaries
 
-Shared parsers preserve the selected protocol's nullability, ordering and
-field distinctions. Choose distinct parsers when a provider exposes different
-formats. Keep an unknown format visible as an error where decoding requires a
-specific schema.
+Keep nullability, order and provider-specific fields in the owning parser.
+A missing collection can indicate a failed request. Only use an explicit empty
+result to clear persisted records. See [pagination](incremental-pagination.md)
+and [school protocols](ustc.md).
 
-For paginated reads, callers determine which pages to accept and when a result
-is complete. The shared progress value records accepted results and the next
-request. See [incremental pagination](incremental-pagination.md).
+## Verification
+
+From the module root, use a Server checkout whose `origin/main` contains
+the [pinned revision](../server/openapi/provenance.json).
+
+```sh
+go test -race -count=1 ./...
+go vet ./...
+bash server/openapi/sync.sh verify /path/to/server
+go generate ./server/openapi
+git diff --exit-code -- server/openapi
+```
+
+For the scheduled OpenAPI sync, match CI to the exact head.
+
+```sh
+branch=automation/openapi-contract
+sha=$(gh pr view "$branch" --json headRefOid --jq .headRefOid)
+gh run list --workflow ci.yml --commit "$sha" --json event,status,conclusion,url
+```
+
+Review the changes before approving a pending run. If no run exists, use
+`gh workflow run ci.yml --ref "$branch"`. Recheck the head after new pushes.

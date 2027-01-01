@@ -1,40 +1,26 @@
 # USTC protocols
 
-The `ustc` package provides request construction, response decoding and typed
-projections for university systems. `school` adds authenticated data reads and
-`passport` handles sign-in workflows. University CAS and Life@USTC OAuth are
-separate protocols. The caller owns credential acquisition and persistence,
-session lifetime, semester selection, presentation and synchronization policy.
-[Core task #12](https://github.com/Life-USTC/client-core/issues/12) tracks the
-original university protocol extraction.
+Use `school.Client` for authenticated academic reads and `school/portal.Client`
+for campus services. The caller chooses the account and owns credentials and
+persistence. USTC CAS and Life@USTC OAuth authorize separate services.
+[School client](../school/client.go) · [Portal sessions](portal.md#会话和权限)
 
 ## Undergraduate course table
 
-The JW helpers construct the course-table and selected-semester `get-data`
-URLs. They extract the numeric student identifier from `/course-table/<id>` or
-`/course-table/info/<id>` in the final redirect URL.
-
-`ParseCourseTable` takes nonempty `studentTableVm` fields first, followed by
-top-level fields. If neither supplies lesson details, `lessonId2Lesson` provides
-matching details in sorted identifier order. The returned identifiers are
-sorted and unique. List-provided details retain their order, and details found
-by map lookup can repeat if the source ID list contains duplicates. An empty
-or missing identifier list produces an empty table.
-
-Results retain lesson, course, teacher and localized schedule fields. Callers
-can use these directly or combine them with a separate section or lecture feed.
-[Core #13](https://github.com/Life-USTC/client-core/issues/13) tracks this slice.
+JW course tables can contain both nested and top-level lesson arrays. Use
+`ParseCourseTable` for a captured payload. The authenticated reader reports
+an explicit empty lesson-ID array as `school.ErrNoLessonData` and an
+unrecognized response as `school.ErrSchemaChanged`. During a semester import,
+skip only the confirmed empty result.
+[Parser](../ustc/course_table.go) · [Response tests](../school/errors_test.go)
 
 ## Other supported protocols
 
-| Area | Contract |
+| Area | Integration notes |
 | --- | --- |
-| Undergraduate catalog and score metadata | [Direct and paginated lesson responses, semester metadata and score sheet types](ustc-catalog.md) |
-| Undergraduate scores and exams | [Numeric and scalar scores, status and room table layouts](ustc-academic.md) |
-| Blackboard | [Explicit calendars, grade associations and selected events](ustc-blackboard.md) |
-| Graduate YJS1 | [Graduate terms, course schedules, scores, exams and homework](ustc-yjs1.md) |
-| Graduate course matching | [App course-code lookup, public semester section index and legacy curriculum formats](ustc-static.md#match-on-the-device) |
-| Authentication | [CAS forms, browser flows, service redirects and portal token authentication](ustc-cas.md) |
-
-The protocol fixtures use synthetic data and document response shape and
-request construction. A live sign-in check exercises separate session behavior.
+| Authentication | [CAS and service sessions](ustc-cas.md) |
+| Undergraduate catalog | [Lesson pages and metadata](ustc-catalog.md) |
+| Undergraduate records | [Scores and exams](ustc-academic.md) |
+| Blackboard | [Calendar and homework](ustc-blackboard.md) |
+| Graduate records | [YJS1](ustc-yjs1.md) |
+| Graduate course matching | [Private enrollments and the public index](ustc-static.md#match-on-the-device) |
