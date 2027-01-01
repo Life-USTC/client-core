@@ -1,21 +1,19 @@
-# Incremental pagination
+# 增量分页
 
-Use `Catalog.Courses.Pages` or `Workspace.Todos.Pages` for the typed clients.
-For a custom numbered API, [`pagination.Iterate`](../pagination/iterate.go)
-accepts a fetch function that validates each page and reports whether more
-data exists. Stopping the loop stops the requests.
+使用 `Catalog.Courses.Pages` 或 `Workspace.Todos.Pages` 逐页读取课程或待办。
+接入其他按页码查询的接口时，向 [`pagination.Iterate`](../pagination/iterate.go) 传入取页函数，由它校验每一页并告知是否还有数据。退出循环后就会停止请求。
 
-## Partial and complete results
+<a name="partial-and-complete-results"></a>
 
-An interactive view can show accepted rows while fetching the next batch.
-On failure, mark those rows incomplete. For exports, cache replacement or
-unique matches, wait for the traversal to finish successfully. An empty
-completed traversal can clear a previous snapshot.
+## 何时可以使用结果
 
-## Progress and termination
+交互界面可以一边展示已接收的数据，一边加载下一页。若后续请求失败，请标明结果不完整。
+导出、替换缓存或判断是否唯一匹配时，要等所有页面都读取成功。只有完整遍历后结果仍为空，才可清空原快照。
 
-For explicit continuation, keep [`pagination.Progress`](../pagination/example_test.go)
-with the rows. Advance after accepting a page, even if it is empty. Retry a
-failed request at the same page. Changing the account, backend or query starts
-a fresh traversal. Received counts include duplicates unless the caller
-filters them before advancing.
+<a name="progress-and-termination"></a>
+
+## 续页与重试
+
+需要恢复进度时，将 [`pagination.Progress`](../pagination/example_test.go) 和已接收的数据一起保存。
+每接收一页就更新进度，包括空页。请求失败时重试同一页。切换账号、后端或查询条件后从头开始。
+进度会统计重复记录，如需去重，请在更新进度前过滤。

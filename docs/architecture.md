@@ -1,31 +1,28 @@
-# Core SDK architecture
+# Core SDK 架构
 
-| Owner | Responsibilities |
+| 组件 | 职责 |
 | --- | --- |
-| Life@USTC Server | Records, authorization, persisted changes and the API contract |
-| Core SDK | Typed Go clients, university protocols, response validation and shared calculations |
-| Caller | Credentials, account changes, persistence, synchronization decisions and presentation |
+| Life@USTC 服务端 | 管理数据和权限，保存变更，定义 API 契约 |
+| Core SDK | 提供类型化的 Go 客户端，处理校方协议、响应校验和通用计算 |
+| 调用方 | 管理凭据和账号切换，保存本地数据，决定何时同步以及如何展示结果 |
 
-Use [`life`](sdk.md) for common queries and [`server/openapi`](../server/openapi)
-for the generated Server client. University integrations live in [`school`](../school),
-with [`passport`](../passport) for sign-in and [`ustc`](../ustc) for protocol parsing.
+常用查询见 [`life`](sdk.md)，自动生成的服务端客户端位于 [`server/openapi`](../server/openapi)。
+校方服务由 [`school`](../school) 整合，其中 [`passport`](../passport) 负责登录，[`ustc`](../ustc) 负责解析协议。
 
-## Calendar calculations
+## 日历计算
 
-[`calendar`](../calendar) uses the caller's clock and first weekday. It splits
-inclusive date ranges into request windows and bundles Asia/Shanghai timezone data.
+[`calendar`](../calendar) 使用调用方指定的时钟和每周起始日，将包含首尾两天的日期范围拆分成多次请求，并内置 `Asia/Shanghai` 时区数据。
 
-## Response and data boundaries
+## 响应解析
 
-Keep nullability, order and provider-specific fields in the owning parser.
-A missing collection can indicate a failed request. Only use an explicit empty
-result to clear persisted records. See [pagination](incremental-pagination.md)
-and [school protocols](ustc.md).
+各数据源的解析器负责保留空值、记录顺序和特有字段。响应缺少集合可能意味着请求失败，只有明确返回空结果时才能清空已保存的记录。
+详见[增量分页](incremental-pagination.md)和[校方协议](ustc.md)。
 
-## Verification
+<a name="verification"></a>
 
-From the module root, use a Server checkout whose `origin/main` contains
-the [pinned revision](../server/openapi/provenance.json).
+## 验证
+
+先确认本地服务端仓库的 `origin/main` 包含[锁定的提交](../server/openapi/provenance.json)。在 SDK 模块根目录运行以下命令，并将 `/path/to/server` 换成服务端仓库路径。
 
 ```sh
 go test -race -count=1 ./...
@@ -35,7 +32,7 @@ go generate ./server/openapi
 git diff --exit-code -- server/openapi
 ```
 
-For the scheduled OpenAPI sync, match CI to the exact head.
+审阅定时同步 OpenAPI 的 PR 时，检查 CI 是否针对当前最新提交运行。
 
 ```sh
 branch=automation/openapi-contract
@@ -43,5 +40,4 @@ sha=$(gh pr view "$branch" --json headRefOid --jq .headRefOid)
 gh run list --workflow ci.yml --commit "$sha" --json event,status,conclusion,url
 ```
 
-Review the changes before approving a pending run. If no run exists, use
-`gh workflow run ci.yml --ref "$branch"`. Recheck the head after new pushes.
+若 CI 等待批准，先审阅变更再批准运行。若没有运行记录，用 `gh workflow run ci.yml --ref "$branch"` 手动触发。推送新提交后重新核对。

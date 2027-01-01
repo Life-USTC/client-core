@@ -1,22 +1,18 @@
-# Undergraduate scores and exams
+# 本科生成绩与考试
 
-Choose the parser for the source payload. JW provides score and exam formats
-with different rules for types, missing values and ordering.
-[Score and exam fixtures](../ustc/testdata/academic_cases.json)
+JW 的成绩和考试有多种数据格式，字段类型、缺失值和排序规则各不相同。请根据源数据选择解析器。
+[成绩与考试测试样例](../ustc/testdata/academic_cases.json)
 
-## Scores
+## 成绩
 
-`ParseNumericScores` takes typed numeric fields and a semester-name lookup.
-Absent grade points default to zero. `ParseScalarScores` keeps the source
-order and leaves absent or unparseable grade points unset. Keep that
-distinction when combining the two formats. Credits can default to zero.
-[Score parsers](../ustc/scores.go)
+`ParseNumericScores` 接收数值字段和学期名称映射，缺失的绩点默认为零。
+`ParseScalarScores` 保留原始顺序，遇到缺失或无法解析的绩点时留空。合并两种格式时保留这一区别。学分可默认为零。
+[成绩解析器](../ustc/scores.go)
 
-## Exams
+## 考试
 
-`ParseExamStatusTable` handles the JW table with optional location, seat and
-status. `ParseExamRoomTable` handles the eight-column table with separate
-room, building and district fields. Keep raw date text until the caller
-knows how to interpret it, including unknown dates. Catalog JSON exams
-use a separate decoder.
-[Exam parsers](../ustc/exams.go)
+`ParseExamStatusTable` 解析 JW 的考试表，地点、座位和状态均可省略。
+`ParseExamRoomTable` 解析八列表格，教室、教学楼和校区分别存储。
+在调用方明确如何处理日期前，保留原始日期文本，包括日期未知的情况。
+目录接口返回的 JSON 考试数据使用单独的解码器。
+[考试解析器](../ustc/exams.go)

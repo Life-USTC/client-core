@@ -1,26 +1,25 @@
-# USTC protocols
+# 中国科大服务协议
 
-Use `school.Client` for authenticated academic reads and `school/portal.Client`
-for campus services. The caller chooses the account and owns credentials and
-persistence. USTC CAS and Life@USTC OAuth authorize separate services.
-[School client](../school/client.go) · [Portal sessions](portal.md#会话和权限)
+登录后，用 `school.Client` 查询教务数据，用 `school/portal.Client` 访问校园服务。
+调用方负责选择账号、管理凭据和保存数据。学校统一身份认证（CAS）和 Life@USTC 的 OAuth 授权相互独立。
 
-## Undergraduate course table
+[校方客户端](../school/client.go) · [门户会话](portal.md#会话和权限)
 
-JW course tables can contain both nested and top-level lesson arrays. Use
-`ParseCourseTable` for a captured payload. The authenticated reader reports
-an explicit empty lesson-ID array as `school.ErrNoLessonData` and an
-unrecognized response as `school.ErrSchemaChanged`. During a semester import,
-skip only the confirmed empty result.
-[Parser](../ustc/course_table.go) · [Response tests](../school/errors_test.go)
+## 本科生课表
 
-## Other supported protocols
+教务系统（JW）的课表可能同时包含嵌套和顶层的教学班数组。用 `ParseCourseTable` 解析已有响应。
+登录后读取课表时，教学班 ID 数组明确为空会返回 `school.ErrNoLessonData`，响应结构无法识别则返回 `school.ErrSchemaChanged`。
+按学期导入时，只有确认该学期无课才可跳过。
 
-| Area | Integration notes |
+[课表解析器](../ustc/course_table.go) · [响应测试](../school/errors_test.go)
+
+## 其他协议
+
+| 服务 | 接入说明 |
 | --- | --- |
-| Authentication | [CAS and service sessions](ustc-cas.md) |
-| Undergraduate catalog | [Lesson pages and metadata](ustc-catalog.md) |
-| Undergraduate records | [Scores and exams](ustc-academic.md) |
-| Blackboard | [Calendar and homework](ustc-blackboard.md) |
-| Graduate records | [YJS1](ustc-yjs1.md) |
-| Graduate course matching | [Private enrollments and the public index](ustc-static.md#match-on-the-device) |
+| 身份认证 | [CAS 和服务会话](ustc-cas.md) |
+| 本科生课程目录 | [教学班分页和元数据](ustc-catalog.md) |
+| 本科生教务 | [成绩与考试](ustc-academic.md) |
+| Blackboard | [日历与作业](ustc-blackboard.md) |
+| 研究生教务 | [研究生系统 YJS1](ustc-yjs1.md) |
+| 研究生选课 | [在本地匹配选课记录和公开索引](ustc-static.md#在本地匹配教学班) |

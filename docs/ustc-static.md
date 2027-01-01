@@ -1,34 +1,25 @@
-# Graduate course lookup and legacy static curriculum
+# 研究生选课查询和旧版静态课表
 
-## Match on the device
+<a name="match-on-the-device"></a>
 
-Use `FetchGraduateAppCourses` within the caller's school session, then
-parse the response with `ParseGraduateAppCourseCodes`. Keep the private
-enrollment response and lesson codes local. Request the public semester
-section index (`getSemesterSectionIndex`) through a separate public client
-using only the upstream semester ID. An empty `sections` array indicates
-an existing semester. HTTP 404 indicates an unknown semester.
-[School client](../school/native.go) · [OpenAPI operations](../server/openapi/openapi.json)
+## 在本地匹配教学班
 
-Match nonempty enrollment codes to the section's `code`, using `jwId`
-as section identity. The nested `course.code` identifies a course.
-Populate both `lessonCode` and `lesson_code` when adapting to the legacy
-matcher. An empty capture can otherwise match a missing code.
-[Matching and projection](../ustc/static.go)
+1. 在当前用户的校方会话中调用 `FetchGraduateAppCourses`，用 `ParseGraduateAppCourseCodes` 解析响应。个人选课记录和教学班代码只保存在本地。
+2. 用独立的公开客户端调用 `getSemesterSectionIndex`，只传入校方学期 ID，获取该学期的公开教学班索引。`sections` 是空数组时，学期仍然存在。HTTP 404 表示学期未知。
+3. 用选课记录里的非空代码匹配教学班的 `code`，以 `jwId` 标识教学班。嵌套的 `course.code` 标识课程。适配旧版匹配器时，要同时填写 `lessonCode` 和 `lesson_code`，否则提取出的空字符串可能误匹配缺少代码的记录。
 
-## Legacy projection
+[校方客户端](../school/native.go) · [OpenAPI 接口](../server/openapi/openapi.json) · [匹配与转换](../ustc/static.go)
 
-The legacy public feed discontinued curriculum files. Use a compatible
-source and supply its base URL when reading archived data. The legacy
-decoders preserve array order, repeated IDs and raw epoch seconds. Numeric
-strings can populate defaulted numeric fields. Optional numeric fields
-preserve absence separately from explicit zero.
-[Legacy format fixtures](../ustc/testdata/static_cases.json)
+## 读取旧版课表
 
-## Graduate matching
+旧版公开数据源已停止发布课表文件。读取归档数据时，请指定兼容数据源的基础 URL。
+旧版解码器保留数组顺序、重复 ID 和原始秒级时间戳。带默认值的数值字段也接受数字字符串，可选数值字段会区分缺失和显式的零。
 
-The app parser retains the first ASCII parenthesis capture within a course
-name, including empty or repeated captures. The legacy matcher preserves
-source order and repeated IDs. Use the public-index matching guidance above
-for new callers.
-[Matching fixtures](../ustc/testdata/static_cases.json)
+[旧版格式样例](../ustc/testdata/static_cases.json)
+
+## 旧版匹配规则
+
+研究生应用的解析器会提取每个课程名称中第一对半角圆括号的内容，保留空值和重复项。
+旧版匹配器保留原有顺序和重复 ID。新接入请使用上面的公开索引匹配流程。
+
+[匹配样例](../ustc/testdata/static_cases.json)

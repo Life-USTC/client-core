@@ -1,17 +1,10 @@
-# Undergraduate catalog and score metadata
+# 本科教学目录与成绩元数据
 
-The lesson endpoint returns either an array or a page object with
-`rows` and `totalPage`. `ParseCatalogLessonPage` preserves that
-distinction. A direct array or `null` replaces any accumulated
-pages in the school reader. An explicit empty array and a nil result
-can carry different information for callers. The reader preserves duplicate
-rows and follows empty intermediate pages. Exceeding
-`pagination.DefaultMaxPages` returns `pagination.ErrPageLimit` without partial
-catalog results. [Schedule reads](../school/curricula.go) can still use
-lesson details already supplied by JW.
-[Lesson parser](../ustc/catalog.go) · [Reader tests](../school/catalog_test.go)
+开课接口返回数组，或返回含 `rows` 和 `totalPage` 的分页对象。`ParseCatalogLessonPage` 保留这两种格式的区别。
+读取过程中，直接返回的数组或 `null` 会取代此前累积的分页结果。显式空数组和 `nil` 可能含义不同。
+读取会保留重复行，遇到中间的空页会继续翻页。超过 `pagination.DefaultMaxPages` 时返回
+`pagination.ErrPageLimit`，并丢弃未读完的目录结果。[读取课表](../school/curricula.go)时仍可使用 JW 已提供的课程明细。
+[开课解析器](../ustc/catalog.go) · [读取测试](../school/catalog_test.go)
 
-Catalog and JW score metadata share the undergraduate semester parser.
-Callers select the semester and grade-sheet type. The metadata decoders
-preserve server order.
-[Catalog fixtures](../ustc/testdata/catalog_cases.json)
+教学目录和 JW 成绩元数据共用本科学期解析器。调用方选择学期和成绩单类型，解码时保留服务端顺序。
+[目录测试样例](../ustc/testdata/catalog_cases.json)

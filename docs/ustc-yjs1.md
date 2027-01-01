@@ -1,32 +1,21 @@
-# Graduate YJS1 protocol extraction
+# 研究生系统 YJS1
 
-YJS1 supplies graduate terms, schedules, exams, scores and homework.
-Graduate app enrollments use a separate format.
-[Graduate enrollment matching](ustc-static.md#match-on-the-device)
+YJS1 提供研究生学期、课表、考试、成绩和作业数据。研究生应用的选课记录使用[另一种格式](ustc-static.md#在本地匹配教学班)。
 
-## API and caller responsibilities
+## 查询与会话
 
-Use the graduate `school.Client` for authenticated reads. The lower-level
-`ustc` parsers and form builders let callers own transport and session
-handling. Score info, profile and rows can be validated separately.
-The current row queries read one bounded page. Term selection uses the
-requested term when provided, then the current term, then the first.
-[School client](../school/graduate.go) · [Forms and parsers](../ustc/yjs1.go)
+用研究生身份配置的 `school.Client` 读取需要登录的数据。若直接使用 `ustc` 的解析器和表单构造函数，调用方需自行处理网络请求和会话。
+成绩信息、个人资料和明细可分别校验。明细查询目前只读取一页，且有条数上限。
+优先使用指定学期，未指定时选择当前学期，再找不到则使用列表中的第一个学期。
 
-## Preserved behavior
+[校方客户端](../school/graduate.go) · [表单与解析器](../ustc/yjs1.go)
 
-- A non-success response code or multiple `datas` entries produces an
-  error. Missing or null term rows remain nil. An explicit empty list
-  stays distinct.
-- Keep time and week text together when the upstream schedule cannot pair
-  them. Exam dates are display strings and may need caller interpretation.
-- Homework takes an explicit clock and timezone. A zero grade counts as
-  graded, and a submission takes precedence over deadline status.
-  Start and deadline comparisons are strict.
-  [Projection rules](../ustc/yjs1_projection.go)
+## 数据处理规则
 
-## Fixtures
+- 响应码表示失败或 `datas` 包含多条记录时，返回错误。学期列表缺失或为 `null` 时保留 `nil`，与显式的空列表区分。
+- 课表中的时间与周次无法一一对应时，保留两者的原始文本。考试日期是供展示的字符串，调用方可根据需要解析。
+- 处理作业时显式传入时钟和时区。零分也算已评分，已提交状态优先于截止状态。判断开始和截止时间时使用严格比较，不包含相等的时刻。详见[状态计算规则](../ustc/yjs1_projection.go)。
 
-Synthetic cases cover response shapes, term and field precedence,
-ordering, errors and time boundaries.
-[YJS1 fixtures](../ustc/testdata/yjs1_cases.json)
+## 测试样例
+
+[YJS1 模拟数据](../ustc/testdata/yjs1_cases.json)覆盖响应结构、学期和字段的优先级、顺序、错误与时间边界。
