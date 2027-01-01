@@ -48,17 +48,29 @@ func Category(value string) (string, error) {
 	return "", errors.New("USTC_IDENTITY must be undergraduate or graduate")
 }
 func Select(payload json.RawMessage, category string) (Identity, error) {
+	ids, err := parseIdentities(payload)
+	if err != nil {
+		return Identity{}, err
+	}
+	return selectIdentity(ids, category)
+}
+
+func parseIdentities(payload json.RawMessage) ([]Identity, error) {
 	var response struct {
 		Code int `json:"code"`
 		Data struct {
 			Identities []Identity `json:"identities"`
 		} `json:"data"`
 	}
-	if json.Unmarshal(payload, &response) != nil || response.Code != 200 {
-		return Identity{}, ErrIdentity
+	if json.Unmarshal(payload, &response) != nil || response.Code != 200 || response.Data.Identities == nil {
+		return nil, ErrIdentity
 	}
+	return response.Data.Identities, nil
+}
+
+func selectIdentity(ids []Identity, category string) (Identity, error) {
 	var matches []Identity
-	for _, id := range response.Data.Identities {
+	for _, id := range ids {
 		if id.Category == category && id.ID != "" && id.Account != "" {
 			matches = append(matches, id)
 		}
@@ -68,6 +80,7 @@ func Select(payload json.RawMessage, category string) (Identity, error) {
 	}
 	return matches[0], nil
 }
+
 func Matches(user User, id Identity) bool {
 	return user.ID == id.ID && strings.EqualFold(user.Account, id.Account)
 }

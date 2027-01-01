@@ -102,6 +102,48 @@ func TestPortalServiceRedirectUsesIDCASCookie(t *testing.T) {
 	}
 }
 
+func TestGraduatePortalKeepsSameHostRedirectOnHTTPS(t *testing.T) {
+	const host = "yjs1.ustc.edu.cn"
+	for _, tc := range []struct {
+		location string
+		ok       bool
+	}{
+		{"http://" + host + "/gsapp/index.do?view=schedule", true},
+		{"http://" + host + ":8080/gsapp/", false},
+		{"http://user@" + host + "/gsapp/", false},
+		{"http://other.ustc.edu.cn/gsapp/", false},
+		{"https://other.ustc.edu.cn/gsapp/", false},
+	} {
+		t.Run(tc.location, func(t *testing.T) {
+			jar, _ := cookiejar.New(nil)
+			seen := false
+			client := &http.Client{Jar: jar, Transport: courseTableTransport(func(r *http.Request) (*http.Response, error) {
+				if r.URL.Scheme != "https" || r.URL.Host != host || r.URL.User != nil {
+					t.Fatal("unexpected origin")
+				}
+				res := &http.Response{Request: r, Header: make(http.Header), Body: http.NoBody, StatusCode: http.StatusOK}
+				if r.URL.Path == "/start" {
+					res.StatusCode = http.StatusFound
+					res.Header.Set("Set-Cookie", "session=fixture; Secure; Path=/")
+					res.Header.Set("Location", tc.location)
+					return res, nil
+				}
+				if r.URL.RequestURI() != "/gsapp/index.do?view=schedule" || r.Header.Get("Referer") != "" ||
+					r.Header.Get("Cookie") != "session=fixture" {
+					t.Fatal("unexpected request after redirect")
+				}
+				seen = true
+				return res, nil
+			})}
+			target := LoginTarget{LoginURL: "https://" + host + "/start", ExpectedHost: host}
+			err := authenticateTokenTarget(t.Context(), client, target)
+			if (err == nil) != tc.ok || seen != tc.ok {
+				t.Fatalf("incorrect redirect handling: seen=%t error=%v", seen, err)
+			}
+		})
+	}
+}
+
 type portalRedirectTransport struct {
 	t    *testing.T
 	seen *bool

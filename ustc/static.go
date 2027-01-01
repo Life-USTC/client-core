@@ -19,7 +19,7 @@ func StaticCoursePath(semesterID string, courseID int) string {
 	return fmt.Sprintf("curriculum/%s/%d.json", semesterID, courseID)
 }
 
-// StaticSemester retains epoch seconds for the native Date and current-term policy.
+// StaticSemester records term boundaries as Unix epoch seconds.
 type StaticSemester struct {
 	ID        string  `json:"id"`
 	Name      string  `json:"name"`
@@ -27,8 +27,8 @@ type StaticSemester struct {
 	EndDate   float64 `json:"endDate"`
 }
 
-// StaticCourseListItem keeps both raw lesson-code fields: graduate matching uses
-// either, while the additional-course view displays only the canonical field.
+// StaticCourseListItem retains the canonical and legacy lesson-code fields
+// used for graduate course matching.
 type StaticCourseListItem struct {
 	ID               int    `json:"id"`
 	Name             string `json:"name"`
@@ -61,8 +61,8 @@ type StaticCourse struct {
 	Lectures                []StaticLecture `json:"lectures"`
 }
 
-// ParseStaticSemesters preserves the actual iOS helpers' arrayValue, stringValue
-// and numeric numberValue conversions, including their per-entry defaults.
+// ParseStaticSemesters reads the term array, accepting scalar text and
+// numbers and applying field defaults.
 func ParseStaticSemesters(data []byte) ([]StaticSemester, error) {
 	value, err := decodeScalarJSON(data)
 	if err != nil {
@@ -123,8 +123,8 @@ func ParseStaticCourse(data []byte) (StaticCourse, error) {
 	return course, nil
 }
 
-// Swift's original dot does not cross newline characters. Keep the first ASCII
-// parenthesis pair, including empty captures, whitespace and repeated codes.
+// Read the first ASCII parenthesis pair on one line, preserving whitespace
+// and empty captures.
 var graduateAppCourseCode = regexp.MustCompile(`\(([^\n\r\v\f\x{0085}\x{2028}\x{2029}]*?)\)`)
 
 func ParseGraduateAppCourseCodes(data []byte) ([]string, error) {

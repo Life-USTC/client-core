@@ -12,16 +12,14 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
-// These targets preserve the CLI's existing service URLs. Native WebKit and
-// service-session profiles retain their own endpoints and request order.
+// CAS targets for JW, Blackboard and the teaching catalog.
 const (
 	CASJWLoginURL         = "https://id.ustc.edu.cn/cas/login?service=https%3A%2F%2Fjw.ustc.edu.cn%2Fucas-sso%2Flogin"
 	CASBlackboardLoginURL = "https://passport.ustc.edu.cn/login?service=https%3A%2F%2Fwww.bb.ustc.edu.cn%2Fwebapps%2Fbb-SSOIntegrationDemo-BBLEARN%2Fexecute%2FauthValidate%2FcustomLogin%3FreturnUrl%3Dhttp%3A%2F%2Fwww.bb.ustc.edu.cn%2Fwebapps%2Fportal%2Fframeset.jsp%26authProviderId%3D_103_1"
 	CASCatalogLoginURL    = "https://id.ustc.edu.cn/cas/login?service=https%3A%2F%2Fcatalog.ustc.edu.cn%2F"
 )
 
-// ErrCASAlreadyAuthenticated retains the CLI's existing instruction to prime
-// the target session when its login-page request has reached a non-login host.
+// ErrCASAlreadyAuthenticated signals that CAS redirected the request to a service host.
 var ErrCASAlreadyAuthenticated = errors.New("already authenticated")
 
 // ErrCASOTPRequired indicates that an interactive authentication step is needed.
@@ -83,9 +81,8 @@ func CASLoginForm(page CASLoginPage, username, password string) (url.Values, err
 	return form, nil
 }
 
-// CheckCASLoginResult preserves the CLI's expected-host success check and error
-// precedence. Recognizing an OTP challenge still reports the existing error;
-// this package does not submit or complete one.
+// CheckCASLoginResult validates the final service host and identifies OTP
+// challenges and sign-in errors in the response body.
 func CheckCASLoginResult(finalURL *url.URL, body []byte, expectedHost string) error {
 	if finalURL != nil && strings.EqualFold(finalURL.Host, expectedHost) {
 		return nil

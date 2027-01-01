@@ -2,6 +2,7 @@
 package school
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,7 +20,7 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
-var errNoLessonIDs = errors.New("jw returned no lesson ids")
+var errNoLessonIDs = ErrNoLessonData
 
 func IsNoLessonData(err error) bool {
 	return errors.Is(err, errNoLessonIDs)
@@ -67,44 +68,7 @@ func (c *Client) FetchSemesters(ctx context.Context) ([]Semester, error) {
 	if c.program.IsGraduate() {
 		return c.fetchGraduateSemesters(ctx)
 	}
-	client, err := c.newCatalogClient(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	return fetchCatalogSemesters(ctx, client, func() (*http.Client, error) {
-		return c.newJWClient(ctx)
-	})
-}
-
-func fetchCatalogSemesters(ctx context.Context, client *http.Client, fallback func() (*http.Client, error)) ([]Semester, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ustc.CatalogSemestersURL, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	res, err := client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("fetch semesters: %w", err)
-	}
-	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		jwClient, err := fallback()
-		if err != nil {
-			return nil, responseError(res)
-		}
-		return fetchJWScoreSemesters(ctx, jwClient)
-	}
-
-	var data json.RawMessage
-	if err := json.NewDecoder(res.Body).Decode(&data); err != nil {
-		return nil, fmt.Errorf("decode semesters: %w", err)
-	}
-	parsed, err := ustc.ParseUndergraduateSemesters(data)
-	if err != nil {
-		return nil, fmt.Errorf("decode semesters: %w", err)
-	}
-	return undergraduateSemesters(parsed), nil
+	return (&curriculumSessions{school: c}).undergraduateSemesters(ctx)
 }
 
 func undergraduateSemesters(parsed []ustc.UndergraduateSemester) []Semester {
@@ -149,57 +113,16 @@ func (c *Client) FetchCurriculum(ctx context.Context, semesterID int) (Semester,
 		return c.fetchGraduateCurriculum(ctx, semesterID)
 	}
 
-	semesters, err := c.FetchSemesters(ctx)
+	sessions := curriculumSessions{school: c}
+	semesters, err := sessions.undergraduateSemesters(ctx)
 	if err != nil {
 		return Semester{}, nil, err
 	}
-
-	jwClient, err := c.newJWClient(ctx)
+	result, err := sessions.undergraduateCurriculum(ctx, semesters, semesterID)
 	if err != nil {
 		return Semester{}, nil, err
 	}
-	studentID, err := fetchStudentID(ctx, jwClient)
-	if err != nil {
-		return Semester{}, nil, err
-	}
-
-	semester, lessonIDs, jwLessons, err := pickCurriculumSemester(ctx, jwClient, semesters, semesterID, studentID)
-	if err != nil {
-		return Semester{}, nil, err
-	}
-	lessons := jwLessons
-	if semester.Name() != "" {
-		catalogClient, err := c.newCatalogClient(ctx)
-		if err != nil {
-			return Semester{}, nil, err
-		}
-		catalogLessons, err := fetchCatalogLessons(ctx, catalogClient, semester.ID)
-		if err != nil {
-			if len(jwLessons) == 0 {
-				return Semester{}, nil, err
-			}
-		} else {
-			lessons = catalogLessons
-		}
-	}
-	if len(lessons) == 0 {
-		return Semester{}, nil, fmt.Errorf("no lesson details returned for semester %d", semester.ID)
-	}
-
-	set := make(map[int]struct{}, len(lessonIDs))
-	for _, lessonID := range lessonIDs {
-		set[lessonID] = struct{}{}
-	}
-
-	items := make([]CurriculumItem, 0, len(set))
-	for _, lesson := range lessons {
-		if _, ok := set[lesson.ID]; !ok {
-			continue
-		}
-		items = append(items, lesson.toCurriculumItem(semester.ID))
-	}
-	SortCurriculum(items)
-	return semester, items, nil
+	return result.Semester, result.Items, nil
 }
 
 func pickCurriculumSemester(ctx context.Context, client *http.Client, semesters []Semester, semesterID int, studentID string) (Semester, []int, []catalogLesson, error) {
@@ -269,13 +192,21 @@ func fetchJWExams(ctx context.Context, client *http.Client) ([]ExamItem, error) 
 	}
 	res, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("fetch exams: %w", err)
+		return nil, requestFailure(ctx, serviceJW, "fetch exams", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return nil, responseError(res)
+	if err := schoolResponseError(res, serviceJW); err != nil {
+		return nil, err
 	}
-	return parseExamsHTML(res.Body)
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return nil, requestFailure(ctx, serviceJW, "read exam page", err)
+	}
+	exams, err := parseExamsHTML(body)
+	if err != nil {
+		return nil, schemaFailure(serviceJW, "decode exams", err)
+	}
+	return exams, nil
 }
 
 func (c *Client) FetchScores(ctx context.Context) (ScoreReport, error) {
@@ -395,20 +326,20 @@ func fetchBlackboardCourseCalendarIDs(ctx context.Context, client *http.Client) 
 	req.Header.Set("Accept", "application/json")
 	res, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("fetch Blackboard calendars: %w", err)
+		return nil, requestFailure(ctx, serviceBlackboard, "fetch calendars", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return nil, responseError(res)
+	if err := schoolResponseError(res, serviceBlackboard); err != nil {
+		return nil, err
 	}
 
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		return nil, fmt.Errorf("read Blackboard calendars: %w", err)
+		return nil, requestFailure(ctx, serviceBlackboard, "read calendars", err)
 	}
 	ids, err := ustc.ParseBlackboardCalendarIDs(body)
 	if err != nil {
-		return nil, fmt.Errorf("decode Blackboard calendars: %w: %s", err, responseSnippet(body))
+		return nil, schemaFailure(serviceBlackboard, "decode calendars", err)
 	}
 	return ids, nil
 }
@@ -425,20 +356,20 @@ func fetchBlackboardCalendarEvents(ctx context.Context, client *http.Client, cal
 	req.Header.Set("Accept", "application/json")
 	res, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("fetch Blackboard homework: %w", err)
+		return nil, requestFailure(ctx, serviceBlackboard, "fetch homework", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return nil, responseError(res)
+	if err := schoolResponseError(res, serviceBlackboard); err != nil {
+		return nil, err
 	}
 
-	var body json.RawMessage
-	if err := json.NewDecoder(res.Body).Decode(&body); err != nil {
-		return nil, fmt.Errorf("decode Blackboard homework: %w", err)
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return nil, requestFailure(ctx, serviceBlackboard, "read homework", err)
 	}
 	events, err := ustc.ParseBlackboardCalendarEvents(body)
 	if err != nil {
-		return nil, fmt.Errorf("decode Blackboard homework: %w", err)
+		return nil, schemaFailure(serviceBlackboard, "decode homework", err)
 	}
 	return events, nil
 }
@@ -451,16 +382,20 @@ func fetchBlackboardCourseIDs(ctx context.Context, client *http.Client) (map[str
 	req.Header.Set("Accept", "text/html")
 	res, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("fetch Blackboard portal courses: %w", err)
+		return nil, requestFailure(ctx, serviceBlackboard, "fetch portal courses", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return nil, responseError(res)
+	if err := schoolResponseError(res, serviceBlackboard); err != nil {
+		return nil, err
 	}
 
-	ids, err := ustc.ParseBlackboardCourseIDs(res.Body)
+	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		return nil, fmt.Errorf("parse Blackboard portal courses: %w", err)
+		return nil, requestFailure(ctx, serviceBlackboard, "read portal courses", err)
+	}
+	ids, err := ustc.ParseBlackboardCourseIDs(bytes.NewReader(body))
+	if err != nil {
+		return nil, schemaFailure(serviceBlackboard, "decode portal courses", err)
 	}
 	return ids, nil
 }
@@ -474,11 +409,11 @@ func fetchBlackboardGradeStatuses(ctx context.Context, client *http.Client, cour
 	req.Header.Set("Accept", "text/html")
 	res, err := client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("fetch Blackboard grades: %w", err)
+		return nil, requestFailure(ctx, serviceBlackboard, "fetch grades", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return nil, responseError(res)
+	if err := schoolResponseError(res, serviceBlackboard); err != nil {
+		return nil, err
 	}
 
 	return ustc.ParseBlackboardGradeStatuses(res.Body), nil
@@ -491,14 +426,14 @@ func fetchStudentID(ctx context.Context, client *http.Client) (string, error) {
 	}
 	res, err := client.Do(req)
 	if err != nil {
-		return "", fmt.Errorf("fetch course table page: %w", err)
+		return "", requestFailure(ctx, serviceJW, "fetch course table page", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return "", responseError(res)
+	if err := schoolResponseError(res, serviceJW); err != nil {
+		return "", err
 	}
 
-	return ustc.StudentIDFromCourseTableURL(res.Request.URL.String())
+	return jwStudentID(res)
 }
 
 func fetchCurrentCourseTable(ctx context.Context, client *http.Client, semesterID int, studentID string) ([]int, []catalogLesson, error) {
@@ -508,23 +443,23 @@ func fetchCurrentCourseTable(ctx context.Context, client *http.Client, semesterI
 	}
 	res, err := client.Do(req)
 	if err != nil {
-		return nil, nil, fmt.Errorf("fetch course table data: %w", err)
+		return nil, nil, requestFailure(ctx, serviceJW, "fetch course table data", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return nil, nil, responseError(res)
+	if err := schoolResponseError(res, serviceJW); err != nil {
+		return nil, nil, err
 	}
 
 	data, err := io.ReadAll(res.Body)
 	if err != nil {
-		return nil, nil, fmt.Errorf("read course table data: %w", err)
+		return nil, nil, requestFailure(ctx, serviceJW, "read course table data", err)
 	}
 	table, err := ustc.ParseCourseTable(data)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, schemaFailure(serviceJW, "decode course table data", err)
 	}
 	if len(table.LessonIDs) == 0 {
-		return nil, nil, fmt.Errorf("%w for semester %d", errNoLessonIDs, semesterID)
+		return nil, nil, &Failure{Service: serviceJW, Operation: "read course table data", Kind: ErrNoLessonData}
 	}
 	lessons := make([]catalogLesson, len(table.Lessons))
 	for i, lesson := range table.Lessons {
@@ -542,10 +477,9 @@ func fetchCatalogLessons(ctx context.Context, client *http.Client, semesterID in
 		}
 		res, err := client.Do(req)
 		if err != nil {
-			return nil, fmt.Errorf("fetch catalog lessons: %w", err)
+			return nil, requestFailure(ctx, serviceCatalog, "fetch lessons", err)
 		}
-		if res.StatusCode >= 300 {
-			err := responseError(res)
+		if err := schoolResponseError(res, serviceCatalog); err != nil {
 			_ = res.Body.Close()
 			return nil, err
 		}
@@ -553,12 +487,12 @@ func fetchCatalogLessons(ctx context.Context, client *http.Client, semesterID in
 		body, err := io.ReadAll(res.Body)
 		_ = res.Body.Close()
 		if err != nil {
-			return nil, fmt.Errorf("read catalog lessons: %w", err)
+			return nil, requestFailure(ctx, serviceCatalog, "read lessons", err)
 		}
 
 		payload, err := ustc.ParseCatalogLessonPage(body)
 		if err != nil {
-			return nil, fmt.Errorf("decode catalog lessons: %w", err)
+			return nil, schemaFailure(serviceCatalog, "decode lessons", err)
 		}
 		var rows []catalogLesson
 		if payload.Rows != nil {
@@ -609,7 +543,7 @@ func fetchJWScoreReport(ctx context.Context, client *http.Client) (ScoreReport, 
 	report := ScoreReport{Summary: parsed.Summary, Items: make([]ScoreItem, len(parsed.Items))}
 	for i, item := range parsed.Items {
 		// The numeric profile produces integer identifiers and a grade point,
-		// including zero for the CLI's existing missing-value behavior.
+		// including zero when the upstream grade point is absent.
 		semesterID, _ := strconv.Atoi(item.SemesterID)
 		report.Items[i] = ScoreItem{
 			SemesterID:   semesterID,
@@ -633,7 +567,7 @@ func fetchJWScoreSemesters(ctx context.Context, client *http.Client) ([]Semester
 	}
 	parsed, err := ustc.ParseUndergraduateSemesters(data)
 	if err != nil {
-		return nil, fmt.Errorf("fetch score semesters: decode %s: %w", ustc.ScoreSemestersURL, err)
+		return nil, schemaFailure(serviceJW, "decode score semesters", err)
 	}
 	return undergraduateSemesters(parsed), nil
 }
@@ -645,7 +579,7 @@ func fetchJWScoreTypes(ctx context.Context, client *http.Client) ([]ustc.ScoreSh
 	}
 	types, err := ustc.ParseScoreSheetTypes(data)
 	if err != nil {
-		return nil, fmt.Errorf("fetch score transcript types: decode %s: %w", ustc.ScoreTypesURL, err)
+		return nil, schemaFailure(serviceJW, "decode score transcript types", err)
 	}
 	return types, nil
 }
@@ -658,7 +592,7 @@ func fetchJWScoreList(ctx context.Context, client *http.Client, trainTypeID int,
 	}
 	report, err := ustc.ParseNumericScores(body, semesterNames)
 	if err != nil {
-		return ustc.ScoreReport{}, fmt.Errorf("fetch score list: decode %s: %w", rawURL, err)
+		return ustc.ScoreReport{}, schemaFailure(serviceJW, "decode score list", err)
 	}
 	return report, nil
 }
@@ -670,30 +604,31 @@ func fetchJSON[T any](ctx context.Context, client *http.Client, rawURL string, q
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return err
+		return requestFailure(ctx, serviceSchool, "build data request", err)
 	}
 	req.Header.Set("Accept", "application/json, text/plain, */*")
 	req.Header.Set("User-Agent", schoolUserAgent)
 
 	res, err := client.Do(req)
+	service := serviceName(req.URL)
 	if err != nil {
-		return err
+		return requestFailure(ctx, service, "fetch data", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return responseError(res)
+	if err := schoolResponseError(res, service); err != nil {
+		return err
 	}
-	if err := json.NewDecoder(res.Body).Decode(out); err != nil {
-		return fmt.Errorf("decode %s: %w", rawURL, err)
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return requestFailure(ctx, service, "read data", err)
+	}
+	if err := json.NewDecoder(bytes.NewReader(body)).Decode(out); err != nil {
+		return schemaFailure(service, "decode data", err)
 	}
 	return nil
 }
 
-func parseExamsHTML(r io.Reader) ([]ExamItem, error) {
-	body, err := io.ReadAll(r)
-	if err != nil {
-		return nil, fmt.Errorf("parse exams page: %w", err)
-	}
+func parseExamsHTML(body []byte) ([]ExamItem, error) {
 	parsed, err := ustc.ParseExamStatusTable(body)
 	if err != nil {
 		return nil, err
@@ -876,19 +811,6 @@ func (l catalogLesson) toCurriculumItem(semesterID int) CurriculumItem {
 		Teachers:   slices.Compact(teachers),
 		Schedule:   compactWhitespace(l.DateTimePlacePersonText.Value),
 	}
-}
-
-func responseError(res *http.Response) error {
-	body, _ := io.ReadAll(io.LimitReader(res.Body, 4096))
-	return fmt.Errorf("%s %s returned %s: %s", res.Request.Method, res.Request.URL, res.Status, strings.TrimSpace(string(body)))
-}
-
-func responseSnippet(body []byte) string {
-	text := compactWhitespace(string(body))
-	if len(text) > 200 {
-		text = text[:200]
-	}
-	return text
 }
 
 func compactWhitespace(value string) string {

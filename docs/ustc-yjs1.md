@@ -1,43 +1,32 @@
 # Graduate YJS1 protocol extraction
 
-This source layer belongs to [core #19](https://github.com/Life-USTC/client-core/issues/19)
-under [Task #12](https://github.com/Life-USTC/client-core/issues/12). It extracts the
-existing CLI YJS1 protocol into `ustc`; it adds no graduate iOS capability.
-The iOS graduate course lookup uses `app.ustc.edu.cn` and static course details,
-so that protocol remains a separate profile in the same package.
+The `ustc` package implements the graduate YJS1 protocol. The graduate course
+lookup on `app.ustc.edu.cn` and the legacy static curriculum feed use separate
+formats. [Core #19](https://github.com/Life-USTC/client-core/issues/19) tracks
+the shared protocol extraction.
 
-## API and consumer boundary
+## API and caller responsibilities
 
-| Existing CLI path | Shared API |
+| Service | Shared API |
 | --- | --- |
-| `graduateScheduleSession` / `fetchGraduateSemesters` | Schedule endpoint constants, `YJS1ScheduleTermsForm`, `ParseYJS1Terms` |
-| `fetchGraduateCurriculum` | `YJS1ScheduleRowsForm`, `ParseYJS1Curriculum` |
-| `fetchGraduateExams` | Exam endpoint constants, `YJS1ExamRowsForm`, `ParseYJS1Exams` |
-| `fetchGraduateScores` | Score endpoint constants, `ParseYJS1ScoreInfo`, `ParseYJS1ScoreProfile`, `YJS1ScoreRowsForm`, `ParseYJS1Scores` |
-| `fetchGraduateHomework` | Homework endpoint constants, `YJS1HomeworkTermsForm`, `YJS1HomeworkRowsForm`, `ParseYJS1UserID`, `ParseYJS1Homework` |
+| Terms | Schedule endpoint constants, `YJS1ScheduleTermsForm`, `ParseYJS1Terms` |
+| Curriculum | `YJS1ScheduleRowsForm`, `ParseYJS1Curriculum` |
+| Exams | Exam endpoint constants, `YJS1ExamRowsForm`, `ParseYJS1Exams` |
+| Scores | Score endpoint constants, `ParseYJS1ScoreInfo`, `ParseYJS1ScoreProfile`, `YJS1ScoreRowsForm`, `ParseYJS1Scores` |
+| Homework | Homework endpoint constants, `YJS1HomeworkTermsForm`, `YJS1HomeworkRowsForm`, `ParseYJS1UserID`, `ParseYJS1Homework` |
 
 The caller owns authentication, credentials, HTTP methods/headers, response-status
 checks, response-body reading, session reuse and request order. Score info and
 profile parsing are separate so each response is validated before the next
 request. The final score parser accepts those parsed values and the score rows.
-Clients retain their existing empty form for the exam-term, score-info and
-score-profile requests. Row requests retain page 1 and size 999; this extraction
-does not add pagination or claim that upstream results are complete beyond it.
+The exam-term, score-info and score-profile requests use an empty form. Row
+requests use page 1 and size 999. The returned page bounds the result.
 
 `ParseYJS1Terms` returns every term in source order with its original code, dates,
-name fallback and current flag. CLI keeps `pickGraduateYJS1Term`: explicit ID,
-otherwise current term, otherwise first term. This remains distinct from the
-undergraduate catalog policy. Course projections take the already-selected
-semester ID rather than selecting a semester themselves. Absent/null term rows
-remain nil, while an explicit empty row list remains nonnil. The CLI keeps this
-distinction in its existing session cache, and allocates its public semester
-output as before so an empty listing still serializes as an array.
-
-No YJS1 mobile bindings are added: the current iOS application does not consume
-these endpoints. An unused bridge would not establish shared production use.
-The CLI adapter must replace the actual import paths and pin the released module
-before this layer is accepted; the parent Task remains open for both clients'
-remaining protocol profiles and their integration acceptance.
+name fallback and current flag. The school client uses an explicitly requested
+term if supplied, then the current term, then the first term. Course
+projections receive the selected semester ID. Absent or null term rows remain
+nil. An explicit empty row list remains a nonnil slice.
 
 ## Preserved behavior
 
@@ -68,17 +57,9 @@ remaining protocol profiles and their integration acceptance.
 - User-ID extraction retains the exact embedded `"USERID":"..."` pattern and
   original missing-ID error with the caller's app URL. CAS login is unchanged.
 
-## Fixtures and verification
+## Fixtures
 
-`ustc/testdata/yjs1_cases.json` contains 56 parser cases, seven form cases, six
-user-ID cases and the 13 endpoint values. These are synthetic compatibility
-examples from `CLI/internal/school/graduate.go` and its four existing projection
-tests, not captured university account data or live-login evidence.
-The cases cover the original semester, curriculum, score and homework examples;
-field precedence, sorting, summary, empty results, response errors, exact query
-JSON, first-value framing and explicit timezone/boundary behavior.
-
-Run root and mobile uncached race-enabled Go tests and vet. Consumer acceptance
-also requires CLI request-chain tests with the released module, including keeping
-request error timing and session behavior at the adapter. The package has no
-network or credential access and does not alter the separate server OAuth flow.
+`ustc/testdata/yjs1_cases.json` includes 56 parser cases, seven form cases, six
+user-ID cases and 13 endpoint values. The synthetic examples cover response
+shape, precedence, sorting, empty results, errors, exact query JSON, first-value
+framing and explicit timezone boundaries.

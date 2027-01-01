@@ -13,8 +13,7 @@ import (
 
 const ExamArrangementURL = "https://jw.ustc.edu.cn/for-std/exam-arrange"
 
-// Exam retains the separate fields used by the two existing table formats.
-// DateTime stays textual; native callers retain their date/timezone policy.
+// Exam contains fields from both exam table formats and preserves the original date text.
 type Exam struct {
 	CourseName   string `json:"courseName"`
 	LessonCode   string `json:"lessonCode"`
@@ -29,8 +28,8 @@ type Exam struct {
 	Detail       string `json:"detail"`
 }
 
-// ParseExamStatusTable retains the CLI table selector, descendant text, column
-// mapping and sorting. It does not infer the separate room-column format.
+// ParseExamStatusTable reads the table with combined location and separate
+// seat and status columns, sorting by date, course and lesson code.
 func ParseExamStatusTable(data []byte) ([]Exam, error) {
 	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(data))
 	if err != nil {
@@ -62,8 +61,8 @@ func ParseExamStatusTable(data []byte) ([]Exam, error) {
 	return items, nil
 }
 
-// ParseExamRoomTable retains the iOS service's eight-column layout, direct
-// cell text and source order. Room, building, district and detail stay separate.
+// ParseExamRoomTable reads direct cell text from the eight-column room table.
+// It preserves row order and separates room, building, district and detail.
 func ParseExamRoomTable(data []byte) ([]Exam, error) {
 	if !utf8.Valid(data) {
 		return nil, fmt.Errorf("cannot decode exam HTML as UTF-8")

@@ -1,7 +1,7 @@
 package ustc
 
 // NativeCASAutofillScript supplies the school login form protocol for a native
-// web view. The caller provides username, password and a status display hook.
+// web view. The caller supplies username and password in the enclosing scope.
 func NativeCASAutofillScript() string {
 	return `
 (function() {
@@ -23,10 +23,9 @@ func NativeCASAutofillScript() string {
         passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
         passwordInput.dispatchEvent(new Event('change', { bubbles: true }));
 
-        showAutofillStatus(usernameInput);
-
-        if (!window.LIFE_USTC_AUTOSUBMIT_TRIGGERED && usernameInput.value && passwordInput.value) {
-            window.LIFE_USTC_AUTOSUBMIT_TRIGGERED = true;
+        const submitted = Symbol.for('ustc.cas.autosubmit');
+        if (!document[submitted] && usernameInput.value && passwordInput.value) {
+            document[submitted] = true;
             const formEl = (usernameInput && usernameInput.closest('form')) || document.querySelector('form');
             setTimeout(function() {
                 if (submitBtn) {

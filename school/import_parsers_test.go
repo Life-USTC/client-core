@@ -98,14 +98,14 @@ func TestJWScoreImportRequestsAndCLIProjection(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(output) != 2 || output["summary"] == nil || output["items"] == nil {
-		t.Fatalf("CLI report fields changed: %s", encoded)
+		t.Fatalf("report fields changed: %s", encoded)
 	}
 	var items []map[string]any
 	if err := json.Unmarshal(output["items"], &items); err != nil {
 		t.Fatal(err)
 	}
 	if items[0]["semesterId"] != float64(505) || items[0]["gradePoint"] != 4.3 {
-		t.Fatalf("CLI numeric fields changed: %s", encoded)
+		t.Fatalf("numeric fields changed: %s", encoded)
 	}
 	if _, present := items[2]["gradePoint"]; present {
 		t.Fatalf("zero grade point must retain omitempty: %s", encoded)
@@ -158,7 +158,7 @@ func TestJWScoreImportEmptySelectionsAndSummary(t *testing.T) {
 			if tc.summary == "" {
 				encoded, err := json.Marshal(report)
 				if err != nil || string(encoded) != `{"items":[]}` {
-					t.Fatalf("empty CLI score report = %s, %v", encoded, err)
+					t.Fatalf("empty score report = %s, %v", encoded, err)
 				}
 			}
 		})
@@ -316,21 +316,23 @@ func TestSchoolImportTransportAndDecodeFailures(t *testing.T) {
 		return err
 	}
 	for _, endpoint := range []struct {
-		name, path, networkPrefix, readPrefix, decodePrefix, wrongType string
-		fetch                                                          func(*http.Client) error
+		name, path, service string
+		readFails           bool
+		wrongType           string
+		fetch               func(*http.Client) error
 	}{
-		{name: "score list", path: "/for-std/grade/sheet/getGradeList", networkPrefix: "fetch score list:", readPrefix: "fetch score list: decode https://jw.ustc.edu.cn/for-std/grade/sheet/getGradeList?semesterIds=301&trainTypeId=7:", decodePrefix: "fetch score list: decode https://jw.ustc.edu.cn/for-std/grade/sheet/getGradeList?semesterIds=301&trainTypeId=7:", wrongType: `{"semesters":[{"scores":[{"credits":"bad"}]}]}`, fetch: scores},
-		{name: "exams", path: "/for-std/exam-arrange", networkPrefix: "fetch exams:", readPrefix: "parse exams page:", fetch: exams},
-		{name: "Blackboard calendars", path: "/webapps/calendar/calendarData/calendars", networkPrefix: "fetch Blackboard calendars:", readPrefix: "read Blackboard calendars:", decodePrefix: "decode Blackboard calendars:", wrongType: `{"calendars":[{"id":42}]}`, fetch: homework},
-		{name: "Blackboard portal", path: "/webapps/portal/execute/tabs/tabAction", networkPrefix: "fetch Blackboard portal courses:", readPrefix: "parse Blackboard portal courses:", fetch: homework},
-		{name: "Blackboard events", path: "/webapps/calendar/calendarData/events", networkPrefix: "fetch Blackboard homework:", readPrefix: "decode Blackboard homework:", decodePrefix: "decode Blackboard homework:", wrongType: `[{"title":true}]`, fetch: homework},
-		{name: "Blackboard grades", path: "/webapps/gradebook/do/student/viewGrades", networkPrefix: "fetch Blackboard grades:", fetch: homework},
+		{name: "score list", path: "/for-std/grade/sheet/getGradeList", service: serviceJW, readFails: true, wrongType: `{"semesters":[{"scores":[{"credits":"bad"}]}]}`, fetch: scores},
+		{name: "exams", path: "/for-std/exam-arrange", service: serviceJW, readFails: true, fetch: exams},
+		{name: "Blackboard calendars", path: "/webapps/calendar/calendarData/calendars", service: serviceBlackboard, readFails: true, wrongType: `{"calendars":[{"id":42}]}`, fetch: homework},
+		{name: "Blackboard portal", path: "/webapps/portal/execute/tabs/tabAction", service: serviceBlackboard, readFails: true, fetch: homework},
+		{name: "Blackboard events", path: "/webapps/calendar/calendarData/events", service: serviceBlackboard, readFails: true, wrongType: `[{"title":true}]`, fetch: homework},
+		{name: "Blackboard grades", path: "/webapps/gradebook/do/student/viewGrades", service: serviceBlackboard, fetch: homework},
 	} {
 		failures := []string{"network", "HTTP status"}
-		if endpoint.readPrefix != "" {
+		if endpoint.readFails {
 			failures = append(failures, "body read")
 		}
-		if endpoint.decodePrefix != "" {
+		if endpoint.wrongType != "" {
 			failures = append(failures, "malformed JSON", "wrong JSON type")
 		}
 		for _, failure := range failures {
@@ -350,7 +352,7 @@ func TestSchoolImportTransportAndDecodeFailures(t *testing.T) {
 					case "network":
 						return nil, sentinel
 					case "HTTP status":
-						return importParserResponse(r, http.StatusServiceUnavailable, "unavailable"), nil
+						return importParserResponse(r, http.StatusServiceUnavailable, "private-response"), nil
 					case "body read":
 						response := importParserResponse(r, http.StatusOK, "")
 						response.Body = io.NopCloser(importParserReadError{err: sentinel})
@@ -368,25 +370,16 @@ func TestSchoolImportTransportAndDecodeFailures(t *testing.T) {
 				if targetURL == "" || err == nil {
 					t.Fatalf("failure did not reach %s: target=%q err=%v", endpoint.path, targetURL, err)
 				}
-				var wantPrefix string
 				switch failure {
-				case "network":
-					wantPrefix = endpoint.networkPrefix
-				case "body read":
-					wantPrefix = endpoint.readPrefix
-				case "HTTP status":
-					want := "GET " + targetURL + " returned 503 Service Unavailable: unavailable"
-					if !strings.Contains(err.Error(), want) {
-						t.Fatalf("HTTP error = %v, want context %q", err, want)
+				case "network", "body read":
+					assertSchoolFailure(t, err, ErrTransport, endpoint.service, 0, targetURL, "private-response", sentinel.Error())
+					if !errors.Is(err, sentinel) {
+						t.Fatalf("import error lost cause: %v", err)
 					}
+				case "HTTP status":
+					assertSchoolFailure(t, err, ErrUpstreamUnavailable, endpoint.service, 503, targetURL, "private-response")
 				case "malformed JSON", "wrong JSON type":
-					wantPrefix = endpoint.decodePrefix
-				}
-				if wantPrefix != "" && !strings.HasPrefix(err.Error(), wantPrefix) {
-					t.Fatalf("import error = %v, want prefix %q", err, wantPrefix)
-				}
-				if (failure == "network" || failure == "body read") && !errors.Is(err, sentinel) {
-					t.Fatalf("import error lost cause: %v", err)
+					assertSchoolFailure(t, err, ErrSchemaChanged, endpoint.service, 0, targetURL, "private-response")
 				}
 			})
 		}

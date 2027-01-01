@@ -253,7 +253,7 @@ func TestGraduateYJS1ScoreRequestsAndOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, ok := output.Items[0]["gradePoint"]; ok || output.Items[0]["score"] != "0" || output.Items[1]["gradePoint"] != 3.7 {
-		t.Fatalf("numeric CLI output changed: %s", encoded)
+		t.Fatalf("numeric output changed: %s", encoded)
 	}
 }
 
@@ -387,45 +387,23 @@ func TestGraduateYJS1RequestFailuresStopTheFlow(t *testing.T) {
 					if err == nil {
 						t.Fatal("expected request failure")
 					}
+					var serviceErr *Failure
+					if !errors.As(err, &serviceErr) || serviceErr.Service != serviceYJS1 ||
+						strings.Contains(err.Error(), fixture.url) || strings.Contains(err.Error(), "fixture rejected") {
+						t.Fatalf("missing safe service context: %v", err)
+					}
 					switch failure {
 					case "network", "read":
-						if !errors.Is(err, sentinel) {
-							t.Fatalf("lost failure cause: %v", err)
+						if !errors.Is(err, sentinel) || strings.Contains(err.Error(), sentinel.Error()) {
+							t.Fatalf("lost failure cause or displayed driver details: %v", err)
 						}
 					case "HTTP":
-						method := "POST"
-						if fixture.get {
-							method = "GET"
+						if !errors.Is(err, ErrUpstreamUnavailable) || serviceErr.StatusCode != http.StatusServiceUnavailable {
+							t.Fatalf("missing HTTP failure category: %v", err)
 						}
-						want := method + " " + fixture.url + " returned 503 Service Unavailable: unavailable"
-						if err.Error() != want {
-							t.Fatalf("HTTP error = %q, want %q", err, want)
-						}
-					case "invalid JSON":
-						var target *json.SyntaxError
-						if !errors.As(err, &target) {
-							t.Fatalf("JSON error = %T %v", err, err)
-						}
-					case "wrong type":
-						var target *json.UnmarshalTypeError
-						if !errors.As(err, &target) {
-							t.Fatalf("type error = %T %v", err, err)
-						}
-					case "code":
-						want := "graduate yjs1 request failed: fixture rejected"
-						if fixture.url == graduateTestScoreProfile {
-							want = "graduate score profile request failed: fixture rejected"
-						}
-						if err.Error() != want {
-							t.Fatalf("code error = %q, want %q", err, want)
-						}
-					case "multiple data sets":
-						if err.Error() != "graduate yjs1 response contains multiple data sets" {
-							t.Fatalf("ambiguity error = %v", err)
-						}
-					case "missing ID":
-						if err.Error() != "could not resolve graduate student ID from "+graduateTestHomeworkApp {
-							t.Fatalf("ID error = %v", err)
+					case "invalid JSON", "wrong type", "code", "multiple data sets", "missing ID":
+						if !errors.Is(err, ErrSchemaChanged) {
+							t.Fatalf("missing schema failure category: %v", err)
 						}
 					}
 				})

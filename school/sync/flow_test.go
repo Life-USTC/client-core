@@ -3,7 +3,9 @@ package schoolsync
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"iter"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -70,6 +72,80 @@ func TestCurriculumSyncThroughServer(t *testing.T) {
 			}
 			verifyRequests(t, requests, want)
 		})
+	}
+}
+
+func TestCurriculumSyncUsesBatchReaderAndStopsOnErrors(t *testing.T) {
+	t.Parallel()
+	for _, terminal := range []error{nil, school.ErrSessionExpired} {
+		t.Run(fmt.Sprint(terminal), func(t *testing.T) {
+			const sectionEndpoint = "/api/catalog/sections/match-codes"
+			requests := make(chan string, 10)
+			mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				requests <- r.URL.Path
+				w.Header().Set("Content-Type", "application/json")
+				switch r.URL.Path {
+				case "/api/catalog/semesters":
+					_, _ = fmt.Fprint(w, `{"data":[{"id":7,"jwId":20252,"code":"20252","nameCn":"2026年春季学期"}],"pagination":{"total":1,"totalPages":1}}`)
+				case sectionEndpoint:
+					_, _ = fmt.Fprint(w, `{"matchedCodes":["M.01"],"unmatchedCodes":[],"sections":[{"id":12,"code":"M.01"}]}`)
+				default:
+					t.Errorf("unexpected server request %s", r.URL.Path)
+					http.NotFound(w, r)
+				}
+			}))
+			defer mock.Close()
+			sync := New(server.NewRESTClient(mock.URL, mock.Client()), nil)
+			reader := &batchSchool{t: t, terminal: terminal}
+			result, err := sync.Curriculum(t.Context(), []Source{{Program: school.ProgramUndergraduate, Client: reader}}, true)
+			if reader.batches != 1 {
+				t.Fatalf("batch calls = %d", reader.batches)
+			}
+			if terminal != nil {
+				if !errors.Is(err, terminal) {
+					t.Fatalf("expected terminal error, got %v", err)
+				}
+				verifyRequests(t, requests, nil)
+				return
+			}
+			if err != nil || !slices.Equal(result.SectionIDs, []int{12}) || len(result.Skipped) != 1 {
+				t.Fatalf("curriculum = %#v, %v", result, err)
+			}
+			verifyRequests(t, requests, []string{"/api/catalog/semesters", sectionEndpoint})
+		})
+	}
+}
+
+type batchSchool struct {
+	fixtureSchool
+	t        *testing.T
+	batches  int
+	terminal error
+}
+
+func (s *batchSchool) FetchSemesters(context.Context) ([]school.Semester, error) {
+	s.t.Fatal("batch reader invoked the legacy semester API")
+	return nil, nil
+}
+
+func (s *batchSchool) FetchCurriculum(context.Context, int) (school.Semester, []school.CurriculumItem, error) {
+	s.t.Fatal("batch reader invoked the legacy curriculum API")
+	return school.Semester{}, nil, nil
+}
+
+func (s *batchSchool) Curricula(ctx context.Context) iter.Seq2[school.Curriculum, error] {
+	s.batches++
+	return func(yield func(school.Curriculum, error) bool) {
+		sem, items, err := s.fixtureSchool.FetchCurriculum(ctx, 20252)
+		if !yield(school.Curriculum{Semester: sem, Items: items}, err) {
+			return
+		}
+		if !yield(school.Curriculum{Semester: school.Semester{ID: 20251}}, school.ErrNoLessonData) {
+			return
+		}
+		if s.terminal != nil {
+			yield(school.Curriculum{Semester: school.Semester{ID: 20242}}, s.terminal)
+		}
 	}
 }
 

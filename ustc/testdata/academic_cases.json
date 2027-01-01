@@ -215,7 +215,7 @@
       }
     },
     {
-      "name": "scalar-foundation-number-text",
+      "name": "scalar-number-text",
       "format": "scalar",
       "response": "{\"semesters\":[{\"scores\":[{\"semesterAssoc\":6.0,\"courseNameCh\":1e2,\"courseCode\":0.0,\"lessonCode\":1.25,\"scoreCh\":1e-7}]}]}",
       "expected": {

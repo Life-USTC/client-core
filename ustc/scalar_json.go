@@ -11,8 +11,7 @@ import (
 	"unicode/utf8"
 )
 
-// decodeScalarJSON retains the object/array root and scalar values accepted by
-// the existing iOS JSONSerialization/SwiftyJSON imports.
+// decodeScalarJSON reads an object or array and preserves JSON number tokens.
 func decodeScalarJSON(data []byte) (any, error) {
 	if !utf8.Valid(data) || !json.Valid(data) {
 		return nil, fmt.Errorf("invalid JSON")
@@ -102,9 +101,8 @@ func scalarJSONString(value any) *string {
 	return nil
 }
 
-// SwiftyJSON's numberValue uses NSDecimalNumber for strings, unlike the
-// optional number accessor. The native scanner accepts a leading decimal
-// prefix and whitespace; invalid strings have the existing zero default.
+// The defaulted number accessor also reads leading decimal values from
+// strings after whitespace. Invalid or missing numbers default to zero.
 var scalarDecimalPrefix = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
 
 func scalarJSONNumberValue(value any) float64 {

@@ -58,7 +58,7 @@ func TestCASCredentialRejectionIsNotOTPChallenge(t *testing.T) {
 	client := &http.Client{Transport: transport}
 	err := authenticateClient(t.Context(), client, Credentials{Username: "test-user", Password: "test-password"},
 		LoginTarget{LoginURL: casTestPageURL, ExpectedHost: "jw.ustc.edu.cn"})
-	if err == nil || err.Error() != "school login failed: Wrong password" || errors.Is(err, ustc.ErrCASOTPRequired) {
+	if !errors.Is(err, ErrPermissionDenied) || errors.Is(err, ustc.ErrCASOTPRequired) {
 		t.Fatalf("explicit rejection = %v", err)
 	}
 }

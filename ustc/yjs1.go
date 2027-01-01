@@ -104,9 +104,8 @@ func parseYJS1Rows[T any](data []byte) ([]T, error) {
 	return nil, nil
 }
 
-// ParseYJS1Terms preserves source order and the current-term marker. Selecting a
-// requested or default semester remains the client's policy. Missing/null rows
-// remain nil so the CLI retains its existing term-cache refetch behavior.
+// ParseYJS1Terms preserves source order and the current-term marker. Missing
+// or null rows return nil so callers can distinguish them from an empty list.
 func ParseYJS1Terms(data []byte) ([]YJS1Semester, error) {
 	rows, err := parseYJS1Rows[yjs1Term](data)
 	if err != nil {

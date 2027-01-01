@@ -53,6 +53,12 @@ func (c *Client) newBlackboardClient(ctx context.Context) (*http.Client, error) 
 	})
 }
 
+// CatalogSession establishes an authenticated Catalog session for additional
+// read-only queries. The caller owns the returned client and cookie jar.
+func (c *Client) CatalogSession(ctx context.Context) (*http.Client, error) {
+	return c.newCatalogClient(ctx)
+}
+
 func (c *Client) newCatalogClient(ctx context.Context) (*http.Client, error) {
 	loginURL := ustc.CASCatalogLoginURL
 	if c.creds.PortalToken != "" || c.creds.Identity != "" {
@@ -79,10 +85,13 @@ func (c *Client) newAuthenticatedClientForTargets(ctx context.Context, targets [
 			return nil, err
 		}
 		if err = portal.Authenticate(ctx, client, c.creds.PortalToken, c.creds.Identity); err != nil {
-			return nil, err
+			return nil, portalAuthenticationFailure(ctx, err)
 		}
 		for _, target := range targets {
 			if err = authenticateTokenTarget(ctx, client, target); err != nil {
+				if errors.Is(err, portal.ErrTransport) {
+					return nil, requestFailure(ctx, serviceForHost(target.ExpectedHost), "establish portal session", err)
+				}
 				return nil, err
 			}
 		}
@@ -111,6 +120,9 @@ func (c *Client) newAuthenticatedClientForTargets(ctx context.Context, targets [
 			}
 			return nil, err
 		}
+		if errors.Is(err, ErrAccountDisabled) || errors.Is(err, ErrPermissionDenied) || errors.Is(err, ErrRateLimited) {
+			return nil, err
+		}
 		if attempt == authAttempts {
 			return nil, err
 		}
@@ -123,6 +135,34 @@ func (c *Client) newAuthenticatedClientForTargets(ctx context.Context, targets [
 		}
 	}
 	return nil, fmt.Errorf("failed to authenticate")
+}
+
+func portalAuthenticationFailure(ctx context.Context, err error) error {
+	status := 0
+	if failure, ok := errors.AsType[*portal.Failure](err); ok {
+		status = failure.StatusCode
+	}
+	const operation = "establish portal session"
+	switch status {
+	case http.StatusForbidden, http.StatusTooManyRequests, http.StatusRequestTimeout, http.StatusGatewayTimeout:
+		classified := statusFailure(serviceCAS, operation, status)
+		classified.matchCause = func(target error) bool { return errors.Is(err, target) }
+		return classified
+	}
+	kind := ErrSchemaChanged
+	switch {
+	case errors.Is(err, portal.ErrIdentity):
+		kind = ErrIdentityRequired
+	case errors.Is(err, portal.ErrToken), errors.Is(err, portal.ErrSession), errors.Is(err, portal.ErrSwitch):
+		kind = ErrSessionExpired
+	case errors.Is(err, portal.ErrUpstream):
+		kind = ErrUpstreamUnavailable
+	case errors.Is(err, portal.ErrTransport), errors.Is(err, context.Canceled), isTimeout(err):
+		return requestFailure(ctx, serviceCAS, operation, err)
+	}
+	classified := failureWithCause(serviceCAS, operation, kind, err)
+	classified.StatusCode = status
+	return classified
 }
 
 func (c *Client) runAuthenticator(ctx context.Context, authenticate Authenticator, targets []LoginTarget) (*http.Client, error) {
@@ -168,7 +208,7 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 	}
 	form, err := ustc.CASLoginForm(loginPage, creds.Username, creds.Password)
 	if err != nil {
-		return err
+		return schemaFailure(serviceCAS, "prepare login form", err)
 	}
 
 	finalURL, body, err := submitCASLogin(ctx, client, loginPage, form)
@@ -182,7 +222,7 @@ func authenticateClient(ctx context.Context, client *http.Client, creds Credenti
 		if errors.Is(err, ustc.ErrCASOTPRequired) {
 			return fmt.Errorf("school login challenge was outside USTC CAS")
 		}
-		return err
+		return failureWithCause(serviceForHost(target.ExpectedHost), "sign-in", ErrPermissionDenied, err)
 	}
 	if err := primeAuthenticatedSession(ctx, client, target.PostLoginURLs); err != nil {
 		return err
@@ -205,28 +245,38 @@ func (c *Client) newSchoolHTTPClient() (*http.Client, error) {
 func fetchCASLoginPage(ctx context.Context, client *http.Client, loginURL string) (ustc.CASLoginPage, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, loginURL, nil)
 	if err != nil {
-		return ustc.CASLoginPage{}, err
+		return ustc.CASLoginPage{}, requestFailure(ctx, serviceCAS, "build login request", err)
 	}
 	req.Header.Set("User-Agent", schoolUserAgent)
 
 	res, err := client.Do(req)
 	if err != nil {
-		return ustc.CASLoginPage{}, fmt.Errorf("open login page: %w", err)
+		return ustc.CASLoginPage{}, requestFailure(ctx, serviceCAS, "open login page", err)
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode >= 300 {
-		return ustc.CASLoginPage{}, responseError(res)
+	if !completeStatus(res.StatusCode) {
+		return ustc.CASLoginPage{}, statusFailure(serviceCAS, "open login page", res.StatusCode)
+	}
+	if err := jwRefusal(res); err != nil {
+		return ustc.CASLoginPage{}, err
+	}
+	final := responseURL(res)
+	if final == nil {
+		return ustc.CASLoginPage{}, schemaFailure(serviceCAS, "decode login page", nil)
 	}
 
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		return ustc.CASLoginPage{}, fmt.Errorf("read login page: %w", err)
+		return ustc.CASLoginPage{}, requestFailure(ctx, serviceCAS, "read login page", err)
 	}
 
-	page, err := ustc.ParseCASLoginPage(body, res.Request.URL)
+	page, err := ustc.ParseCASLoginPage(body, final)
 	if err != nil {
-		if challenge := classifyOTPChallenge(res.Request.URL, body, false); challenge != nil {
+		if challenge := classifyOTPChallenge(final, body, false); challenge != nil {
 			return ustc.CASLoginPage{}, challenge
+		}
+		if !errors.Is(err, ustc.ErrCASAlreadyAuthenticated) {
+			return ustc.CASLoginPage{}, schemaFailure(serviceCAS, "decode login page", err)
 		}
 	}
 	return page, err
@@ -251,20 +301,20 @@ func classifyOTPChallenge(u *url.URL, body []byte, legacyMarker bool) error {
 	if !legacyMarker && marker.Length() == 0 {
 		return nil
 	}
-	var rejection string
+	var rejectedAccount bool
 	document.Find(`.ant-form-item-explain-error, .alert-error, .alert-danger, .login-error, .error, [role=alert]`).EachWithBreak(func(_ int, node *goquery.Selection) bool {
 		message := strings.Join(strings.Fields(node.Text()), " ")
 		lower := strings.ToLower(message)
 		for _, rejected := range []string{"wrong password", "invalid password", "incorrect password", "invalid credentials", "密码错误", "密码不正确", "用户名或密码"} {
 			if strings.Contains(lower, rejected) {
-				rejection = message
+				rejectedAccount = true
 				return false
 			}
 		}
 		return true
 	})
-	if rejection != "" {
-		return fmt.Errorf("school login failed: %s", rejection)
+	if rejectedAccount {
+		return &Failure{Service: serviceCAS, Operation: "sign-in", Kind: ErrPermissionDenied}
 	}
 	return ustc.ErrCASOTPRequired
 }
@@ -272,12 +322,9 @@ func classifyOTPChallenge(u *url.URL, body []byte, legacyMarker bool) error {
 func submitCASLogin(ctx context.Context, client *http.Client, page ustc.CASLoginPage, form url.Values) (*url.URL, []byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, page.URL, strings.NewReader(form.Encode()))
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, requestFailure(ctx, serviceCAS, "build login request", err)
 	}
-	loginURL, err := url.Parse(page.URL)
-	if err != nil {
-		return nil, nil, fmt.Errorf("parse login url: %w", err)
-	}
+	loginURL := req.URL
 
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Origin", loginURL.Scheme+"://"+loginURL.Host)
@@ -302,40 +349,45 @@ func submitCASLogin(ctx context.Context, client *http.Client, page ustc.CASLogin
 	}
 	res, err := loginClient.Do(req)
 	if err != nil {
-		return nil, nil, fmt.Errorf("submit login form: %w", err)
+		return nil, nil, requestFailure(ctx, serviceCAS, "submit login form", err)
 	}
 	defer func() { _ = res.Body.Close() }()
 
+	if completeStatus(res.StatusCode) {
+		if err := jwRefusal(res); err != nil {
+			return nil, nil, err
+		}
+	}
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		return nil, nil, fmt.Errorf("read login response: %w", err)
+		return nil, nil, requestFailure(ctx, serviceCAS, "read login response", err)
 	}
-	if res.StatusCode >= 300 {
-		return nil, nil, fmt.Errorf("submit login form returned %s", res.Status)
+	if !completeStatus(res.StatusCode) {
+		return nil, nil, statusFailure(serviceCAS, "submit login form", res.StatusCode)
 	}
-	return res.Request.URL, body, nil
+	return responseURL(res), body, nil
 }
 
 func primeAuthenticatedSession(ctx context.Context, client *http.Client, urls []string) error {
 	for _, rawURL := range urls {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 		if err != nil {
-			return err
+			return requestFailure(ctx, serviceSchool, "build session check request", err)
 		}
 		req.Header.Set("User-Agent", schoolUserAgent)
+		service := serviceName(req.URL)
 
 		res, err := client.Do(req)
 		if err != nil {
-			return fmt.Errorf("prime authenticated session with %s: %w", rawURL, err)
+			return requestFailure(ctx, service, "check authenticated session", err)
 		}
-		if res.StatusCode >= 300 {
-			err = responseError(res)
+		if err := schoolResponseError(res, service); err != nil {
 			_ = res.Body.Close()
 			return err
 		}
 		if _, readErr := io.Copy(io.Discard, res.Body); readErr != nil {
 			_ = res.Body.Close()
-			return fmt.Errorf("read %s: %w", rawURL, readErr)
+			return requestFailure(ctx, service, "read session check response", readErr)
 		}
 		_ = res.Body.Close()
 	}
@@ -358,6 +410,16 @@ func authenticateTokenTarget(ctx context.Context, client *http.Client, target Lo
 	}
 	c := *client
 	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		// YJS1 sometimes redirects its HTTPS landing page back to HTTP on
+		// the same host. Keep this hop on TLS and let the jar select cookies.
+		const yjs = "yjs1.ustc.edu.cn"
+		if target.ExpectedHost == yjs && req.URL.Scheme == "http" && req.URL.Host == yjs &&
+			req.URL.User == nil && len(via) > 0 && via[len(via)-1].URL.Scheme == "https" && via[len(via)-1].URL.Host == yjs {
+			req.URL.Scheme = "https"
+			req.Host = ""
+			req.Header.Del("Cookie")
+			req.Header.Del("Referer")
+		}
 		if req.URL.Host == "passport.ustc.edu.cn" && req.URL.Path == "/login" {
 			req.URL.Host = "id.ustc.edu.cn"
 			req.URL.Path = "/cas/login"
@@ -371,6 +433,7 @@ func authenticateTokenTarget(ctx context.Context, client *http.Client, target Lo
 		return nil
 	}
 	endpoints := append([]string{entry.String()}, target.PostLoginURLs...)
+	service := serviceForHost(target.ExpectedHost)
 	for _, endpoint := range endpoints {
 		parsed, err := url.Parse(endpoint)
 		if err != nil || !allowed(parsed) {
@@ -383,21 +446,20 @@ func authenticateTokenTarget(ctx context.Context, client *http.Client, target Lo
 		req.Header.Set("User-Agent", portal.UserAgent)
 		response, err := c.Do(req)
 		if err != nil {
-			return portal.ErrTransport
+			return requestFailure(ctx, service, "establish portal session", err)
 		}
+		err = schoolResponseError(response, service)
 		_ = response.Body.Close()
-		final := response.Request.URL
-		if response.StatusCode != 200 || final.Host != target.ExpectedHost {
-			return errors.New("school service rejected the portal identity")
+		if err != nil {
+			return err
 		}
-		for _, path := range []string{"/login", "/ucas-sso/login", "/ustc_cas_login", "/nginx_auth"} {
-			if final.Path == path || strings.HasPrefix(final.Path, path+"/") {
-				return errors.New("school service returned a login page")
-			}
+		final := responseURL(response)
+		if final == nil || final.Host != target.ExpectedHost {
+			return &Failure{Service: service, Operation: "establish portal session", Kind: ErrSessionExpired}
 		}
 		if target.ExpectedHost == "jw.ustc.edu.cn" && strings.Contains(parsed.Path, "/course-table") {
-			if _, err := ustc.StudentIDFromCourseTableURL(final.String()); err != nil {
-				return errors.New("JW did not establish a student session")
+			if _, err := jwStudentID(response); err != nil {
+				return err
 			}
 		}
 		if target.ExpectedHost == "catalog.ustc.edu.cn" {
@@ -408,7 +470,7 @@ func authenticateTokenTarget(ctx context.Context, client *http.Client, target Lo
 				}
 			}
 			if !found {
-				return errors.New("Catalog did not issue a session")
+				return &Failure{Service: service, Operation: "establish portal session", Kind: ErrSessionExpired}
 			}
 		}
 	}

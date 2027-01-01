@@ -16,7 +16,7 @@ const (
 	scoreListURL      = "https://jw.ustc.edu.cn/for-std/grade/sheet/getGradeList"
 )
 
-// NumericScoreListURL retains the CLI's explicit semester selection.
+// NumericScoreListURL requests a grade list for the supplied semesters.
 func NumericScoreListURL(trainTypeID int, semesterIDs []int) string {
 	ids := make([]string, len(semesterIDs))
 	for i, id := range semesterIDs {
@@ -28,7 +28,7 @@ func NumericScoreListURL(trainTypeID int, semesterIDs []int) string {
 	return scoreListURL + "?" + query.Encode()
 }
 
-// ScalarScoreListURL retains the iOS request for all score semesters.
+// ScalarScoreListURL requests all semesters for a transcript type.
 func ScalarScoreListURL(trainTypeID int) string {
 	return fmt.Sprintf("%s?trainTypeId=%d&semesterIds", scoreListURL, trainTypeID)
 }
@@ -107,9 +107,9 @@ type numericScoreEntry struct {
 	} `json:"semester"`
 }
 
-// ParseNumericScores preserves the CLI's strict numeric response schema,
-// field precedence, summary and semester/name ordering. Missing grade points
-// remain zero in this profile, as in the existing CLI output.
+// ParseNumericScores reads numeric semester identifiers, returns summary
+// metrics and sorts by semester, course name and lesson code. Missing grade
+// points default to zero.
 func ParseNumericScores(data []byte, semesterNames map[int]string) (ScoreReport, error) {
 	var payload struct {
 		Overview     ScoreOverview `json:"overview"`
@@ -165,9 +165,8 @@ func ParseNumericScores(data []byte, semesterNames map[int]string) (ScoreReport,
 	return report, err
 }
 
-// ParseScalarScores preserves the iOS helper's SwiftyJSON scalar conversions
-// and response order. Metadata stays optional so the native adapter retains
-// its existing display defaults, including the missing-major-name label.
+// ParseScalarScores accepts scalar semester identifiers and grade points.
+// It preserves response order and leaves missing metadata unset.
 func ParseScalarScores(data []byte) (ScoreReport, error) {
 	value, err := decodeScalarJSON(data)
 	if err != nil {

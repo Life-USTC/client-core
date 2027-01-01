@@ -2,7 +2,6 @@ package school
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -17,9 +16,8 @@ const (
 	defaultCatalogURL = "https://catalog.ustc.edu.cn"
 )
 
-// NativeClient reads school data through an app-owned session, such as one
-// established by an interactive CAS browser. It owns the service request
-// sequences and can return payloads for the existing platform parser bindings.
+// NativeClient reads school data through a caller-provided HTTP session.
+// It handles service navigation and returns the upstream payload.
 type NativeClient struct {
 	http *http.Client
 }
@@ -46,7 +44,7 @@ func (c *NativeClient) FetchStudentID(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return ustc.StudentIDFromCourseTableURL(finalURL(res))
+	return jwStudentID(res)
 }
 
 func (c *NativeClient) FetchCourseTable(ctx context.Context, semesterID int, studentID string) ([]byte, error) {
@@ -86,8 +84,7 @@ func (c *NativeClient) EstablishBlackboardSession(ctx context.Context) (bool, er
 			return false, err
 		}
 		if finalLink != nil && finalLink.Target != "" {
-			// Native clients skipped anchors that could not become a URL.
-			// Errors from a usable link still terminate the session setup.
+			// Skip malformed URLs and propagate errors fetching usable links.
 			if _, err := url.Parse(finalLink.Target); err == nil {
 				if _, err := c.get(ctx, finalLink.Target); err != nil {
 					return false, err
@@ -194,22 +191,30 @@ func (c *NativeClient) request(ctx context.Context, method, endpoint string, for
 	}
 	req, err := http.NewRequestWithContext(ctx, method, endpoint, body)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, requestFailure(ctx, serviceSchool, "build request", err)
 	}
 	if form != nil {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
 	res, err := c.http.Do(req)
+	service := serviceName(req.URL)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, requestFailure(ctx, service, "fetch data", err)
 	}
 	defer res.Body.Close()
 	// These requests never set Range. A partial document can still parse as a complete report.
-	if res.StatusCode < http.StatusOK || res.StatusCode == http.StatusPartialContent || res.StatusCode >= http.StatusMultipleChoices {
-		return res, nil, fmt.Errorf("%s %s returned HTTP %d", method, req.URL.Path, res.StatusCode)
+	if service == serviceJW {
+		if err := schoolResponseError(res, service); err != nil {
+			return res, nil, err
+		}
+	} else if !completeStatus(res.StatusCode) {
+		return res, nil, statusFailure(service, "fetch data", res.StatusCode)
 	}
 	data, err := io.ReadAll(res.Body)
-	return res, data, err
+	if err != nil {
+		return res, nil, requestFailure(ctx, service, "read data", err)
+	}
+	return res, data, nil
 }
 
 func finalURL(res *http.Response) string {
