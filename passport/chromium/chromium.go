@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Life-USTC/client-core/passport"
-	"github.com/Life-USTC/client-core/school"
+	"github.com/Life-USTC/core-sdk/passport"
+	"github.com/Life-USTC/core-sdk/school"
 	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/cdproto/storage"
 	"github.com/chromedp/chromedp"

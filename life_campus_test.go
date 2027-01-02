@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	life "github.com/Life-USTC/client-core"
-	"github.com/Life-USTC/client-core/school"
-	"github.com/Life-USTC/client-core/school/portal"
+	life "github.com/Life-USTC/core-sdk"
+	"github.com/Life-USTC/core-sdk/school"
+	"github.com/Life-USTC/core-sdk/school/portal"
 )
 
 func TestCampusServices(t *testing.T) {

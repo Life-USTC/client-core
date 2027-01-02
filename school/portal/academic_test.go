@@ -10,7 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Life-USTC/client-core/school"
+	"github.com/Life-USTC/core-sdk/pagination"
+	"github.com/Life-USTC/core-sdk/school"
 )
 
 type academicTestTransport func(*http.Request) (*http.Response, error)
@@ -57,6 +58,14 @@ func TestCatalogLoginPreservesSchoolFailure(t *testing.T) {
 	err := sessionError(t.Context(), failure)
 	if !errors.Is(err, ErrSession) || !errors.Is(err, school.ErrIdentityRequired) {
 		t.Fatalf("unexpected session error: %v", err)
+	}
+}
+
+func TestAcademicErrorPreservesCatalogPageLimit(t *testing.T) {
+	failure := &school.Failure{Service: "Catalog", Operation: "read lesson pages", Kind: pagination.ErrPageLimit}
+	err := academicError(t.Context(), failure)
+	if !errors.Is(err, ErrResponse) || !errors.Is(err, pagination.ErrPageLimit) || !errors.Is(err, failure) {
+		t.Fatalf("lost catalog failure: %v", err)
 	}
 }
 

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 type blackboardCalendarEventExpectation struct {
@@ -27,6 +27,31 @@ type blackboardSelectedEventExpectation struct {
 	Title      string `json:"title"`
 	CourseName string `json:"courseName"`
 	EndDate    string `json:"endDate"`
+}
+
+func TestBlackboardCalendarIndexRequiresAnExplicitArray(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		data string
+		want []string
+		err  bool
+	}{
+		{"calendars", `{"calendars":[{"id":"course-2"},{"id":"course-1"},{"id":"course-2"},{"id":"PERSONAL"}]}`, []string{"course-1", "course-2"}, false},
+		{"empty", `{"calendars":[]}`, []string{}, false},
+		{"missing", `{"error":"service not ready"}`, []string{}, true},
+		{"null", `{"calendars":null}`, []string{}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			compat, err := ustc.ParseBlackboardCalendarIDs([]byte(tc.data))
+			if err != nil || !reflect.DeepEqual(compat, tc.want) {
+				t.Fatalf("compatible parse returned %v, %v", compat, err)
+			}
+			got, err := ustc.ParseBlackboardCalendarIndex([]byte(tc.data))
+			if (err != nil) != tc.err || (err == nil && !reflect.DeepEqual(got, tc.want)) {
+				t.Fatalf("index parse returned %v, %v", got, err)
+			}
+		})
+	}
 }
 
 func TestBlackboardSharedFixtures(t *testing.T) {

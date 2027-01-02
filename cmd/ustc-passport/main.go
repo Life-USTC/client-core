@@ -12,7 +12,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/Life-USTC/client-core/passport"
+	"github.com/Life-USTC/core-sdk/passport"
 )
 
 type message struct {

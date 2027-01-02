@@ -48,6 +48,17 @@ type CourseTable struct {
 // details indexed by lesson ID.
 // Identifiers are sorted and deduplicated; embedded details retain their order.
 func ParseCourseTable(data []byte) (CourseTable, error) {
+	return parseCourseTable(data, false)
+}
+
+// ParseCourseTableResponse recognizes an empty semester only when a complete
+// JSON response contains an explicit lessonIds array. Nonempty tables use the
+// same decoding rules as ParseCourseTable.
+func ParseCourseTableResponse(data []byte) (CourseTable, error) {
+	return parseCourseTable(data, true)
+}
+
+func parseCourseTable(data []byte, requireExplicitEmpty bool) (CourseTable, error) {
 	var payload struct {
 		StudentTableVM struct {
 			LessonIDs []int    `json:"lessonIds"`
@@ -57,7 +68,8 @@ func ParseCourseTable(data []byte) (CourseTable, error) {
 		Lessons         []Lesson          `json:"lessons"`
 		LessonID2Lesson map[string]Lesson `json:"lessonId2Lesson"`
 	}
-	if err := json.NewDecoder(bytes.NewReader(data)).Decode(&payload); err != nil {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	if err := decoder.Decode(&payload); err != nil {
 		return CourseTable{}, fmt.Errorf("decode course table data: %w", err)
 	}
 
@@ -66,6 +78,14 @@ func ParseCourseTable(data []byte) (CourseTable, error) {
 		lessonIDs = payload.LessonIDs
 	}
 	if len(lessonIDs) == 0 {
+		if requireExplicitEmpty {
+			if payload.StudentTableVM.LessonIDs == nil && payload.LessonIDs == nil {
+				return CourseTable{}, errors.New("missing JW lesson IDs array")
+			}
+			if len(bytes.Trim(data[decoder.InputOffset():], " \t\r\n")) != 0 {
+				return CourseTable{}, errors.New("unexpected data after empty JW course table")
+			}
+		}
 		return CourseTable{LessonIDs: []int{}, Lessons: []Lesson{}}, nil
 	}
 

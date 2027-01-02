@@ -11,7 +11,7 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 func TestNativeScoreListRequiresCompleteResponse(t *testing.T) {

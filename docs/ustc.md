@@ -1,40 +1,61 @@
-# USTC protocols
+# 校方接口的解析规则
 
-The `ustc` package provides request construction, response decoding and typed
-projections for university systems. `school` adds authenticated data reads and
-`passport` handles sign-in workflows. University CAS and Life@USTC OAuth are
-separate protocols. The caller owns credential acquisition and persistence,
-session lifetime, semester selection, presentation and synchronization policy.
-[Core task #12](https://github.com/Life-USTC/client-core/issues/12) tracks the
-original university protocol extraction.
+在 Go 中读取课表、成绩或作业，可以直接调用 [`campus.Academic`](sdk.md#查询教务系统的课表)。如果校方改动了接口，先用下面的规则判断要改哪一处解析逻辑。各接口的[测试样例](../ustc/testdata)都能在离线环境下使用。
 
-## Undergraduate course table
+## 登录后仍然读不到数据
 
-The JW helpers construct the course-table and selected-semester `get-data`
-URLs. They extract the numeric student identifier from `/course-table/<id>` or
-`/course-table/info/<id>` in the final redirect URL.
+从学校统一身份认证（CAS）跳回服务页面，只能说明浏览器到了那里。要确认登录成功，还得用当前身份读一次目标服务的数据。Life@USTC 的 OAuth 授权和校方会话各自独立。
 
-`ParseCourseTable` takes nonempty `studentTableVm` fields first, followed by
-top-level fields. If neither supplies lesson details, `lessonId2Lesson` provides
-matching details in sorted identifier order. The returned identifiers are
-sorted and unique. List-provided details retain their order, and details found
-by map lookup can repeat if the source ID list contains duplicates. An empty
-or missing identifier list produces an empty table.
+- **使用门户令牌。** 向 `school.Client` 传入门户令牌和 `undergraduate` 或 `graduate` 身份。只要设置了其中一项，客户端就会走门户授权流程，失败时直接返回错误。每次独立授权都用新的 Cookie 容器。确认所选身份唯一，`Program` 与目标教务系统一致，并核对目标服务实际识别的账号。
+- **提交 CAS 表单。** 调用 `ParseCASLoginPage` 时传入最后一次响应的 URL。遇到动态口令验证时，需要使用支持该验证的登录方式。处理旧版 Blackboard 页面时，解析器会从第一个链接提取候选地址，跳转前要核对完整地址。
+- **通过 `ustc-passport portal` 发请求。** 宿主和辅助进程用私有管道交换逐行 JSON。每条 `request` 只发一次 HTTP 请求，由 SDK 处理重定向和 Cookie。宿主应原样使用指定的 `Cookie` 请求头，未指定时不要补发。响应中的 Cookie 可以留给后续服务请求。宿主负责超时控制，请求取消时要结束辅助进程。
 
-Results retain lesson, course, teacher and localized schedule fields. Callers
-can use these directly or combine them with a separate section or lecture feed.
-[Core #13](https://github.com/Life-USTC/client-core/issues/13) tracks this slice.
+不要把凭据、认证 URL 或管道内容写进日志。身份识别见[门户会话](portal.md#会话和权限)，辅助进程的消息格式见[协议实现](../cmd/ustc-passport/portal.go)。
 
-## Other supported protocols
+## 本科生课表为什么会是空的？
 
-| Area | Contract |
+教务系统（JW）可能把教学班数组放在顶层、嵌套对象里，或两处同时返回。[`ParseCourseTable`](../ustc/course_table.go) 处理这些格式。导入课表时先看读取结果。
+
+| 读取结果 | 处理方式 |
 | --- | --- |
-| Undergraduate catalog and score metadata | [Direct and paginated lesson responses, semester metadata and score sheet types](ustc-catalog.md) |
-| Undergraduate scores and exams | [Numeric and scalar scores, status and room table layouts](ustc-academic.md) |
-| Blackboard | [Explicit calendars, grade associations and selected events](ustc-blackboard.md) |
-| Graduate YJS1 | [Graduate terms, course schedules, scores, exams and homework](ustc-yjs1.md) |
-| Graduate course matching | [App course-code lookup, public semester section index and legacy curriculum formats](ustc-static.md#match-on-the-device) |
-| Authentication | [CAS forms, browser flows, service redirects and portal token authentication](ustc-cas.md) |
+| 教学班 ID 数组明确为空，返回 `school.ErrNoLessonData` | 该学期无课，可以跳过 |
+| 响应结构无法识别，返回 `school.ErrSchemaChanged` | 保留旧课表，检查响应格式 |
+| 课程目录分页超出 `pagination.DefaultMaxPages` | 返回 `pagination.ErrPageLimit`，丢弃不完整的目录结果。若 JW 已提供课程明细，[课表读取器](../school/curricula.go)仍可用它生成课表 |
 
-The protocol fixtures use synthetic data and document response shape and
-request construction. A live sign-in check exercises separate session behavior.
+课程目录的[开课接口](../ustc/catalog.go)有两种返回格式。遇到含 `rows` 和 `totalPage` 的对象时，按页累积数据，保留重复行。即使中间某页为空也要继续。若直接返回数组或 `null`，就用这次响应替换之前的分页结果。空数组和 `nil` 要分开保留。
+
+## 本科生成绩与考试
+
+课程目录和 JW 共用本科学期解析器。调用方选择学期和成绩单类型，解析器保留上游返回的顺序。
+
+| 数据格式 | 解析方法 | 要保留的区别 |
+| --- | --- | --- |
+| 数值型成绩 | `ParseNumericScores` | 需传入学期名称映射，缺失的绩点默认为零 |
+| 混合类型成绩 | `ParseScalarScores` | 保留原顺序，缺失或无法解析的绩点留空。学分可以默认为零 |
+| 带状态的考试表 | `ParseExamStatusTable` | 地点、座位和状态都可能缺失 |
+| 八列考试表 | `ParseExamRoomTable` | 分别保存教室、教学楼和校区 |
+
+日期未知或格式不明确时保留原文。目录接口返回的 JSON 考试数据有单独的解码器。可用[成绩与考试样例](../ustc/testdata/academic_cases.json)核对两种成绩单和两种考试表。
+
+## Blackboard 作业缺少评分状态
+
+先用 `school.Client.CheckBlackboard` 或 `school/portal.Client.CheckBlackboard` 检查日历。代理登录后可能还会出现应用登录页。最终的日历页面要能解析出日历数组，空数组也算通过。
+
+若需要评分状态，用 `school.Client.FetchHomework` 将日历事件与评分记录关联，再按事件 ID 去重。仅查询已选日历事件时，上游只提供标题、课程和日期文本。日期格式不明确时先保留原文。
+
+## 研究生课表、成绩和作业
+
+使用研究生身份配置的 `school.Client` 访问 YJS1。直接调用[表单构造与解析函数](../ustc/yjs1.go)时，需自行处理网络请求和会话。
+
+- **选学期。** 优先使用指定学期，其次是当前学期，最后才选列表中的第一项。学期列表缺失或为 `null` 时返回 `nil`，与空列表区分。
+- **查成绩。** 成绩信息、个人资料和明细可分别校验。明细查询目前只读一页，有条数上限。响应码表示失败或 `datas` 含多条记录时会报错。
+- **读课表和考试。** 时间与周次无法一一对应时，一起保留两段文本。考试日期是展示用的字符串。
+- **判断作业状态。** 传入时钟和时区。零分也算已评分，已提交优先于是否截止。比较开始和截止时间时都不包含相等的时刻，详见[状态计算](../ustc/yjs1_projection.go)。
+
+## 在本地匹配研究生教学班
+
+1. 在校方会话中调用 `FetchGraduateAppCourses`，用 `ParseGraduateAppCourseCodes` 取出课程名称中第一对半角圆括号里的内容。结果可能为空或重复。个人选课记录和教学班代码只保存在本地。
+2. 换用独立的公开客户端，调用 `getSemesterSectionIndex` 时只传校方学期 ID。若 `sections` 为空数组，学期仍然存在。HTTP 404 表示学期未知。
+3. 用非空代码匹配教学班的 `code`，以 `jwId` 区分教学班。嵌套的 `course.code` 标识课程。适配[旧版匹配器](../ustc/static.go)时要同时填写 `lessonCode` 和 `lesson_code`，否则空字符串可能匹配到缺少代码的记录。
+
+旧版公开数据源已停止发布课表文件。读取归档时需指定兼容数据源的基础 URL。旧版解码器保留数组顺序、重复 ID 和秒级时间戳。带默认值的数值字段可以接收数字字符串，可选字段要区分缺失和零。

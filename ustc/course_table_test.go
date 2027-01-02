@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Life-USTC/client-core/ustc"
+	"github.com/Life-USTC/core-sdk/ustc"
 )
 
 func TestCourseTableSharedFixtures(t *testing.T) {
@@ -75,6 +75,33 @@ func TestCourseTableSharedFixtures(t *testing.T) {
 			}
 			if !slices.Equal(embeddedIDs, tc.EmbeddedLessonIDs) || !slices.Equal(lessonCodes, tc.LessonCodes) {
 				t.Fatalf("embedded lessons = %v, %v; want %v, %v", embeddedIDs, lessonCodes, tc.EmbeddedLessonIDs, tc.LessonCodes)
+			}
+		})
+	}
+}
+
+func TestCourseTableResponseRequiresAnExplicitEmptyTable(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		data string
+		ids  []int
+		err  bool
+	}{
+		{"empty top level", `{"lessonIds":[]}` + " \r\n\t", []int{}, false},
+		{"empty nested", `{"studentTableVm":{"lessonIds":[]}}`, []int{}, false},
+		{"missing", `{"error":"service not ready"}`, []int{}, true},
+		{"null", `{"lessonIds":null}`, []int{}, true},
+		{"empty followed by another document", `{"lessonIds":[]} {}`, []int{}, true},
+		{"preserves nonempty decoder compatibility", `{"lessonIds":[2,1,2]} {}`, []int{1, 2}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			compat, err := ustc.ParseCourseTable([]byte(tc.data))
+			if err != nil || !slices.Equal(compat.LessonIDs, tc.ids) {
+				t.Fatalf("compatible parse returned %v, %v", compat, err)
+			}
+			got, err := ustc.ParseCourseTableResponse([]byte(tc.data))
+			if (err != nil) != tc.err || !slices.Equal(got.LessonIDs, tc.ids) {
+				t.Fatalf("response parse returned %v, %v", got, err)
 			}
 		})
 	}

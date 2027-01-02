@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Life-USTC/client-core/school/portal"
+	"github.com/Life-USTC/core-sdk/school/portal"
 )
 
 type publicResponseTransport func(*http.Request) (*http.Response, error)

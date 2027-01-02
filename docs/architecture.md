@@ -1,40 +1,43 @@
-# Client Core architecture
+# Core SDK 架构
 
-Client Core provides shared Go implementations of Life@USTC and university
-protocols. Packages expose typed Go APIs for request construction, response
-decoding, calculations and data projections. Consumers manage their credentials,
-account lifecycle, persistence and presentation. Binding and packaging decisions
-belong to consumers.
-
-| Owner | Responsibilities |
+| 组件 | 职责 |
 | --- | --- |
-| Life@USTC Server | Canonical records, scopes, authorization, persisted mutations and upstream integration |
-| Client Core | Go clients, university protocols, request construction, response decoding and shared calculations |
-| Caller | Credential acquisition and storage, platform integration, synchronization decisions and presentation |
+| Life@USTC 服务端 | 管理数据和权限，保存变更，定义 API 契约 |
+| Core SDK | 提供类型化的 Go 客户端，处理校方协议、响应校验和通用计算 |
+| 调用方 | 管理凭据和账号切换，保存本地数据，决定何时同步以及如何展示结果 |
 
-Changes to the Server contract follow the pinned provenance and regeneration
-process in the repository README. Protocol changes belong in the package that
-owns the request and response behavior. [Core #32](https://github.com/Life-USTC/client-core/issues/32)
-records the consolidation of the shared clients.
+常用查询见 [`life`](sdk.md)，自动生成的服务端客户端位于 [`server/openapi`](../server/openapi)。
+校方服务由 [`school`](../school) 整合，其中 [`passport`](../passport) 负责登录，[`ustc`](../ustc) 负责解析协议。
 
-## Calendar calculations
+## 日历计算
 
-The calendar package accepts explicit timestamps or ISO civil dates, a
-day/week/month period and a first weekday. It returns inclusive `from` and `to`
-dates and partitions them into contiguous request windows of at most 366 days.
-It bundles Asia/Shanghai timezone data for environments without host zoneinfo.
+[`calendar`](../calendar) 使用调用方指定的时钟和每周起始日，将包含首尾两天的日期范围拆分成多次请求，并内置 `Asia/Shanghai` 时区数据。
 
-Callers select the calendar convention explicitly, including Sunday or Monday
-week starts. The calculation uses the supplied clock and performs no I/O.
-Callers manage cancellation, account changes and stale results around requests.
+## 响应解析
 
-## Response and data boundaries
+各数据源的解析器负责保留空值、记录顺序和特有字段。响应缺少集合可能意味着请求失败，只有明确返回空结果时才能清空已保存的记录。
+详见[增量分页](incremental-pagination.md)和[校方协议](ustc.md)。
 
-Shared parsers preserve the selected protocol's nullability, ordering and
-field distinctions. Choose distinct parsers when a provider exposes different
-formats. Keep an unknown format visible as an error where decoding requires a
-specific schema.
+<a name="verification"></a>
 
-For paginated reads, callers determine which pages to accept and when a result
-is complete. The shared progress value records accepted results and the next
-request. See [incremental pagination](incremental-pagination.md).
+## 核对 OpenAPI 同步结果
+
+先确认本地服务端仓库的 `origin/main` 包含[锁定的提交](../server/openapi/provenance.json)。在 SDK 模块根目录运行以下命令，并将 `/path/to/server` 换成服务端仓库路径。
+
+```sh
+go test -race -count=1 ./...
+go vet ./...
+bash server/openapi/sync.sh verify /path/to/server
+go generate ./server/openapi
+git diff --exit-code -- server/openapi
+```
+
+审阅定时同步 OpenAPI 的 PR 时，检查 CI 是否针对当前最新提交运行。
+
+```sh
+branch=automation/openapi-contract
+sha=$(gh pr view "$branch" --json headRefOid --jq .headRefOid)
+gh run list --workflow ci.yml --commit "$sha" --json event,status,conclusion,url
+```
+
+若 CI 等待批准，先审阅变更再批准运行。若没有运行记录，用 `gh workflow run ci.yml --ref "$branch"` 手动触发。推送新提交后重新核对。

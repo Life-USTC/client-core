@@ -1,4 +1,4 @@
-module github.com/Life-USTC/client-core
+module github.com/Life-USTC/core-sdk
 
 go 1.26.0
 

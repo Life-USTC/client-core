@@ -10,6 +10,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/Life-USTC/core-sdk/pagination"
 )
 
 const catalogTestSemestersURL = "https://catalog.ustc.edu.cn/api/teach/semester/list"
@@ -182,6 +184,37 @@ func TestCatalogLessonPagesAndDirectResponses(t *testing.T) {
 			}
 			if !reflect.DeepEqual(ids, tc.ids) {
 				t.Fatalf("lesson IDs = %v, want %v", ids, tc.ids)
+			}
+		})
+	}
+}
+
+func TestCatalogLessonPaginationStopsAtLimit(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name      string
+		totalPage int
+	}{
+		{"last page at the limit", pagination.DefaultMaxPages},
+		{"more pages than allowed", pagination.DefaultMaxPages + 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body := fmt.Sprintf(`{"rows":[{"id":42}],"totalPage":%d}`, tc.totalPage)
+			calls := 0
+			client := &http.Client{Transport: courseTableTransport(func(r *http.Request) (*http.Response, error) {
+				calls++
+				return importParserResponse(r, http.StatusOK, body), nil
+			})}
+			lessons, err := fetchCatalogLessons(t.Context(), client, 301)
+			if calls != pagination.DefaultMaxPages {
+				t.Fatalf("requested %d pages, want %d", calls, pagination.DefaultMaxPages)
+			}
+			if tc.totalPage <= pagination.DefaultMaxPages {
+				if err != nil || len(lessons) != calls {
+					t.Fatalf("received %d lessons, error %v", len(lessons), err)
+				}
+			} else if lessons != nil || !errors.Is(err, pagination.ErrPageLimit) {
+				t.Fatalf("expected a limit error and no partial lessons, got %d lessons, error %v", len(lessons), err)
 			}
 		})
 	}

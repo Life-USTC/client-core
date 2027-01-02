@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/Life-USTC/client-core/young"
+	"github.com/Life-USTC/core-sdk/young"
 )
 
 func TestSharedQueryFixtures(t *testing.T) {

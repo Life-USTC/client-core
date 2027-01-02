@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/Life-USTC/client-core/server/openapi"
+	"github.com/Life-USTC/core-sdk/server/openapi"
 )
 
 func TestRequireBusPreferenceFields(t *testing.T) {

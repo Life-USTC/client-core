@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	login "github.com/Life-USTC/client-core/passport/portal"
-	"github.com/Life-USTC/client-core/school"
+	login "github.com/Life-USTC/core-sdk/passport/portal"
+	"github.com/Life-USTC/core-sdk/school"
 )
 
 const authSessionToken = "portal-fixture"

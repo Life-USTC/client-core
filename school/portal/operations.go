@@ -93,8 +93,11 @@ func operation[I, O any](name, description string, method func(*Client, context.
 	}
 }
 
-// Operations returns the same registry used by Call and the command line.
-func Operations() []Operation {
+// Keep one sorted index for dispatch and discovery. Callers of Operations
+// receive a copy so they can sort or filter it without affecting Lookup.
+var operationIndex = buildOperationIndex()
+
+func buildOperationIndex() []Operation {
 	ops := slices.Concat(
 		homeOperations(), learningOperations(), newsOperations(), teachingOperations(),
 		serviceOperations(), summaryOperations(), academicOperations(), pageOperations(),
@@ -104,14 +107,20 @@ func Operations() []Operation {
 	return ops
 }
 
+// Operations lists the read-only queries by name.
+func Operations() []Operation {
+	return slices.Clone(operationIndex)
+}
+
 // Lookup resolves a query without making a network request.
 func Lookup(name string) (Operation, bool) {
-	for _, op := range Operations() {
-		if op.Name == name {
-			return op, true
-		}
+	i, ok := slices.BinarySearchFunc(operationIndex, name, func(op Operation, name string) int {
+		return strings.Compare(op.Name, name)
+	})
+	if !ok {
+		return Operation{}, false
 	}
-	return Operation{}, false
+	return operationIndex[i], true
 }
 
 var ErrOperation = errors.New("portal: unknown operation")
